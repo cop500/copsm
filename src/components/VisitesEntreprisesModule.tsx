@@ -26,7 +26,7 @@ import type { VisiteEntreprise } from '@/hooks/useVisitesEntreprises'
 import * as XLSX from 'xlsx'
 
 const VisitesEntreprisesModule: React.FC = () => {
-  const { visites, loading, error, refresh, saveVisite, deleteVisite, getStats } = useVisitesEntreprises()
+  const { visites, loading, error, refresh, saveVisite, deleteVisite } = useVisitesEntreprises()
   const { entreprises, saveEntreprise, refresh: refreshEntreprises } = useEntreprises()
   
   const [showForm, setShowForm] = useState(false)
@@ -43,9 +43,6 @@ const VisitesEntreprisesModule: React.FC = () => {
   const [importFile, setImportFile] = useState<File | null>(null)
   const [importing, setImporting] = useState(false)
   const [importPreview, setImportPreview] = useState<any[]>([])
-
-  // Statistiques
-  const stats = useMemo(() => getStats(), [visites, getStats])
 
   // Filtrage des visites
   const visitesFiltrees = useMemo(() => {
@@ -435,7 +432,10 @@ const VisitesEntreprisesModule: React.FC = () => {
 
   // Sauvegarder une visite
   const handleSaveVisite = async (data: Partial<VisiteEntreprise>) => {
-    const result = await saveVisite(data)
+    const result = await saveVisite({
+      ...data,
+      id: data.id || editingVisite?.id,
+    })
     if (result.success) {
       setShowForm(false)
       setEditingVisite(null)
@@ -474,11 +474,11 @@ const VisitesEntreprisesModule: React.FC = () => {
       {/* En-tête */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Building2 className="w-6 h-6 text-blue-600" />
-            Visites Entreprises
+          <h1 className="text-2xl font-bold text-[#0f3d6c] flex items-center gap-2">
+            <Building2 className="w-6 h-6 text-[#0f3d6c]" />
+            Activité Business Developer
           </h1>
-          <p className="text-gray-600 mt-1">Gestion du suivi terrain avec les entreprises</p>
+          <p className="text-gray-600 mt-1">Tableau de bord d’appréciation et suivi des visites entreprises</p>
         </div>
         <div className="flex gap-2">
           <button
@@ -524,7 +524,7 @@ const VisitesEntreprisesModule: React.FC = () => {
       {/* Tableau de bord ou Liste */}
       {viewMode === 'dashboard' ? (
         <>
-          <VisitesDashboard visites={visites} stats={stats} />
+          <VisitesDashboard visites={visites} onEditVisite={handleEditVisite} />
           
           {/* Liste récente des visites */}
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">

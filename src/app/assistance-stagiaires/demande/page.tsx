@@ -154,30 +154,21 @@ export default function DemandeAssistance() {
       try {
         setLoadingData(true)
         
-        const [polesResult, filieresResult, conseillersResult] = await Promise.all([
+        const [polesResult, filieresResult, referentielsRes] = await Promise.all([
           supabase.from('poles').select('*').eq('actif', true).order('nom'),
           supabase.from('filieres').select('*').eq('actif', true).order('nom'),
-          supabase.from('profiles')
-            .select('id, nom, prenom, email, role, telephone, poste')
-            .in('role', ['conseiller_cop', 'conseillere_carriere'])
-            .eq('actif', true)
-            .order('nom')
+          fetch('/api/assistance-stagiaires/referentiels'),
         ])
-        
-        // Filtrer pour ne garder que les 3 conseillers spécifiques
-        const conseillersAutorises = ['ABDELHAMID INAJJAREN', 'SIHAM EL OMARI', 'IMANE IDRISSI', 'SARA HANZAZE', 'FATIMAEZZAHRA AMORI']
-        const conseillersFiltres = (conseillersResult.data || []).filter(conseiller => {
-          const nomComplet = `${conseiller.prenom} ${conseiller.nom}`.toUpperCase()
-          return conseillersAutorises.some(autorise => 
-            nomComplet.includes(autorise.toUpperCase()) || 
-            autorise.toUpperCase().includes(nomComplet)
-          )
-        })
-        
+
         if (polesResult.error) throw polesResult.error
         if (filieresResult.error) throw filieresResult.error
-        if (conseillersResult.error) throw conseillersResult.error
-        
+
+        let conseillersFiltres: Conseiller[] = []
+        if (referentielsRes.ok) {
+          const payload = await referentielsRes.json()
+          conseillersFiltres = payload.conseillers || []
+        }
+
         setPoles(polesResult.data || [])
         setFilieres(filieresResult.data || [])
         setConseillers(conseillersFiltres)

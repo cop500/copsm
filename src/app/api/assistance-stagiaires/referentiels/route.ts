@@ -1,21 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-
-const CONSEILLERS_AUTORISES = [
-  'ABDELHAMID INAJJAREN',
-  'SIHAM EL OMARI',
-  'IMANE IDRISSI',
-  'SARA HANZAZE',
-  'FATIMAEZZAHRA AMORI',
-]
-
-function matchConseillerAutorise(prenom: string, nom: string): boolean {
-  const nomComplet = `${prenom} ${nom}`.toUpperCase()
-  return CONSEILLERS_AUTORISES.some(
-    (autorise) =>
-      nomComplet.includes(autorise) || autorise.includes(nomComplet)
-  )
-}
+import { matchConseillerAssistance } from '@/lib/assistanceConseillers'
 
 export async function GET() {
   try {
@@ -47,7 +32,7 @@ export async function GET() {
     if (conseillersRes.error) throw conseillersRes.error
 
     const conseillers = (conseillersRes.data ?? []).filter((c) =>
-      matchConseillerAutorise(c.prenom ?? '', c.nom ?? '')
+      matchConseillerAssistance(c.prenom ?? '', c.nom ?? '')
     )
 
     return NextResponse.json(

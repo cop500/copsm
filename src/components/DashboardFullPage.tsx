@@ -116,8 +116,8 @@ const DashboardFullPage: React.FC = () => {
       ...(isAdmin
         ? [
             {
-              name: 'Visites entreprises',
-              hint: 'Annuaire partenaires et visites',
+              name: 'Activité BD',
+              hint: 'Tableau de bord et visites entreprises',
               icon: MapPin,
               href: '/entreprises-gestion/',
             },

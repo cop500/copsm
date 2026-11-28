@@ -131,18 +131,21 @@ export function useVisitesEntreprises() {
         return { success: false, error: 'Utilisateur non authentifié' };
       }
 
+      const { entreprise: _entreprise, created_at: _createdAt, updated_at: _updatedAt, ...rest } =
+        visite as Partial<VisiteEntreprise> & { entreprise?: unknown }
+
       const visiteData = {
-        ...visite,
-        created_by: visite.created_by || user.id,
-        personnes_rencontrees: visite.personnes_rencontrees || [],
-        actions_suivi: visite.actions_suivi || [],
+        ...rest,
+        created_by: rest.created_by || user.id,
+        personnes_rencontrees: rest.personnes_rencontrees || [],
+        actions_suivi: rest.actions_suivi || [],
       };
 
       if (visite.id) {
-        // Mise à jour
+        const { id: _id, ...updatePayload } = visiteData
         const { data, error } = await supabase
           .from('visites_entreprises')
-          .update(visiteData)
+          .update(updatePayload)
           .eq('id', visite.id)
           .select(`
             *,
@@ -156,10 +159,10 @@ export function useVisitesEntreprises() {
         cache.delete('visites_entreprises');
         return { success: true, data: data?.[0] };
       } else {
-        // Création
+        const { id: _insertId, ...insertPayload } = visiteData
         const { data, error } = await supabase
           .from('visites_entreprises')
-          .insert([visiteData])
+          .insert([insertPayload])
           .select(`
             *,
             entreprise:entreprises(id, nom, secteur)
