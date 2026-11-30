@@ -2,38 +2,40 @@ import { NextRequest, NextResponse } from 'next/server'
 import { isAssistanceAdmin, verifyAssistanceFromRequest } from '@/lib/verifyAssistanceRequest'
 import { matchResponsableCop } from '@/lib/assistanceConseillers'
 
-type Period = 'current_month' | 'current_semester' | 'current_year' | 'all_time'
+type Period = 'current_month' | 'current_semester' | 'current_year' | 'previous_year' | 'all_time'
 
 function periodRange(period: Period) {
   const now = new Date()
-  const start = new Date(now)
+  const y = now.getFullYear()
   if (period === 'all_time') {
-    return { start: new Date('2000-01-01T00:00:00'), now }
+    return { start: new Date(2000, 0, 1), end: now }
+  }
+  if (period === 'previous_year') {
+    return { start: new Date(y - 1, 0, 1), end: new Date(y - 1, 11, 31, 23, 59, 59, 999) }
   }
   if (period === 'current_month') {
-    start.setDate(1)
-    start.setHours(0, 0, 0, 0)
-  } else if (period === 'current_semester') {
-    start.setMonth(now.getMonth() < 6 ? 0 : 6, 1)
-    start.setHours(0, 0, 0, 0)
-  } else {
-    start.setMonth(0, 1)
-    start.setHours(0, 0, 0, 0)
+    return { start: new Date(y, now.getMonth(), 1), end: now }
   }
-  return { start, now }
+  if (period === 'current_semester') {
+    const startMonth = now.getMonth() < 6 ? 0 : 6
+    return { start: new Date(y, startMonth, 1), end: now }
+  }
+  return { start: new Date(y, 0, 1), end: now }
 }
 
-function inRange(iso: string | null | undefined, start: Date, now: Date) {
+function inRange(iso: string | null | undefined, start: Date, end: Date) {
   if (!iso) return false
   const d = new Date(iso)
-  return d >= start && d <= now
+  return d >= start && d <= end
 }
 
 function periodLabel(period: Period) {
+  const y = new Date().getFullYear()
   if (period === 'current_month') return 'Ce mois'
   if (period === 'current_semester') return 'Ce semestre'
+  if (period === 'previous_year') return `Année ${y - 1}`
   if (period === 'all_time') return 'Tout le temps'
-  return 'Cette année'
+  return `Cette année (${y})`
 }
 
 export async function GET(request: NextRequest) {
@@ -47,18 +49,29 @@ export async function GET(request: NextRequest) {
   const period = (request.nextUrl.searchParams.get('period') || 'current_year') as Period
 
   if (!conseillerId) {
-    const { data, error } = await auth.supabaseAdmin
+    let query = auth.supabaseAdmin
       .from('profiles')
-      .select('id, nom, prenom, role')
+      .select('id, nom, prenom, role, actif')
       .in('role', ['conseiller_cop', 'conseillere_carriere'])
-      .eq('actif', true)
       .order('prenom')
+
+    let { data, error } = await query
+    if (error && /actif/i.test(error.message)) {
+      const retry = await auth.supabaseAdmin
+        .from('profiles')
+        .select('id, nom, prenom, role')
+        .in('role', ['conseiller_cop', 'conseillere_carriere'])
+        .order('prenom')
+      data = retry.data
+      error = retry.error
+    }
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-    return NextResponse.json({ conseillers: data || [] })
+    const conseillers = (data || []).filter((c: { actif?: boolean | null }) => c.actif !== false)
+    return NextResponse.json({ conseillers })
   }
 
   const db = auth.supabaseAdmin
-  const { start, now } = periodRange(period)
+  const { start, end } = periodRange(period)
 
   const { data: conseiller, error: conseillerError } = await db
     .from('profiles')
@@ -105,9 +118,9 @@ export async function GET(request: NextRequest) {
   }
 
   const demandesEntreprises = (demandesEntRes.data || []).filter((d) =>
-    inRange(d.created_at, start, now)
+    inRange(d.created_at, start, end)
   )
-  const assistances = (assistRes.data || []).filter((d) => inRange(d.created_at, start, now))
+  const assistances = (assistRes.data || []).filter((d) => inRange(d.created_at, start, end))
 
   const ids = demandesEntreprises.map((d) => d.id)
   let cvs: Record<string, unknown>[] = []
@@ -127,16 +140,19 @@ export async function GET(request: NextRequest) {
       }
       cvs = cvs.concat(data || [])
     }
-    cvs = cvs.filter((c) => inRange(String(c.created_at || ''), start, now) || ids.includes(String(c.demande_entreprise_id)))
+    cvs = cvs.filter(
+      (c) =>
+        inRange(String(c.created_at || ''), start, end) || ids.includes(String(c.demande_entreprise_id))
+    )
   }
 
   const evenements = (evenementsRes.error ? [] : evenementsRes.data || []).filter((e) => {
-    if (!inRange(e.date_debut, start, now) && period !== 'all_time') return false
+    if (!inRange(e.date_debut, start, end)) return false
     return matchResponsableCop(e.responsable_cop || '', conseiller.prenom, conseiller.nom)
   })
 
   const ateliers = (ateliersRes.error ? [] : ateliersRes.data || []).filter((a) => {
-    const dateOk = period === 'all_time' || inRange(a.date_debut, start, now)
+    const dateOk = inRange(a.date_debut, start, end)
     if (!dateOk) return false
     if (a.animateur_id === conseillerId) return true
     return matchResponsableCop(a.animateur_nom || '', conseiller.prenom, conseiller.nom)

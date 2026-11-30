@@ -114,17 +114,35 @@ export default function InterfaceAdmin() {
       
       if (polesData.success) setPoles(polesData.data || [])
       if (filieresData.success) setFilieres(filieresData.data || [])
-
-      const headers = await getAssistanceAuthHeaders()
-      const bilanRes = await fetch('/api/assistance-stagiaires/bilan-conseiller', { headers })
-      if (bilanRes.ok) {
-        const payload = await bilanRes.json()
-        setConseillersBilan(payload.conseillers || [])
-      }
     } catch (err) {
       console.error('Erreur chargement pôles/filières:', err)
     }
   }
+
+  const loadConseillersBilan = useCallback(async () => {
+    try {
+      const headers = await getAssistanceAuthHeaders()
+      const bilanRes = await fetch('/api/assistance-stagiaires/bilan-conseiller/', { headers })
+      if (bilanRes.ok) {
+        const payload = await bilanRes.json()
+        if (Array.isArray(payload.conseillers) && payload.conseillers.length > 0) {
+          setConseillersBilan(payload.conseillers)
+          return
+        }
+      }
+
+      const refRes = await fetch('/api/assistance-stagiaires/referentiels/')
+      if (refRes.ok) {
+        const ref = await refRes.json()
+        if (Array.isArray(ref.conseillers) && ref.conseillers.length > 0) {
+          setConseillersBilan(ref.conseillers)
+          return
+        }
+      }
+    } catch (err) {
+      console.error('Erreur chargement conseillers bilan:', err)
+    }
+  }, [])
 
   useEffect(() => {
     if (authLoading) return
@@ -165,8 +183,29 @@ export default function InterfaceAdmin() {
     if (isAdmin && profile) {
       loadDemandes()
       loadPolesFilieres()
+      loadConseillersBilan()
     }
-  }, [isAdmin, profile, loadDemandes])
+  }, [isAdmin, profile, loadDemandes, loadConseillersBilan])
+
+  useEffect(() => {
+    if (conseillersBilan.length > 0 || demandes.length === 0) return
+    const map = new Map<string, { id: string; nom: string; prenom: string }>()
+    demandes.forEach((d) => {
+      if (!d.conseiller_id || !d.profiles) return
+      map.set(d.conseiller_id, {
+        id: d.conseiller_id,
+        nom: d.profiles.nom || '',
+        prenom: d.profiles.prenom || '',
+      })
+    })
+    if (map.size > 0) {
+      setConseillersBilan(
+        [...map.values()].sort((a, b) =>
+          `${a.prenom} ${a.nom}`.localeCompare(`${b.prenom} ${b.nom}`, 'fr')
+        )
+      )
+    }
+  }, [demandes, conseillersBilan.length])
 
   // Fonction pour supprimer une demande (admin uniquement)
   const handleDeleteDemande = async (demandeId: string) => {
@@ -249,7 +288,7 @@ export default function InterfaceAdmin() {
       setBilanLoading(true)
       const headers = await getAssistanceAuthHeaders()
       const response = await fetch(
-        `/api/assistance-stagiaires/bilan-conseiller?conseiller_id=${encodeURIComponent(bilanConseillerId)}&period=${encodeURIComponent(bilanPeriod)}`,
+        `/api/assistance-stagiaires/bilan-conseiller/?conseiller_id=${encodeURIComponent(bilanConseillerId)}&period=${encodeURIComponent(bilanPeriod)}`,
         { headers }
       )
       const result = await response.json()
@@ -410,9 +449,10 @@ export default function InterfaceAdmin() {
                 onChange={(e) => setBilanPeriod(e.target.value)}
                 className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
               >
-                <option value="current_month">Ce mois</option>
+                <option value="current_year">Cette année ({new Date().getFullYear()})</option>
+                <option value="previous_year">Année précédente ({new Date().getFullYear() - 1})</option>
                 <option value="current_semester">Ce semestre</option>
-                <option value="current_year">Cette année</option>
+                <option value="current_month">Ce mois</option>
                 <option value="all_time">Tout le temps</option>
               </select>
             </div>
