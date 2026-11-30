@@ -29,6 +29,7 @@ import {
 import Link from 'next/link'
 import * as XLSX from 'xlsx'
 import { buildBilanConseillerWorkbook } from '@/lib/bilanConseillerExcel'
+import { buildBilanCopWorkbook } from '@/lib/bilanCopExcel'
 
 interface DemandeAssistance {
   id: string
@@ -100,6 +101,7 @@ export default function InterfaceAdmin() {
   const [bilanConseillerId, setBilanConseillerId] = useState('')
   const [bilanPeriod, setBilanPeriod] = useState('current_year')
   const [bilanLoading, setBilanLoading] = useState(false)
+  const [bilanCopLoading, setBilanCopLoading] = useState(false)
 
   // Charger les pôles et filières
   const loadPolesFilieres = async () => {
@@ -277,6 +279,31 @@ export default function InterfaceAdmin() {
       hour: '2-digit',
       minute: '2-digit'
     })
+  }
+
+  const handleDownloadBilanCop = async () => {
+    try {
+      setBilanCopLoading(true)
+      const headers = await getAssistanceAuthHeaders()
+      const response = await fetch(
+        `/api/assistance-stagiaires/bilan-cop/?period=${encodeURIComponent(bilanPeriod)}`,
+        { headers }
+      )
+      const result = await response.json()
+      if (!response.ok) {
+        throw new Error(result.error || 'Erreur lors du bilan global')
+      }
+      const wb = buildBilanCopWorkbook(result)
+      XLSX.writeFile(
+        wb,
+        `Bilan_global_COP_${(result.periodLabel || 'periode').replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.xlsx`
+      )
+    } catch (err) {
+      console.error(err)
+      alert(err instanceof Error ? err.message : 'Erreur lors du téléchargement du bilan global')
+    } finally {
+      setBilanCopLoading(false)
+    }
   }
 
   const handleDownloadBilanConseiller = async () => {
@@ -464,6 +491,23 @@ export default function InterfaceAdmin() {
             >
               <Download className="w-4 h-4" />
               {bilanLoading ? 'Préparation…' : 'Télécharger le bilan'}
+            </button>
+          </div>
+          <div className="mt-5 pt-4 border-t border-[#0f3d6c]/10 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold text-[#0f3d6c]">Bilan global COP</p>
+              <p className="text-xs text-gray-500">
+                Toute l’activité COP sur la période choisie (équipe, événements, entreprises, CV, assistances, visites, conventions).
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleDownloadBilanCop}
+              disabled={bilanCopLoading}
+              className="px-4 py-2 bg-[#0f3d6c] text-white rounded-lg hover:bg-[#0c3259] transition-colors flex items-center gap-2 disabled:opacity-50 text-sm font-medium"
+            >
+              <Download className="w-4 h-4" />
+              {bilanCopLoading ? 'Préparation…' : 'Télécharger le bilan global'}
             </button>
           </div>
         </div>
