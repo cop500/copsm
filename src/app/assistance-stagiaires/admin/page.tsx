@@ -28,6 +28,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import * as XLSX from 'xlsx'
+import { buildBilanConseillerWorkbook } from '@/lib/bilanConseillerExcel'
 
 interface DemandeAssistance {
   id: string
@@ -95,6 +96,10 @@ export default function InterfaceAdmin() {
   const [actionLoading, setActionLoading] = useState(false)
   const [poles, setPoles] = useState<any[]>([])
   const [filieres, setFilieres] = useState<any[]>([])
+  const [conseillersBilan, setConseillersBilan] = useState<{ id: string; nom: string; prenom: string }[]>([])
+  const [bilanConseillerId, setBilanConseillerId] = useState('')
+  const [bilanPeriod, setBilanPeriod] = useState('current_year')
+  const [bilanLoading, setBilanLoading] = useState(false)
 
   // Charger les pôles et filières
   const loadPolesFilieres = async () => {
@@ -109,6 +114,13 @@ export default function InterfaceAdmin() {
       
       if (polesData.success) setPoles(polesData.data || [])
       if (filieresData.success) setFilieres(filieresData.data || [])
+
+      const headers = await getAssistanceAuthHeaders()
+      const bilanRes = await fetch('/api/assistance-stagiaires/bilan-conseiller', { headers })
+      if (bilanRes.ok) {
+        const payload = await bilanRes.json()
+        setConseillersBilan(payload.conseillers || [])
+      }
     } catch (err) {
       console.error('Erreur chargement pôles/filières:', err)
     }
@@ -228,6 +240,35 @@ export default function InterfaceAdmin() {
     })
   }
 
+  const handleDownloadBilanConseiller = async () => {
+    if (!bilanConseillerId) {
+      alert('Sélectionnez un conseiller.')
+      return
+    }
+    try {
+      setBilanLoading(true)
+      const headers = await getAssistanceAuthHeaders()
+      const response = await fetch(
+        `/api/assistance-stagiaires/bilan-conseiller?conseiller_id=${encodeURIComponent(bilanConseillerId)}&period=${encodeURIComponent(bilanPeriod)}`,
+        { headers }
+      )
+      const result = await response.json()
+      if (!response.ok) {
+        throw new Error(result.error || 'Erreur lors du bilan')
+      }
+      const wb = buildBilanConseillerWorkbook(result)
+      const slug = (result.conseiller?.nomComplet || 'conseiller')
+        .replace(/\s+/g, '_')
+        .replace(/[^\w\-]/g, '')
+      XLSX.writeFile(wb, `Bilan_activite_${slug}_${new Date().toISOString().slice(0, 10)}.xlsx`)
+    } catch (err) {
+      console.error(err)
+      alert(err instanceof Error ? err.message : 'Erreur lors du téléchargement du bilan')
+    } finally {
+      setBilanLoading(false)
+    }
+  }
+
   // Fonction d'export Excel
   const handleExportExcel = () => {
     try {
@@ -338,6 +379,52 @@ export default function InterfaceAdmin() {
               <User className="w-4 h-4" />
               Retour à l'accueil
             </Link>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl shadow-lg p-6 mb-6 border border-[#0f3d6c]/10">
+          <h2 className="text-lg font-semibold text-[#0f3d6c] mb-1">Bilan d’activité conseiller</h2>
+          <p className="text-sm text-gray-500 mb-4">
+            Sélectionnez un conseiller pour télécharger son bilan Excel (demandes entreprises, CV, assistances, événements et ateliers).
+          </p>
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="min-w-[220px] flex-1">
+              <label className="block text-xs font-medium text-gray-600 mb-1">Conseiller</label>
+              <select
+                value={bilanConseillerId}
+                onChange={(e) => setBilanConseillerId(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+              >
+                <option value="">Choisir un conseiller…</option>
+                {conseillersBilan.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.prenom} {c.nom}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-600 mb-1">Période</label>
+              <select
+                value={bilanPeriod}
+                onChange={(e) => setBilanPeriod(e.target.value)}
+                className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+              >
+                <option value="current_month">Ce mois</option>
+                <option value="current_semester">Ce semestre</option>
+                <option value="current_year">Cette année</option>
+                <option value="all_time">Tout le temps</option>
+              </select>
+            </div>
+            <button
+              type="button"
+              onClick={handleDownloadBilanConseiller}
+              disabled={!bilanConseillerId || bilanLoading}
+              className="px-4 py-2 bg-[#0f3d6c] text-white rounded-lg hover:bg-[#0c3259] transition-colors flex items-center gap-2 disabled:opacity-50 text-sm font-medium"
+            >
+              <Download className="w-4 h-4" />
+              {bilanLoading ? 'Préparation…' : 'Télécharger le bilan'}
+            </button>
           </div>
         </div>
 
