@@ -30,6 +30,8 @@ import Link from 'next/link'
 import * as XLSX from 'xlsx'
 import { buildBilanConseillerWorkbook } from '@/lib/bilanConseillerExcel'
 import { buildBilanCopWorkbook } from '@/lib/bilanCopExcel'
+import { buildBilanInsertionWorkbook } from '@/lib/bilanInsertionExcel'
+import { calcInseresFromTaux, calcTauxInsertion } from '@/lib/bilanInsertion'
 
 interface DemandeAssistance {
   id: string
@@ -102,6 +104,18 @@ export default function InterfaceAdmin() {
   const [bilanPeriod, setBilanPeriod] = useState('current_year')
   const [bilanLoading, setBilanLoading] = useState(false)
   const [bilanCopLoading, setBilanCopLoading] = useState(false)
+  const [insertionEffectif, setInsertionEffectif] = useState(0)
+  const [insertionInseres, setInsertionInseres] = useState(0)
+  const [insertionTaux, setInsertionTaux] = useState(0)
+  const [insertionNotes, setInsertionNotes] = useState('')
+  const [insertionSuggested, setInsertionSuggested] = useState<{
+    effectif: number
+    inseres: number
+    taux: number
+    source?: string
+  } | null>(null)
+  const [insertionSaving, setInsertionSaving] = useState(false)
+  const [insertionDownloading, setInsertionDownloading] = useState(false)
 
   // Charger les pôles et filières
   const loadPolesFilieres = async () => {
@@ -188,6 +202,36 @@ export default function InterfaceAdmin() {
       loadConseillersBilan()
     }
   }, [isAdmin, profile, loadDemandes, loadConseillersBilan])
+
+  const loadBilanInsertion = useCallback(async () => {
+    try {
+      const headers = await getAssistanceAuthHeaders()
+      const res = await fetch(
+        `/api/assistance-stagiaires/bilan-insertion/?period=${encodeURIComponent(bilanPeriod)}`,
+        { headers }
+      )
+      if (!res.ok) return
+      const payload = await res.json()
+      setInsertionSuggested(payload.suggested || null)
+      if (payload.saved) {
+        setInsertionEffectif(Number(payload.saved.effectif) || 0)
+        setInsertionInseres(Number(payload.saved.inseres) || 0)
+        setInsertionTaux(Number(payload.saved.taux) || 0)
+        setInsertionNotes(payload.saved.notes || '')
+      } else if (payload.suggested) {
+        setInsertionEffectif(Number(payload.suggested.effectif) || 0)
+        setInsertionInseres(Number(payload.suggested.inseres) || 0)
+        setInsertionTaux(Number(payload.suggested.taux) || 0)
+        setInsertionNotes('')
+      }
+    } catch (err) {
+      console.error('Erreur chargement bilan insertion:', err)
+    }
+  }, [bilanPeriod])
+
+  useEffect(() => {
+    if (isAdmin && profile) loadBilanInsertion()
+  }, [isAdmin, profile, loadBilanInsertion])
 
   useEffect(() => {
     if (conseillersBilan.length > 0 || demandes.length === 0) return
@@ -279,6 +323,62 @@ export default function InterfaceAdmin() {
       hour: '2-digit',
       minute: '2-digit'
     })
+  }
+
+  const handleSaveInsertion = async () => {
+    try {
+      setInsertionSaving(true)
+      const headers = await getAssistanceAuthHeaders(true)
+      const res = await fetch('/api/assistance-stagiaires/bilan-insertion/', {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({
+          period: bilanPeriod,
+          effectif: insertionEffectif,
+          inseres: insertionInseres,
+          taux: insertionTaux,
+          notes: insertionNotes,
+        }),
+      })
+      const payload = await res.json()
+      if (!res.ok) throw new Error(payload.error || 'Enregistrement impossible')
+      alert('Taux d’insertion enregistré pour cette période.')
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Erreur d’enregistrement')
+    } finally {
+      setInsertionSaving(false)
+    }
+  }
+
+  const handleDownloadBilanInsertion = async () => {
+    try {
+      setInsertionDownloading(true)
+      const headers = await getAssistanceAuthHeaders()
+      const response = await fetch(
+        `/api/assistance-stagiaires/bilan-cop/?period=${encodeURIComponent(bilanPeriod)}`,
+        { headers }
+      )
+      const cop = await response.json()
+      if (!response.ok) throw new Error(cop.error || 'Erreur lors du bilan COP')
+      const wb = buildBilanInsertionWorkbook({
+        periodLabel: cop.periodLabel || '',
+        effectif: insertionEffectif,
+        inseres: insertionInseres,
+        taux: insertionTaux,
+        notes: insertionNotes,
+        suggested: insertionSuggested || undefined,
+        cop,
+      })
+      XLSX.writeFile(
+        wb,
+        `Bilan_insertion_COP_${(cop.periodLabel || 'periode').replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.xlsx`
+      )
+    } catch (err) {
+      console.error(err)
+      alert(err instanceof Error ? err.message : 'Erreur lors du téléchargement')
+    } finally {
+      setInsertionDownloading(false)
+    }
   }
 
   const handleDownloadBilanCop = async () => {
@@ -509,6 +609,89 @@ export default function InterfaceAdmin() {
               <Download className="w-4 h-4" />
               {bilanCopLoading ? 'Préparation…' : 'Télécharger le bilan global'}
             </button>
+          </div>
+          <div className="mt-5 pt-4 border-t border-[#0f3d6c]/10">
+            <p className="text-sm font-semibold text-[#0f3d6c]">Taux d’insertion (officiel)</p>
+            <p className="text-xs text-gray-500 mb-3">
+              Ajustez l’effectif et les insérés, ou saisissez directement le taux. Le fichier Excel reprend ce taux officiel plus le détail COP.
+              {insertionSuggested
+                ? ` Suggestion événements : ${insertionSuggested.taux}% (${insertionSuggested.inseres}/${insertionSuggested.effectif}).`
+                : ''}
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+              <div>
+                <label className="block text-xs font-medium text-gray-600 mb-1">Effectif de référence</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={insertionEffectif}
+                  onChange={(e) => {
+                    const effectif = Math.max(0, Number(e.target.value) || 0)
+                    setInsertionEffectif(effectif)
+                    setInsertionTaux(calcTauxInsertion(effectif, insertionInseres))
+                  }}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-gray-600 mb-1">Nombre insérés</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={insertionInseres}
+                  onChange={(e) => {
+                    const inseres = Math.max(0, Number(e.target.value) || 0)
+                    setInsertionInseres(inseres)
+                    setInsertionTaux(calcTauxInsertion(insertionEffectif, inseres))
+                  }}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-gray-600 mb-1">Taux d’insertion (%)</label>
+                <input
+                  type="number"
+                  min={0}
+                  step={0.1}
+                  value={insertionTaux}
+                  onChange={(e) => {
+                    const taux = Math.max(0, Number(e.target.value) || 0)
+                    setInsertionTaux(taux)
+                    setInsertionInseres(calcInseresFromTaux(insertionEffectif, taux))
+                  }}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-semibold text-[#0f3d6c]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-gray-600 mb-1">Notes</label>
+                <input
+                  type="text"
+                  value={insertionNotes}
+                  onChange={(e) => setInsertionNotes(e.target.value)}
+                  placeholder="Source, promo, commentaire…"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                />
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={handleSaveInsertion}
+                disabled={insertionSaving}
+                className="px-4 py-2 border border-[#0f3d6c]/30 text-[#0f3d6c] rounded-lg hover:bg-[#0f3d6c]/5 text-sm font-medium disabled:opacity-50"
+              >
+                {insertionSaving ? 'Enregistrement…' : 'Enregistrer le taux'}
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadBilanInsertion}
+                disabled={insertionDownloading}
+                className="px-4 py-2 bg-[#0f3d6c] text-white rounded-lg hover:bg-[#0c3259] flex items-center gap-2 text-sm font-medium disabled:opacity-50"
+              >
+                <Download className="w-4 h-4" />
+                {insertionDownloading ? 'Préparation…' : 'Télécharger le bilan insertion'}
+              </button>
+            </div>
           </div>
         </div>
 
