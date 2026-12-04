@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx'
+import { groupDemandesBySecteur } from '@/lib/bilanDemandesSecteur'
 
 const TYPE_ASSISTANCE: Record<string, string> = {
   orientation: 'Orientation',
@@ -101,6 +102,7 @@ export function buildBilanConseillerWorkbook(data: {
     data.demandesEntreprises.map((d) => ({
       Référence: d.reference || '',
       Entreprise: d.entreprise_nom || '',
+      Secteur: d.secteur || 'Non renseigné',
       Type: typeDemande(d.type_demande),
       Statut: STATUT[d.statut] || d.statut || '',
       'Date demande': fmt(d.created_at),
@@ -108,8 +110,12 @@ export function buildBilanConseillerWorkbook(data: {
       'Type événement': d.evenement_type || '',
       'Date événement': fmt(d.evenement_date),
     })),
-    [16, 32, 16, 14, 14, 14, 22, 16]
+    [16, 32, 22, 16, 14, 14, 14, 22, 16]
   )
+
+  sheet(wb, 'Demandes par secteur', groupDemandesBySecteur(data.demandesEntreprises), [
+    28, 12, 14, 20, 12, 20, 12,
+  ])
 
   sheet(
     wb,

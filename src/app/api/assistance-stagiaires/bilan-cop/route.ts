@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
     db
       .from('demandes_entreprises')
       .select(
-        'id, entreprise_nom, type_demande, statut, reference, created_at, date_cloture, evenement_type, evenement_date, traite_par'
+        'id, entreprise_nom, secteur, type_demande, statut, reference, created_at, date_cloture, evenement_type, evenement_date, traite_par'
       )
       .order('created_at', { ascending: false }),
     db
