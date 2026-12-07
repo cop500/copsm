@@ -12,7 +12,9 @@ import {
   Handshake,
   Briefcase,
   Pencil,
+  Star,
 } from 'lucide-react'
+import { demandeEligibleEnquete } from '@/lib/enqueteSatisfactionDemande'
 import { supabase } from '@/lib/supabase'
 import { generateBdActivitePdf } from '@/utils/bdActivitePdf'
 import type { ActionSuivi, VisiteEntreprise } from '@/hooks/useVisitesEntreprises'
@@ -30,6 +32,15 @@ type ConventionLite = {
 
 type EvenementLite = { id: string; titre?: string | null; date_debut?: string | null }
 type DemandeLite = { id: string; entreprise_nom?: string; type_demande?: string; statut?: string; created_at: string }
+type EnqueteLite = {
+  demande_id: string
+  note_globale: number | null
+  note_delai: number | null
+  note_profils: number | null
+  note_communication: number | null
+  recommandation: string | null
+  created_at: string
+}
 type EntrepriseLite = {
   id: string
   nom: string
@@ -113,11 +124,12 @@ const VisitesDashboard: React.FC<VisitesDashboardProps> = ({ visites, onEditVisi
   const [conventions, setConventions] = useState<ConventionLite[]>([])
   const [evenements, setEvenements] = useState<EvenementLite[]>([])
   const [demandes, setDemandes] = useState<DemandeLite[]>([])
+  const [enquetes, setEnquetes] = useState<EnqueteLite[]>([])
 
   useEffect(() => {
     let cancelled = false
     const load = async () => {
-      const [eRes, cRes, evRes, dRes] = await Promise.all([
+      const [eRes, cRes, evRes, dRes, enqRes] = await Promise.all([
         supabase.from('entreprises').select('id, nom, statut, niveau_interet, partenaire_privilegie'),
         supabase
           .from('conventions_partenariat')
@@ -129,12 +141,20 @@ const VisitesDashboard: React.FC<VisitesDashboardProps> = ({ visites, onEditVisi
           .select('id, entreprise_nom, type_demande, statut, created_at')
           .order('created_at', { ascending: false })
           .limit(300),
+        supabase
+          .from('enquetes_satisfaction_demandes')
+          .select(
+            'demande_id, note_globale, note_delai, note_profils, note_communication, recommandation, created_at'
+          )
+          .order('created_at', { ascending: false })
+          .limit(500),
       ])
       if (cancelled) return
       if (!eRes.error) setEntreprises((eRes.data as EntrepriseLite[]) || [])
       if (!cRes.error) setConventions((cRes.data as ConventionLite[]) || [])
       if (!evRes.error) setEvenements((evRes.data as EvenementLite[]) || [])
       if (!dRes.error) setDemandes((dRes.data as DemandeLite[]) || [])
+      if (!enqRes.error) setEnquetes((enqRes.data as EnqueteLite[]) || [])
     }
     load()
     return () => {
@@ -204,9 +224,44 @@ const VisitesDashboard: React.FC<VisitesDashboardProps> = ({ visites, onEditVisi
     const demandesPeriode = demandes.filter((d) => inRange(d.created_at, start, now))
     const demandesCv = demandesPeriode.filter((d) => d.type_demande === 'cv').length
     const demandesEvt = demandesPeriode.filter((d) => d.type_demande === 'evenement').length
-    const demandesTraitees = demandesPeriode.filter((d) =>
-      ['terminee', 'traitee', 'cloturee'].includes((d.statut || '').toLowerCase())
-    ).length
+    const demandesTraiteesListe = demandesPeriode.filter((d) =>
+      ['terminee', 'traitee', 'cloturee', 'refusee'].includes((d.statut || '').toLowerCase())
+    )
+    const demandesTraitees = demandesTraiteesListe.length
+    const clotureesIds = new Set(
+      demandesPeriode.filter((d) => demandeEligibleEnquete(d.statut)).map((d) => d.id)
+    )
+    const enquetesPeriode = enquetes.filter((e) => inRange(e.created_at, start, now))
+    const enquetesSurCloturees = enquetes.filter((e) => clotureesIds.has(e.demande_id))
+    const avg = (vals: number[]) =>
+      vals.length ? Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10 : null
+    const noteGlobaleMoy = avg(
+      enquetesPeriode.map((e) => e.note_globale).filter((n): n is number => typeof n === 'number')
+    )
+    const noteDelaiMoy = avg(
+      enquetesPeriode.map((e) => e.note_delai).filter((n): n is number => typeof n === 'number')
+    )
+    const noteProfilsMoy = avg(
+      enquetesPeriode.map((e) => e.note_profils).filter((n): n is number => typeof n === 'number')
+    )
+    const noteComMoy = avg(
+      enquetesPeriode
+        .map((e) => e.note_communication)
+        .filter((n): n is number => typeof n === 'number')
+    )
+    const recoOui = enquetesPeriode.filter((e) => e.recommandation === 'oui').length
+    const tauxReponse = clotureesIds.size
+      ? Math.round((enquetesSurCloturees.length / clotureesIds.size) * 100)
+      : 0
+    const tauxReco = enquetesPeriode.length
+      ? Math.round((recoOui / enquetesPeriode.length) * 100)
+      : 0
+    const demandesById = new Map(demandes.map((d) => [d.id, d]))
+    const avisRecents = enquetesPeriode.slice(0, 6).map((e) => ({
+      entreprise: demandesById.get(e.demande_id)?.entreprise_nom || 'Entreprise',
+      note: e.note_globale,
+      date: e.created_at,
+    }))
 
     const privilegies = entreprises.filter((e) => e.partenaire_privilegie).length
     const fortSansPartenaire = entreprises.filter(
@@ -257,12 +312,20 @@ const VisitesDashboard: React.FC<VisitesDashboardProps> = ({ visites, onEditVisi
       demandesCv,
       demandesEvt,
       demandesTraitees,
+      enquetesRecues: enquetesPeriode.length,
+      tauxReponse,
+      noteGlobaleMoy,
+      noteDelaiMoy,
+      noteProfilsMoy,
+      noteComMoy,
+      tauxReco,
+      avisRecents,
       fortSansPartenaire,
       statutBd,
       statutDetail,
       prochainesListe,
     }
-  }, [visites, entreprises, conventions, evenements, demandes, start, now])
+  }, [visites, entreprises, conventions, evenements, demandes, enquetes, start, now])
 
   const handleExport = () => {
     setExporting(true)
@@ -380,6 +443,61 @@ const VisitesDashboard: React.FC<VisitesDashboardProps> = ({ visites, onEditVisi
             <div className="flex justify-between"><span className="text-slate-500">Demandes traitées</span><span className="font-semibold tabular-nums text-[#0f3d6c]">{metrics.demandesTraitees}</span></div>
           </div>
         </div>
+      </div>
+
+      <div className={panel}>
+        <div className="mb-2 flex items-center gap-2 text-[#0f3d6c]">
+          <Star className="h-4 w-4" />
+          <h3 className="text-sm font-semibold">Satisfaction entreprises</h3>
+        </div>
+        <p className="font-serif text-2xl tabular-nums text-[#0f3d6c]">
+          {metrics.noteGlobaleMoy != null ? `${metrics.noteGlobaleMoy}/5` : '—'}
+        </p>
+        <p className="text-[11px] text-slate-500">note globale moyenne · {periodLabel.toLowerCase()}</p>
+        <div className="mt-3 grid grid-cols-1 gap-x-8 gap-y-1 text-xs sm:grid-cols-2 lg:grid-cols-4">
+          <div className="flex justify-between gap-3">
+            <span className="text-slate-500">Avis reçus</span>
+            <span className="font-semibold tabular-nums text-[#0f3d6c]">{metrics.enquetesRecues}</span>
+          </div>
+          <div className="flex justify-between gap-3">
+            <span className="text-slate-500">Taux de réponse</span>
+            <span className="font-semibold tabular-nums text-[#0f3d6c]">{metrics.tauxReponse}%</span>
+          </div>
+          <div className="flex justify-between gap-3">
+            <span className="text-slate-500">Délai</span>
+            <span className="font-semibold tabular-nums text-[#0f3d6c]">
+              {metrics.noteDelaiMoy != null ? `${metrics.noteDelaiMoy}/5` : '—'}
+            </span>
+          </div>
+          <div className="flex justify-between gap-3">
+            <span className="text-slate-500">Profils</span>
+            <span className="font-semibold tabular-nums text-[#0f3d6c]">
+              {metrics.noteProfilsMoy != null ? `${metrics.noteProfilsMoy}/5` : '—'}
+            </span>
+          </div>
+          <div className="flex justify-between gap-3">
+            <span className="text-slate-500">Communication</span>
+            <span className="font-semibold tabular-nums text-[#0f3d6c]">
+              {metrics.noteComMoy != null ? `${metrics.noteComMoy}/5` : '—'}
+            </span>
+          </div>
+          <div className="flex justify-between gap-3">
+            <span className="text-slate-500">Recommandent le COP</span>
+            <span className="font-semibold tabular-nums text-[#0f3d6c]">{metrics.tauxReco}%</span>
+          </div>
+        </div>
+        {metrics.avisRecents.length > 0 && (
+          <ul className="mt-3 space-y-1.5 border-t border-[#0f3d6c]/10 pt-3">
+            {metrics.avisRecents.map((avis, i) => (
+              <li key={`${avis.entreprise}-${avis.date}-${i}`} className="flex items-center justify-between text-xs">
+                <span className="truncate text-slate-700">{avis.entreprise}</span>
+                <span className="shrink-0 font-semibold tabular-nums text-[#0f3d6c]">
+                  {avis.note != null ? `${avis.note}/5` : '—'} · {formatDate(avis.date)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">

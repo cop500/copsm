@@ -4,8 +4,9 @@ import { supabase } from '@/lib/supabase';
 import { sendNewDemandeNotification } from '@/lib/email';
 import { CopSpacePublicMark } from '@/components/CopSpacePublicMark';
 import { DemandeEntrepriseCatalogue } from '@/components/DemandeEntrepriseCatalogue';
+import { DemandeEntrepriseEspaceNav } from '@/components/DemandeEntrepriseEspaceNav';
+import Link from 'next/link';
 
-const BLEU_FONCE = "#004080";
 const dureesContrat = ["1 mois", "3 mois", "6 mois", "12 mois", "Autre"];
 const secteurs = [
   "Administration & Gestion",
@@ -115,6 +116,8 @@ export default function DemandeEntreprisePage() {
   const [profils, setProfils] = useState([ { ...defaultProfil } ]);
   const [sending, setSending] = useState(false);
   const [success, setSuccess] = useState("");
+  const [trackingCode, setTrackingCode] = useState("");
+  const [copied, setCopied] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [isFormDirty, setIsFormDirty] = useState(false);
   
@@ -369,19 +372,41 @@ export default function DemandeEntreprisePage() {
           type_demande: form.evenement_type === 'jobday' ? 'evenement' : 'cv',
           statut: 'en_attente', // Statut par défaut pour les nouvelles demandes
         }
-      ]).select();
+      ]).select('id, reference');
       
       if (insertError) {
         console.error('Erreur Supabase:', JSON.stringify(insertError, null, 2));
         throw new Error("Erreur lors de l'enregistrement de la demande");
       }
 
+      const inserted = insertedData?.[0] as { id?: string; reference?: string } | undefined
+      let code = String(inserted?.reference || '').trim()
+      if (!code && inserted?.id) {
+        try {
+          const res = await fetch('/api/demande-entreprise/suivi/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'byId',
+              id: inserted.id,
+              email: form.contact_email,
+            }),
+          })
+          const json = await res.json()
+          if (res.ok && json?.demande?.reference) {
+            code = json.demande.reference
+          }
+        } catch {
+          // Le code sera récupérable plus tard via l’espace suivi
+        }
+      }
+
       // 3. Envoyer la notification par email
-      if (insertedData && insertedData[0]) {
+      if (inserted?.id) {
         // L'email ne doit jamais bloquer la validation de la demande.
         void Promise.race([
             sendNewDemandeNotification({
-              id: insertedData[0].id,
+              id: inserted.id,
               nom_entreprise: form.entreprise_nom,
               nom_contact: form.contact_nom,
               email: form.contact_email,
@@ -401,8 +426,9 @@ export default function DemandeEntreprisePage() {
           });
       }
 
+      setTrackingCode(code);
+      setCopied(false);
       setSuccess("Votre demande a bien été envoyée !");
-      // Supprimer les données sauvegardées après succès
       localStorage.removeItem('demande-entreprise-draft');
       handleReset();
     } catch (err: unknown) {
@@ -419,32 +445,36 @@ export default function DemandeEntreprisePage() {
   const profilsDemandes = profils.filter((p) => p.filiere_id)
 
   return (
-    <div className="min-h-screen bg-[#f4f7fb]">
+    <div className="min-h-screen bg-[#F7FBFC]">
       <div className="max-w-7xl mx-auto py-6 sm:py-8 px-4 sm:px-6">
         <div className="mb-6 text-center">
           <div className="flex justify-center">
-            <CopSpacePublicMark size="sm" />
+            <Link href="/entreprises/" aria-label="Retour à l’espace entreprises">
+              <CopSpacePublicMark size="sm" />
+            </Link>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#004080] mt-4">
-            Recruter un talent CMC
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#1AA7A3] mt-4">
+            Recruter un lauréat CMC
           </h1>
           <p className="text-slate-600 mt-2 max-w-2xl mx-auto">
             Consultez d’abord le catalogue des pôles et filières, puis déposez votre demande
             au Centre d’Orientation Professionnelle Souss-Massa.
           </p>
-          {isFormDirty && (
+          {isFormDirty && !success && (
             <div className="mt-3 inline-flex items-center gap-2 text-sm text-emerald-800 bg-emerald-50 border border-emerald-100 px-3 py-1.5 rounded-full">
               Brouillon enregistré
             </div>
           )}
         </div>
 
+        <DemandeEntrepriseEspaceNav actif="deposer" />
+
         <div
           className={`grid grid-cols-1 gap-6 items-start ${
-            step < 3 ? 'lg:grid-cols-[minmax(280px,380px)_1fr]' : ''
+            !success && step < 3 ? 'lg:grid-cols-[minmax(280px,380px)_1fr]' : ''
           }`}
         >
-          {step < 3 && (
+          {!success && step < 3 && (
           <div>
             <DemandeEntrepriseCatalogue
               poles={poles}
@@ -457,8 +487,8 @@ export default function DemandeEntreprisePage() {
           )}
 
           <div id="formulaire-demande">
-        {step === 2 && profilsDemandes.length > 0 && (
-          <div className="mb-4 rounded-xl border border-[#004080]/20 bg-white px-4 py-3 text-sm text-slate-700">
+        {!success && step === 2 && profilsDemandes.length > 0 && (
+          <div className="mb-4 rounded-xl border border-[#1AA7A3]/20 bg-white px-4 py-3 text-sm text-slate-700">
             {profilsDemandes.length} profil{profilsDemandes.length > 1 ? 's' : ''} :{' '}
             <strong>
               {profilsDemandes
@@ -468,54 +498,99 @@ export default function DemandeEntreprisePage() {
             </strong>
           </div>
         )}
-        {/* Barre de progression moderne avec icônes */}
-        <div className="bg-white rounded-2xl shadow-lg p-6 mb-8">
-          <div className="flex items-center justify-between relative">
-            {/* Ligne de progression */}
-            <div className="absolute top-8 left-8 right-8 h-1 bg-gray-200 rounded-full">
+        {!success && (
+        <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 mb-6 sm:mb-8">
+          <div className="flex items-start justify-between relative gap-1">
+            <div className="absolute top-5 sm:top-8 left-6 right-6 sm:left-8 sm:right-8 h-1 bg-gray-200 rounded-full">
               <div
-                className="h-1 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full transition-all duration-500 ease-out"
+                className="h-1 bg-[#1AA7A3] rounded-full transition-all duration-500 ease-out"
                 style={{ width: `${((step - 1) / (steps.length - 1)) * 100}%` }}
               />
             </div>
             
         {steps.map((s, i) => (
-              <div key={s.title} className="flex flex-col items-center relative z-10">
+              <div key={s.title} className="flex flex-col items-center relative z-10 min-w-0 flex-1 px-0.5">
                 <div
-                  className={`w-16 h-16 rounded-full flex flex-col items-center justify-center font-bold text-white shadow-lg transition-all duration-300 ${
+                  className={`w-10 h-10 sm:w-16 sm:h-16 rounded-full flex flex-col items-center justify-center font-bold text-white shadow-md transition-all duration-300 ${
                     i + 1 <= step 
-                      ? "bg-gradient-to-br from-blue-500 to-blue-600 scale-110" 
-                      : "bg-gray-300 scale-100"
+                      ? "bg-[#1AA7A3] sm:scale-110" 
+                      : "bg-gray-300"
                   }`}
                 >
-                  <span className="text-lg">{s.icon}</span>
-                  <span className="text-xs font-semibold">{i + 1}</span>
+                  <span className="text-sm sm:text-lg">{s.icon}</span>
+                  <span className="text-[10px] sm:text-xs font-semibold">{i + 1}</span>
                 </div>
-                <div className="mt-3 text-center">
-                  <h3 className={`text-sm font-semibold ${i + 1 <= step ? "text-blue-700" : "text-gray-500"}`}>
+                <div className="mt-2 sm:mt-3 text-center">
+                  <h3 className={`text-[11px] sm:text-sm font-semibold leading-tight ${i + 1 <= step ? "text-[#1B3A5F]" : "text-gray-500"}`}>
                     {s.title}
                   </h3>
-                  <p className="text-xs text-gray-500 mt-1">{s.description}</p>
+                  <p className="hidden sm:block text-xs text-gray-500 mt-1">{s.description}</p>
             </div>
           </div>
         ))}
       </div>
       </div>
+        )}
       {loading && <div className="text-gray-500">Chargement des pôles et filières...</div>}
       {error && <div className="text-red-600">Erreur : {error}</div>}
         {success && (
           <div className="bg-white rounded-2xl shadow-xl p-6 mb-6 border border-green-200">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+            <div className="flex items-start gap-3">
+              <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center shrink-0">
                 <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path>
                 </svg>
               </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <h3 className="text-lg font-semibold text-green-800">Demande envoyée avec succès !</h3>
-                <p className="text-green-700">
-                  Votre demande a bien été enregistrée. Vous recevrez un e-mail de suivi sous 24h.
+                <p className="text-green-700 mt-1">
+                  Conservez ce code de suivi. Il vous permettra de consulter le statut de votre demande
+                  et, une fois le dossier clôturé, de donner votre avis sur le service COP.
                 </p>
+                {trackingCode ? (
+                  <div className="mt-4 rounded-xl bg-[#1AA7A3] text-white px-4 py-4">
+                    <p className="text-xs uppercase tracking-wide text-white/80">Votre code de suivi</p>
+                    <p className="text-2xl sm:text-3xl font-mono font-bold tracking-wide mt-1 break-all">{trackingCode}</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(trackingCode)
+                            setCopied(true)
+                          } catch {
+                            setCopied(false)
+                          }
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-white text-[#1AA7A3] text-sm font-semibold"
+                      >
+                        {copied ? 'Copié' : 'Copier le code'}
+                      </button>
+                      <Link
+                        href={`/demande-entreprise/suivi/?ref=${encodeURIComponent(trackingCode)}`}
+                        className="px-3 py-1.5 rounded-lg bg-white/10 border border-white/30 text-sm font-semibold"
+                      >
+                        Suivre ma demande
+                      </Link>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="mt-3 text-sm text-amber-800 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">
+                    La demande est enregistrée. Si le code n’apparaît pas ici, contactez le COP avec l’e-mail
+                    utilisé lors du dépôt.
+                  </p>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSuccess('')
+                    setTrackingCode('')
+                    setCopied(false)
+                  }}
+                  className="mt-4 text-sm font-semibold text-[#1AA7A3] underline"
+                >
+                  Déposer une autre demande
+                </button>
               </div>
             </div>
           </div>
@@ -535,13 +610,13 @@ export default function DemandeEntreprisePage() {
             </div>
           </div>
         )}
-      {!loading && !error && (
+      {!loading && !error && !success && (
           <form className="space-y-8" onSubmit={handleSubmit}>
           {/* Section 1 */}
           {step === 1 && (
               <div className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 border border-gray-100">
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center">
+                  <div className="w-10 h-10 bg-[#1AA7A3] rounded-full flex items-center justify-center">
                     <span className="text-white text-lg">🏢</span>
                   </div>
                 <div>
@@ -558,7 +633,7 @@ export default function DemandeEntreprisePage() {
                       name="secteur" 
                       value={form.secteur} 
                       onChange={handleChange} 
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 bg-white shadow-sm" 
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#1AA7A3] focus:border-[#1AA7A3] transition-all duration-200 bg-white shadow-sm" 
                       required
                     >
                       <option value="">Sélectionner un secteur...</option>
@@ -576,7 +651,7 @@ export default function DemandeEntreprisePage() {
                       value={form.secteur_autre || ""} 
                       onChange={handleChange} 
                         onPaste={handlePaste}
-                        className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 bg-white shadow-sm" 
+                        className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#1AA7A3] focus:border-[#1AA7A3] transition-all duration-200 bg-white shadow-sm" 
                       required 
                       placeholder="Ex: Immobilier, Événementiel, etc." 
                     />
@@ -592,7 +667,7 @@ export default function DemandeEntreprisePage() {
                       value={form.entreprise_nom} 
                       onChange={handleChange} 
                       onPaste={handlePaste}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 bg-white shadow-sm" 
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#1AA7A3] focus:border-[#1AA7A3] transition-all duration-200 bg-white shadow-sm" 
                       required 
                       placeholder="Saisir le nom de l'entreprise"
                       autoComplete="organization"
@@ -608,7 +683,7 @@ export default function DemandeEntreprisePage() {
                       value={form.entreprise_email} 
                       onChange={handleChange} 
                       onPaste={handlePaste}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 bg-white shadow-sm" 
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#1AA7A3] focus:border-[#1AA7A3] transition-all duration-200 bg-white shadow-sm" 
                       required 
                       placeholder="exemple@entreprise.com"
                       autoComplete="email"
@@ -624,7 +699,7 @@ export default function DemandeEntreprisePage() {
                       value={form.entreprise_adresse} 
                       onChange={handleChange} 
                       onPaste={handlePaste}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 bg-white shadow-sm" 
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#1AA7A3] focus:border-[#1AA7A3] transition-all duration-200 bg-white shadow-sm" 
                       required 
                       placeholder="Saisir l'adresse complète de l'entreprise"
                       autoComplete="street-address"
@@ -640,7 +715,7 @@ export default function DemandeEntreprisePage() {
                       value={form.entreprise_ville} 
                       onChange={handleChange} 
                       onPaste={handlePaste}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 bg-white shadow-sm" 
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#1AA7A3] focus:border-[#1AA7A3] transition-all duration-200 bg-white shadow-sm" 
                       placeholder="Saisir la ville"
                       autoComplete="address-level2"
                     />
@@ -655,7 +730,7 @@ export default function DemandeEntreprisePage() {
                       value={form.contact_nom} 
                       onChange={handleChange} 
                       onPaste={handlePaste}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 bg-white shadow-sm" 
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#1AA7A3] focus:border-[#1AA7A3] transition-all duration-200 bg-white shadow-sm" 
                       required 
                       placeholder="Saisir le nom du contact"
                       autoComplete="name"
@@ -671,7 +746,7 @@ export default function DemandeEntreprisePage() {
                       value={form.contact_email} 
                       onChange={handleChange} 
                       onPaste={handlePaste}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 bg-white shadow-sm" 
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#1AA7A3] focus:border-[#1AA7A3] transition-all duration-200 bg-white shadow-sm" 
                       required 
                       placeholder="exemple@entreprise.com"
                       autoComplete="email"
@@ -687,7 +762,7 @@ export default function DemandeEntreprisePage() {
                       value={form.contact_tel} 
                       onChange={handleChange} 
                       onPaste={handlePaste}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 bg-white shadow-sm" 
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#1AA7A3] focus:border-[#1AA7A3] transition-all duration-200 bg-white shadow-sm" 
                       required 
                       placeholder="Ex: 05 12 34 56 78"
                       autoComplete="tel"
@@ -700,7 +775,7 @@ export default function DemandeEntreprisePage() {
           {step === 2 && (
               <div className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 border border-gray-100">
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center">
+                  <div className="w-10 h-10 bg-[#1AA7A3] rounded-full flex items-center justify-center">
                     <span className="text-white text-lg">👤</span>
                   </div>
                   <div>
@@ -712,7 +787,7 @@ export default function DemandeEntreprisePage() {
                   <div key={idx} className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-6 mb-6 border border-gray-200 shadow-sm">
                     <div className="flex justify-between items-center mb-6">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center">
+                        <div className="w-8 h-8 bg-[#1AA7A3] rounded-full flex items-center justify-center">
                           <span className="text-white text-sm font-bold">{idx + 1}</span>
                         </div>
                         <h3 className="text-lg font-bold text-gray-900">
@@ -740,7 +815,7 @@ export default function DemandeEntreprisePage() {
                           value={profil.poste_intitule} 
                           onChange={e => handleProfilChange(idx, e)} 
                           onPaste={handlePaste}
-                          className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 bg-white shadow-sm" 
+                          className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#1AA7A3] focus:border-[#1AA7A3] transition-all duration-200 bg-white shadow-sm" 
                           required 
                           placeholder="Ex : Technicien de maintenance" 
                         />
@@ -753,7 +828,7 @@ export default function DemandeEntreprisePage() {
                           name="pole_id" 
                           value={profil.pole_id} 
                           onChange={e => handleProfilChange(idx, e)} 
-                          className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 bg-white shadow-sm" 
+                          className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#1AA7A3] focus:border-[#1AA7A3] transition-all duration-200 bg-white shadow-sm" 
                           required
                         >
                           <option value="">Sélectionner un pôle...</option>
@@ -768,7 +843,7 @@ export default function DemandeEntreprisePage() {
                           name="filiere_id" 
                           value={profil.filiere_id} 
                           onChange={e => handleProfilChange(idx, e)} 
-                          className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 bg-white shadow-sm" 
+                          className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#1AA7A3] focus:border-[#1AA7A3] transition-all duration-200 bg-white shadow-sm" 
                           required 
                           disabled={!profil.pole_id}
                         >
@@ -785,7 +860,7 @@ export default function DemandeEntreprisePage() {
                           name="nb_profils" 
                           value={profil.nb_profils} 
                           onChange={e => handleProfilChange(idx, e)} 
-                          className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 bg-white shadow-sm" 
+                          className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#1AA7A3] focus:border-[#1AA7A3] transition-all duration-200 bg-white shadow-sm" 
                           min={1} 
                           required 
                           placeholder="Ex : 2" 
@@ -800,7 +875,7 @@ export default function DemandeEntreprisePage() {
                           value={profil.poste_description} 
                           onChange={e => handleProfilChange(idx, e)} 
                           onPaste={handlePaste}
-                          className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 bg-white shadow-sm resize-none" 
+                          className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#1AA7A3] focus:border-[#1AA7A3] transition-all duration-200 bg-white shadow-sm resize-none" 
                           rows={3} 
                           required 
                           placeholder="Décrivez brièvement les missions principales..."
@@ -817,7 +892,7 @@ export default function DemandeEntreprisePage() {
                           value={profil.competences} 
                           onChange={e => handleProfilChange(idx, e)} 
                           onPaste={handlePaste}
-                          className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 bg-white shadow-sm" 
+                          className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#1AA7A3] focus:border-[#1AA7A3] transition-all duration-200 bg-white shadow-sm" 
                           required 
                           placeholder="Ex : Pack Office, soudure, gestion d'équipe..." 
                         />
@@ -830,7 +905,7 @@ export default function DemandeEntreprisePage() {
                           name="type_contrat" 
                           value={profil.type_contrat} 
                           onChange={e => handleProfilChange(idx, e)} 
-                          className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 bg-white shadow-sm" 
+                          className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#1AA7A3] focus:border-[#1AA7A3] transition-all duration-200 bg-white shadow-sm" 
                           required
                         >
                         <option value="Stage">Stage</option>
@@ -849,7 +924,7 @@ export default function DemandeEntreprisePage() {
                           value={profil.salaire} 
                           onChange={e => handleProfilChange(idx, e)} 
                           onPaste={handlePaste}
-                          className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 bg-white shadow-sm" 
+                          className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#1AA7A3] focus:border-[#1AA7A3] transition-all duration-200 bg-white shadow-sm" 
                           placeholder="Ex : 3000 MAD/mois ou Indemnité selon profil" 
                         />
                         <p className="text-xs text-gray-500">Ex. 3000 MAD/mois</p>
@@ -863,7 +938,7 @@ export default function DemandeEntreprisePage() {
                           name="date_debut" 
                           value={profil.date_debut} 
                           onChange={e => handleProfilChange(idx, e)} 
-                          className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 bg-white shadow-sm" 
+                          className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#1AA7A3] focus:border-[#1AA7A3] transition-all duration-200 bg-white shadow-sm" 
                           required 
                         />
                     </div>
@@ -875,7 +950,7 @@ export default function DemandeEntreprisePage() {
                           name="duree" 
                           value={profil.duree} 
                           onChange={e => handleProfilChange(idx, e)} 
-                          className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 bg-white shadow-sm" 
+                          className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#1AA7A3] focus:border-[#1AA7A3] transition-all duration-200 bg-white shadow-sm" 
                           required
                         >
                         {dureesContrat.map(d => <option key={d} value={d}>{d}</option>)}
@@ -887,7 +962,7 @@ export default function DemandeEntreprisePage() {
                 <button 
                   type="button" 
                   onClick={addProfil} 
-                  className="mt-6 w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold rounded-xl hover:from-blue-600 hover:to-blue-700 transition-all duration-200 shadow-lg hover:shadow-xl"
+                  className="mt-6 w-full sm:w-auto px-6 py-3 bg-[#1AA7A3] text-white font-semibold rounded-xl hover:opacity-90 transition-all duration-200 shadow-lg hover:shadow-xl"
                 >
                   + Ajouter un profil
               </button>
@@ -897,7 +972,7 @@ export default function DemandeEntreprisePage() {
           {step === 3 && (
               <div className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 border border-gray-100">
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center">
+                  <div className="w-10 h-10 bg-[#1AA7A3] rounded-full flex items-center justify-center">
                     <span className="text-white text-lg">📁</span>
                   </div>
                   <div>
@@ -911,28 +986,28 @@ export default function DemandeEntreprisePage() {
                       Souhaitez-vous organiser un Job Day (journée de recrutement) au COP ?
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <label className="flex items-center gap-3 p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-blue-300 hover:bg-blue-50 transition-all duration-200">
+                      <label className="flex items-center gap-3 p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-[#1AA7A3] hover:bg-[#E5F6F8] transition-all duration-200">
                         <input 
                           type="radio" 
                           name="evenement_type" 
                           value="jobday" 
                           checked={form.evenement_type === 'jobday'} 
                           onChange={e => setForm(prev => ({ ...prev, evenement_type: e.target.value }))} 
-                          className="w-5 h-5 text-blue-600" 
+                          className="w-5 h-5 text-[#1AA7A3]" 
                         />
                         <div>
                           <span className="text-sm font-medium text-gray-900">Oui, organiser un Job Day</span>
                           <p className="text-xs text-gray-500">Journée de recrutement au COP</p>
                         </div>
                     </label>
-                      <label className="flex items-center gap-3 p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-blue-300 hover:bg-blue-50 transition-all duration-200">
+                      <label className="flex items-center gap-3 p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-[#1AA7A3] hover:bg-[#E5F6F8] transition-all duration-200">
                         <input 
                           type="radio" 
                           name="evenement_type" 
                           value="cv" 
                           checked={form.evenement_type === 'cv'} 
                           onChange={e => setForm(prev => ({ ...prev, evenement_type: e.target.value }))} 
-                          className="w-5 h-5 text-blue-600" 
+                          className="w-5 h-5 text-[#1AA7A3]" 
                         />
                         <div>
                           <span className="text-sm font-medium text-gray-900">Non, recevoir des CV ciblés</span>
@@ -952,7 +1027,7 @@ export default function DemandeEntreprisePage() {
                         name="evenement_date" 
                         value={form.evenement_date} 
                         onChange={handleChange} 
-                        className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 bg-white shadow-sm" 
+                        className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#1AA7A3] focus:border-[#1AA7A3] transition-all duration-200 bg-white shadow-sm" 
                       />
                       <p className="text-xs text-gray-500">La date sera confirmée par le COP</p>
                   </div>
@@ -962,7 +1037,7 @@ export default function DemandeEntreprisePage() {
                     <label className="block text-sm font-semibold text-gray-700">
                       Fiche de poste (PDF)
                     </label>
-                    <div className="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center hover:border-blue-400 transition-colors">
+                    <div className="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center hover:border-[#1AA7A3] transition-colors">
                       <input 
                         type="file" 
                         accept=".pdf" 
@@ -1015,7 +1090,7 @@ export default function DemandeEntreprisePage() {
                       alert('Veuillez remplir tous les champs obligatoires avant de continuer.');
                     }
                   }}
-                  className="px-8 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold rounded-xl hover:from-blue-600 hover:to-blue-700 transition-all duration-200 shadow-lg hover:shadow-xl"
+                  className="px-8 py-3 bg-[#1AA7A3] text-white font-semibold rounded-xl hover:opacity-90 transition-all duration-200 shadow-lg hover:shadow-xl"
                 >
                   Suivant →
               </button>
@@ -1033,7 +1108,7 @@ export default function DemandeEntreprisePage() {
                 </button>
                 <button
                   type="submit"
-                    className="px-8 py-3 bg-gradient-to-r from-green-500 to-green-600 text-white font-semibold rounded-xl hover:from-green-600 hover:to-green-700 transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="px-8 py-3 bg-[#1AA7A3] text-white font-semibold rounded-xl hover:opacity-90 transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
                   disabled={sending}
                 >
                     {sending ? (

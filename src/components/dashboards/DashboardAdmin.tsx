@@ -12,7 +12,9 @@ import { downloadDossierTraitementExcel } from '@/lib/dossierTraitementExcel';
 import { FicheSourcingEditor } from '@/components/FicheSourcingEditor';
 import { fetchFichesResumes, ficheStatutLabel, type FicheSourcingResume } from '@/lib/fichesSourcing';
 import { DelaiTraitementDemandeBadge } from '@/components/DelaiTraitementDemandeBadge';
+import { EnqueteDemandeBadge } from '@/components/EnqueteDemandeBadge';
 import { isDemandeCloturee } from '@/lib/delaiTraitementDemande';
+import { attacherEnquetes } from '@/lib/enqueteSatisfactionDemande';
 
 interface DemandeEntreprise {
   id: string;
@@ -35,6 +37,7 @@ interface DemandeEntreprise {
   traite_par?: string | null;
   statut?: string;
   reference?: string;
+  enquete_satisfaction?: { note_globale: number; created_at?: string | null } | null;
 }
 
 const STATUTS = [
@@ -84,7 +87,10 @@ const DashboardAdmin = () => {
       .order("created_at", { ascending: false });
     
     if (!error) {
-      setDemandes(data || []);
+      const { data: enquetes } = await supabase
+        .from('enquetes_satisfaction_demandes')
+        .select('demande_id, note_globale, created_at');
+      setDemandes(attacherEnquetes(data || [], enquetes || []));
     }
     setLoading(false);
   };
@@ -127,16 +133,19 @@ const DashboardAdmin = () => {
     const loadAllData = async () => {
       setLoading(true);
       try {
-        const [demandesResult, profilesResult, notificationsResult] = await Promise.all([
+        const [demandesResult, profilesResult, notificationsResult, enquetesResult] = await Promise.all([
           supabase.from("demandes_entreprises").select("*").order("created_at", { ascending: false }),
           supabase.from("profiles").select("id, nom, prenom, role"),
           supabase.from('notifications_demandes').select(`
             *,
             demande:demandes_entreprises(entreprise_nom, statut)
-          `).order('created_at', { ascending: false })
+          `).order('created_at', { ascending: false }),
+          supabase.from('enquetes_satisfaction_demandes').select('demande_id, note_globale, created_at'),
         ]);
 
-        if (!demandesResult.error) setDemandes(demandesResult.data || []);
+        if (!demandesResult.error) {
+          setDemandes(attacherEnquetes(demandesResult.data || [], enquetesResult.data || []));
+        }
         if (!profilesResult.error) setProfiles(profilesResult.data || []);
         if (!notificationsResult.error) setNotifications(notificationsResult.data || []);
       } catch (error) {
@@ -756,6 +765,10 @@ const DashboardAdmin = () => {
                             </span>
                           )}
                           <DelaiTraitementDemandeBadge demande={demande} compact />
+                          <EnqueteDemandeBadge
+                            statut={demande.statut}
+                            enquete={demande.enquete_satisfaction}
+                          />
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-[#64748B]">
                           <div className="flex items-center gap-2">

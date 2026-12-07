@@ -4,6 +4,7 @@ import React from 'react'
 import { Building2, Clock, ArrowRight } from 'lucide-react'
 import { useDemandesEntreprises } from '@/hooks/useDemandesEntreprises'
 import { useRouter } from 'next/navigation'
+import { EnqueteDemandeBadge } from '@/components/EnqueteDemandeBadge'
 
 const NouvellesDemandesEntreprises: React.FC<{ limite?: number }> = ({ limite = 10 }) => {
   const { demandes, loading } = useDemandesEntreprises()
@@ -146,11 +147,17 @@ const NouvellesDemandesEntreprises: React.FC<{ limite?: number }> = ({ limite = 
                 )}
               </p>
             </div>
-            <span
-              className={`shrink-0 rounded-md border px-2 py-0.5 text-[11px] font-medium ${getStatutColor(demande.statut || 'en_attente')}`}
-            >
-              {getStatutLabel(demande.statut || 'en_attente')}
-            </span>
+            <div className="flex shrink-0 flex-col items-end gap-1">
+              <span
+                className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${getStatutColor(demande.statut || 'en_attente')}`}
+              >
+                {getStatutLabel(demande.statut || 'en_attente')}
+              </span>
+              <EnqueteDemandeBadge
+                statut={demande.statut}
+                enquete={demande.enquete_satisfaction}
+              />
+            </div>
           </div>
           <div className="mt-2 flex items-center justify-between border-t border-[#0f3d6c]/10 pt-2">
             <div className="flex items-center gap-1 text-[11px] text-slate-500">

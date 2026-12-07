@@ -8,6 +8,7 @@ import { fetchAllPages } from '@/lib/supabaseFetchAll'
 import { duplicateDemandeEntreprise } from '@/lib/duplicateDemandeEntreprise'
 import { useRealTime } from './useRealTime'
 import type { CvTriStatut } from '@/lib/cvTriStatut'
+import { attacherEnquetes } from '@/lib/enqueteSatisfactionDemande'
 import {
   countPendingCvTriSync,
   listPendingCvTriSync,
@@ -41,6 +42,7 @@ interface DemandeEntreprise {
   date_cloture?: string | null
   candidatures_count?: number
   candidatures?: Candidature[]
+  enquete_satisfaction?: { note_globale: number; created_at?: string | null } | null
 }
 
 type ProfileRef = { id: string; nom: string; prenom: string; role?: string }
@@ -207,8 +209,18 @@ export const useDemandesEntreprises = () => {
         return acc
       }, {} as Record<string, Candidature[]>) || {}
 
+      const { data: enquetesData, error: enquetesError } = await supabase
+        .from('enquetes_satisfaction_demandes')
+        .select('demande_id, note_globale, created_at')
+
+      if (enquetesError && enquetesError.code !== '42P01' && !enquetesError.message?.includes('does not exist')) {
+        console.warn('Erreur chargement enquêtes demandes:', enquetesError)
+      }
+
+      const demandesAvecEnquete = attacherEnquetes(demandesData || [], enquetesData || [])
+
       // Enrichir les demandes avec les candidatures (+ cache local de repli)
-      const demandesEnrichies = demandesData?.map((demande) => {
+      const demandesEnrichies = demandesAvecEnquete.map((demande) => {
         const candidatures = mergeCvTriFromCache(
           candidaturesByDemande[demande.id] || candidaturesByDemande[demande.entreprise_nom] || []
         )
@@ -218,7 +230,7 @@ export const useDemandesEntreprises = () => {
           candidatures_count: candidatures.length,
           candidatures,
         }
-      }) || []
+      })
 
       setDemandes(demandesEnrichies)
       void syncPendingCvTriToServer()
