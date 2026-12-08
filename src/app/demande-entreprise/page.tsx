@@ -5,7 +5,14 @@ import { sendNewDemandeNotification } from '@/lib/email';
 import { CopSpacePublicMark } from '@/components/CopSpacePublicMark';
 import { DemandeEntrepriseCatalogue } from '@/components/DemandeEntrepriseCatalogue';
 import { DemandeEntrepriseEspaceNav } from '@/components/DemandeEntrepriseEspaceNav';
+import {
+  NIVEAU_LIBELLE,
+  filieresCatalogueEntreprise,
+  polesCatalogueEntreprise,
+  type NiveauFormation,
+} from '@/lib/demandeEntrepriseCatalogueData';
 import Link from 'next/link';
+import { Briefcase, Building2, CalendarDays } from 'lucide-react';
 
 const dureesContrat = ["1 mois", "3 mois", "6 mois", "12 mois", "Autre"];
 const secteurs = [
@@ -60,11 +67,14 @@ type Filiere = {
   pole_id: string;
   description?: string | null;
   actif?: boolean;
+  niveau?: NiveauFormation;
 };
 
 const defaultProfil = {
   pole_id: "",
   filiere_id: "",
+  filiere: "",
+  niveau: "" as NiveauFormation | "",
   poste_intitule: "",
   poste_description: "",
   competences: "",
@@ -135,23 +145,16 @@ export default function DemandeEntreprisePage() {
       try {
         setLoading(true);
         setError(null);
-        const [polesRes, filieresRes] = await Promise.all([
-          fetch('/api/poles'),
-          fetch('/api/filieres'),
-        ]);
+        const polesRes = await fetch('/api/poles/');
 
         if (!polesRes.ok) {
           throw new Error('Impossible de charger les pôles');
         }
-        if (!filieresRes.ok) {
-          throw new Error('Impossible de charger les filières');
-        }
 
         const polesData = await polesRes.json();
-        const filieresData = await filieresRes.json();
-
-        setPoles(Array.isArray(polesData) ? polesData : []);
-        setFilieres(Array.isArray(filieresData) ? filieresData : []);
+        const polesList = polesCatalogueEntreprise(Array.isArray(polesData) ? polesData : []);
+        setPoles(polesList);
+        setFilieres(filieresCatalogueEntreprise(polesList));
       } catch (e: unknown) {
         const message = e instanceof Error ? e.message : 'Erreur de chargement';
         setError(message);
@@ -223,14 +226,28 @@ export default function DemandeEntreprisePage() {
       i === idx ? { 
         ...p, 
         [name]: value, 
-        ...(name === "pole_id" ? { filiere_id: "" } : {}) 
+        ...(name === "pole_id" ? { filiere_id: "", filiere: "", niveau: "" as const } : {}),
+        ...(name === "filiere_id"
+          ? (() => {
+              const filiere = filieres.find((f) => f.id === value)
+              return { filiere: filiere?.nom || '', niveau: filiere?.niveau || '' }
+            })()
+          : {}),
       } : p
     ));
     setIsFormDirty(true);
-  }, []);
+  }, [filieres]);
 
   const getFilieresForPole = useCallback((pole_id: string) => {
-    return filieres.filter(f => f.pole_id === pole_id);
+    const ordre: NiveauFormation[] = ['TS', 'T', 'Q']
+    return filieres
+      .filter((f) => f.pole_id === pole_id)
+      .sort((a, b) => {
+        const da = ordre.indexOf(a.niveau || 'T')
+        const db = ordre.indexOf(b.niveau || 'T')
+        if (da !== db) return da - db
+        return a.nom.localeCompare(b.nom, 'fr')
+      })
   }, [filieres]);
 
   const choisirProfilCatalogue = useCallback((poleId: string, filiereId: string) => {
@@ -242,6 +259,8 @@ export default function DemandeEntreprisePage() {
         ...defaultProfil,
         pole_id: poleId,
         filiere_id: filiereId,
+        filiere: filiere?.nom || '',
+        niveau: filiere?.niveau || '',
         poste_intitule: filiere?.nom || '',
       };
       if (premierVide) return [suivant];
@@ -251,9 +270,9 @@ export default function DemandeEntreprisePage() {
   }, [filieres]);
 
   const steps = [
-    { title: "Détails entreprise", icon: "🏢", description: "Informations de l'entreprise" },
-    { title: "Détails des postes", icon: "👤", description: "Description des postes" },
-    { title: "Événement & fichiers", icon: "📁", description: "Job Day et documents" }
+    { title: "Détails entreprise", icon: Building2, description: "Informations de l'entreprise" },
+    { title: "Détails des postes", icon: Briefcase, description: "Description des postes" },
+    { title: "Événement & fichiers", icon: CalendarDays, description: "Job Day et documents" }
   ];
 
   const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -517,8 +536,8 @@ export default function DemandeEntreprisePage() {
                       : "bg-gray-300"
                   }`}
                 >
-                  <span className="text-sm sm:text-lg">{s.icon}</span>
-                  <span className="text-[10px] sm:text-xs font-semibold">{i + 1}</span>
+                  <s.icon className="w-3.5 h-3.5 sm:w-5 sm:h-5" strokeWidth={2.2} aria-hidden />
+                  <span className="text-[10px] sm:text-xs font-semibold leading-none mt-0.5">{i + 1}</span>
                 </div>
                 <div className="mt-2 sm:mt-3 text-center">
                   <h3 className={`text-[11px] sm:text-sm font-semibold leading-tight ${i + 1 <= step ? "text-[#1B3A5F]" : "text-gray-500"}`}>
@@ -848,7 +867,13 @@ export default function DemandeEntreprisePage() {
                           disabled={!profil.pole_id}
                         >
                           <option value="">Sélectionner une filière...</option>
-                        {getFilieresForPole(profil.pole_id).map(f => <option key={f.id} value={f.id}>{f.nom}</option>)}
+                        {getFilieresForPole(profil.pole_id).map((f) => (
+                          <option key={f.id} value={f.id}>
+                            {f.niveau ? `${f.niveau} · ` : ''}
+                            {f.nom}
+                            {f.niveau ? ` (${NIVEAU_LIBELLE[f.niveau]})` : ''}
+                          </option>
+                        ))}
                       </select>
                     </div>
                       <div className="space-y-2">

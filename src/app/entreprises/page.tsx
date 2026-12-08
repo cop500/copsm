@@ -87,7 +87,7 @@ export default function EntreprisesPage() {
         <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-8 sm:gap-10 sm:px-6 sm:py-12 lg:grid-cols-2 lg:py-16">
           <div>
             <p className="text-sm font-semibold" style={{ color: TEAL }}>
-              CMC Souss-Massa · Centre d’Orientation Professionnelle
+              CMC Souss-Massa · Centre d’Orientation Professionnelle (COP)
             </p>
             <h1
               className="mt-2 text-[1.7rem] font-bold leading-tight sm:text-4xl lg:text-[2.6rem]"
