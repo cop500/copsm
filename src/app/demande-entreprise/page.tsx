@@ -450,7 +450,7 @@ export default function DemandeEntreprisePage() {
         <div className="mb-6 text-center">
           <div className="flex justify-center">
             <Link href="/entreprises/" aria-label="Retour à l’espace entreprises">
-              <CopSpacePublicMark size="sm" />
+              <CopSpacePublicMark size="md" />
             </Link>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#1AA7A3] mt-4">

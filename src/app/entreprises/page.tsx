@@ -13,13 +13,24 @@ import { ENT_CYAN as CYAN, ENT_NAVY as NAVY, ENT_TEAL as TEAL } from '@/lib/espa
 function IlluRecruter() {
   return (
     <svg viewBox="0 0 160 120" className="mx-auto h-28 w-auto" aria-hidden>
-      <rect x="18" y="28" width="72" height="78" rx="8" fill="#E8F7F7" stroke={TEAL} strokeWidth="2.5" />
-      <circle cx="54" cy="52" r="12" fill={TEAL} />
-      <path d="M34 92c4-16 36-16 40 0" fill="none" stroke={TEAL} strokeWidth="3" strokeLinecap="round" />
-      <rect x="98" y="22" width="44" height="56" rx="6" fill="#FFF6E5" stroke="#E8A317" strokeWidth="2.5" />
-      <path d="M110 42h20M110 52h16M110 62h12" stroke="#E8A317" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="128" cy="88" r="16" fill={NAVY} />
-      <path d="M122 88h12M128 82v12" stroke="white" strokeWidth="2.5" strokeLinecap="round" />
+      <path
+        d="M28 108c4-22 48-22 52 0"
+        fill="#E8F7F7"
+        stroke={TEAL}
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+      />
+      <circle cx="54" cy="68" r="16" fill={TEAL} />
+      <rect x="96" y="48" width="42" height="52" rx="7" fill="#FFF6E5" stroke="#E8A317" strokeWidth="2.5" />
+      <path d="M108 64h18M108 74h14" stroke="#E8A317" strokeWidth="2.5" strokeLinecap="round" />
+      <circle cx="126" cy="86" r="7" fill={TEAL} />
+      <path d="M123 86l2.2 2.2 5-5" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" />
+      <g transform="translate(78,26)">
+        <path d="M0 14 L18 4 L36 14 L18 22 Z" fill={NAVY} />
+        <rect x="16" y="12" width="4" height="8" rx="1" fill={NAVY} />
+        <path d="M32 12 c8 2 8 12 2 14" fill="none" stroke="#E8A317" strokeWidth="2.2" strokeLinecap="round" />
+        <circle cx="34" cy="28" r="3" fill="#E8A317" />
+      </g>
     </svg>
   )
 }
@@ -56,8 +67,8 @@ export default function EntreprisesPage() {
   return (
     <div className="min-h-screen bg-white text-slate-700">
       <header className="border-b border-slate-100">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-3 px-4 py-4 sm:justify-between sm:px-6">
-          <CopSpacePublicMark size="sm" />
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-3 px-4 py-5 sm:justify-between sm:px-6 sm:py-6">
+          <CopSpacePublicMark size="md" />
           <p className="text-[11px] font-medium uppercase tracking-wide sm:text-xs" style={{ color: TEAL }}>
             Espace entreprises
           </p>

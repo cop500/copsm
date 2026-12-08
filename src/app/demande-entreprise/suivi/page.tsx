@@ -178,7 +178,7 @@ function SuiviInner() {
         <div className="mb-4 text-center">
           <div className="flex justify-center">
             <a href="/entreprises/" aria-label="Retour à l’espace entreprises">
-              <CopSpacePublicMark size="sm" />
+              <CopSpacePublicMark size="md" />
             </a>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#1AA7A3] mt-4">
