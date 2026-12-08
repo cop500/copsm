@@ -149,7 +149,7 @@ export function DemandeEntrepriseCatalogue({
                 onClick={() => setPoleOuvert(ouvert && !q ? null : pole.id)}
                 className="w-full text-left px-3 py-3 flex items-center gap-3 hover:bg-slate-50"
               >
-                <span className="w-12 h-12 rounded-lg shrink-0 overflow-hidden bg-[#1B3A5F] flex items-center justify-center">
+                <span className="w-12 h-12 rounded-lg shrink-0 overflow-hidden bg-transparent flex items-center justify-center">
                   {photo ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
