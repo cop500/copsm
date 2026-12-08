@@ -636,7 +636,7 @@ export default function DemandeEntreprisePage() {
               <div className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 border border-gray-100">
                 <div className="flex items-center gap-3 mb-6">
                   <div className="w-10 h-10 bg-[#1AA7A3] rounded-full flex items-center justify-center">
-                    <span className="text-white text-lg">🏢</span>
+                    <Building2 className="w-5 h-5 text-white" strokeWidth={2.2} aria-hidden />
                   </div>
                 <div>
                     <h2 className="text-2xl font-bold text-gray-900">Détails entreprise</h2>
@@ -795,7 +795,7 @@ export default function DemandeEntreprisePage() {
               <div className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 border border-gray-100">
                 <div className="flex items-center gap-3 mb-6">
                   <div className="w-10 h-10 bg-[#1AA7A3] rounded-full flex items-center justify-center">
-                    <span className="text-white text-lg">👤</span>
+                    <Briefcase className="w-5 h-5 text-white" strokeWidth={2.2} aria-hidden />
                   </div>
                   <div>
                     <h2 className="text-2xl font-bold text-gray-900">Détails des postes</h2>
@@ -998,7 +998,7 @@ export default function DemandeEntreprisePage() {
               <div className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 border border-gray-100">
                 <div className="flex items-center gap-3 mb-6">
                   <div className="w-10 h-10 bg-[#1AA7A3] rounded-full flex items-center justify-center">
-                    <span className="text-white text-lg">📁</span>
+                    <CalendarDays className="w-5 h-5 text-white" strokeWidth={2.2} aria-hidden />
                   </div>
                   <div>
                     <h2 className="text-2xl font-bold text-gray-900">Événement & fichiers</h2>
