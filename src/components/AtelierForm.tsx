@@ -348,6 +348,10 @@ export const AtelierForm: React.FC<AtelierFormProps> = ({
     else if (isUpdate && places < inscrits) {
       newErrors.capacite_maximale = `Au moins ${inscrits} places (inscriptions déjà enregistrées)`
     }
+    const nomAnimateurSaisi = (formData.animateur_nom || animateurSearch || '').trim()
+    if (!nomAnimateurSaisi) {
+      newErrors.animateur_nom = 'Indiquez l’animateur (nécessaire pour les attestations)'
+    }
     
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors)
@@ -366,7 +370,10 @@ export const AtelierForm: React.FC<AtelierFormProps> = ({
         return
       }
       
-      // Nettoyer les données avant sauvegarde (retirer isDraft, lastSaved, etc.)
+      const nomTape = (formData.animateur_nom || animateurSearch || '').trim()
+      const matched = users.find(
+        (u) => `${u.prenom || ''} ${u.nom || ''}`.trim().toLowerCase() === nomTape.toLowerCase()
+      )
       const cleanData: Record<string, any> = {
         titre: formData.titre,
         description: formData.description,
@@ -375,9 +382,11 @@ export const AtelierForm: React.FC<AtelierFormProps> = ({
         lieu: formData.lieu,
         capacite_maximale: (formData as any).capacite_maximale || formData.capacite_max || 20,
         statut: formData.statut,
-        animateur_id: formData.animateur_id || null,
-        animateur_nom: formData.animateur_nom,
-        animateur_role: formData.animateur_role,
+        animateur_id: formData.animateur_id || matched?.id || null,
+        animateur_nom: matched
+          ? `${matched.prenom || ''} ${matched.nom || ''}`.trim()
+          : nomTape,
+        animateur_role: formData.animateur_role || matched?.role || '',
         visible_inscription: (formData as any).visible_inscription || false,
         type_evenement: 'atelier'
       }
@@ -673,6 +682,12 @@ export const AtelierForm: React.FC<AtelierFormProps> = ({
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
                     placeholder="Rechercher un animateur..."
                   />
+                {errors.animateur_nom && (
+                  <p className="text-red-600 text-sm mt-1 flex items-center gap-1">
+                    <AlertCircle className="w-4 h-4" />
+                    {errors.animateur_nom}
+                  </p>
+                )}
                   <User className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
                   
                   {/* Dropdown des utilisateurs */}

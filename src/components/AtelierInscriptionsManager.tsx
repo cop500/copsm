@@ -635,17 +635,30 @@ function AtelierInscriptionsManager({ atelier, onClose }: AtelierInscriptionsMan
   }
 
   const resolveAnimateur = async (): Promise<{ nom: string; role: string }> => {
-    let nom = String(atelier.animateur_nom || '').trim()
-    let role = String(atelier.animateur_role || '').trim()
-    if (!nom && atelier.animateur_id) {
+    const { data: row } = await supabase
+      .from('evenements')
+      .select('animateur_id, animateur_nom, animateur_role')
+      .eq('id', atelier.id)
+      .maybeSingle()
+
+    let nom = String(row?.animateur_nom || atelier.animateur_nom || '').trim()
+    let role = String(row?.animateur_role || atelier.animateur_role || '').trim()
+    const animateurId = row?.animateur_id || atelier.animateur_id
+    if (!nom && animateurId) {
       const { data: profil } = await supabase
         .from('profiles')
         .select('nom, prenom, role')
-        .eq('id', atelier.animateur_id)
+        .eq('id', animateurId)
         .maybeSingle()
       if (profil) {
         nom = `${profil.prenom || ''} ${profil.nom || ''}`.trim()
         role = role || profil.role || ''
+        if (nom) {
+          await supabase
+            .from('evenements')
+            .update({ animateur_nom: nom, animateur_role: role })
+            .eq('id', atelier.id)
+        }
       }
     }
     return { nom, role }
@@ -669,12 +682,22 @@ function AtelierInscriptionsManager({ atelier, onClose }: AtelierInscriptionsMan
       alert('Aucun présent avec attestation. Validez d’abord les présences.')
       return
     }
+    const { nom } = await resolveAnimateur()
+    if (!nom) {
+      alert('Renseignez l’animateur sur la fiche de l’atelier avant d’imprimer les attestations.')
+      return
+    }
     printAllAttestationsAtelier(await attestationsDesPresents())
   }
 
-  const handleSendCertificatEmail = (inscriptionId: string, compte: CompteMailAtelier) => {
+  const handleSendCertificatEmail = async (inscriptionId: string, compte: CompteMailAtelier) => {
     const inscription = inscriptions.find((i) => i.id === inscriptionId)
     if (!inscription) return
+    const { nom } = await resolveAnimateur()
+    if (!nom) {
+      alert('Renseignez l’animateur sur la fiche de l’atelier avant d’envoyer les attestations.')
+      return
+    }
 
     if (!inscription.present) {
       alert("La présence doit être validée avant d'envoyer l'attestation")
@@ -701,6 +724,11 @@ function AtelierInscriptionsManager({ atelier, onClose }: AtelierInscriptionsMan
   const handleSendUnSeulMailPresents = async (compte: CompteMailAtelier) => {
     if (presentsAvecEmail.length === 0) {
       alert('Aucun présent avec e-mail. Validez d’abord les présences.')
+      return
+    }
+    const { nom } = await resolveAnimateur()
+    if (!nom) {
+      alert('Renseignez l’animateur sur la fiche de l’atelier avant d’envoyer les attestations.')
       return
     }
 

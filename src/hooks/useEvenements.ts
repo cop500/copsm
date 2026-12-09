@@ -115,6 +115,9 @@ export function useEvenements() {
           nombre_beneficiaires,
           nombre_candidats,
           nombre_candidats_retenus,
+          animateur_id,
+          animateur_nom,
+          animateur_role,
           event_types(nom, couleur)
         `)
         .order('date_debut', { ascending: false });

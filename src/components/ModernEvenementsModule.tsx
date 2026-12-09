@@ -7,7 +7,7 @@ import { useEvenements } from '@/hooks/useEvenements'
 import { supabase } from '@/lib/supabase'
 import { 
   Calendar, Plus, Search, Filter,   Grid, List, 
-  Clock, CheckCircle, AlertTriangle, XCircle,
+  Clock, CheckCircle, AlertTriangle, XCircle, User,
   TrendingUp, Users, MapPin, FileText, Zap, Edit3,
   BookOpen, Eye, Trash2, Upload, FileSpreadsheet, Download, X,
   EyeOff, Copy, MessageSquare, Handshake
@@ -1726,6 +1726,15 @@ export const ModernEvenementsModule = () => {
                         <span>{atelier.lieu}</span>
                       </div>
                     )}
+
+                    <div className="flex items-center gap-2 text-sm text-gray-600">
+                      <User className="w-4 h-4" />
+                      <span>
+                        {atelier.animateur_nom
+                          ? atelier.animateur_nom
+                          : 'Animateur non renseigné'}
+                      </span>
+                    </div>
                     
                     <div className="flex items-center gap-2 text-sm text-gray-600">
                       <Users className="w-4 h-4" />
