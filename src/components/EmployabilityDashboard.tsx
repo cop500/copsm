@@ -16,6 +16,7 @@ import { useRole } from '@/hooks/useRole';
 import { supabase } from '@/lib/supabase';
 import * as XLSX from 'xlsx';
 import { generateEmployabilityPDF } from '@/utils/pdfGenerator';
+import { CATALOGUE_DEMANDE_ENTREPRISE, photoPourPole } from '@/lib/demandeEntrepriseCatalogueData';
 
 interface KPICard {
   label: string;
@@ -309,7 +310,7 @@ export const EmployabilityDashboard: React.FC = () => {
       statutBD = {
         label: `BD EN DÉPLACEMENT`,
         date: dateVisite.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }),
-        color: 'text-blue-600 bg-blue-50',
+        color: 'text-[#1AA7A3] bg-[#E5F6F8]',
         icon: '🚗'
       };
     } else if (prochaineVisite) {
@@ -328,7 +329,7 @@ export const EmployabilityDashboard: React.FC = () => {
       // BD EN CMC : pas de visite planifiée
       statutBD = {
         label: 'BD EN CMC',
-        color: 'text-gray-600 bg-gray-50',
+        color: 'text-[#5E8490] bg-[#F7FBFC]',
         icon: '🏢'
       };
     }
@@ -884,8 +885,8 @@ export const EmployabilityDashboard: React.FC = () => {
     datasets: [{
       label: 'Événements par volet',
       data: eventMetrics ? Object.values(eventMetrics.eventsByVolet) : [],
-      backgroundColor: ['#0f3d6c', '#0f3d6c', '#0f3d6c', '#0f3d6c', '#0f3d6c'],
-      borderColor: ['#0f3d6c', '#0f3d6c', '#0f3d6c', '#0f3d6c', '#0f3d6c']
+      backgroundColor: ['#1AA7A3', '#1B3A5F', '#3AAFC4', '#E8A317', '#1AA7A3'],
+      borderColor: ['#1AA7A3', '#1B3A5F', '#3AAFC4', '#E8A317', '#1AA7A3']
     }]
   };
 
@@ -894,21 +895,21 @@ export const EmployabilityDashboard: React.FC = () => {
     datasets: [{
       label: 'Entreprises par secteur',
       data: enterpriseMetrics ? Object.values(enterpriseMetrics.sectors) : [],
-      backgroundColor: ['#0f3d6c', '#0f3d6c', '#0f3d6c', '#0f3d6c', '#0f3d6c'],
-      borderColor: ['#0f3d6c', '#0f3d6c', '#0f3d6c', '#0f3d6c', '#0f3d6c']
+      backgroundColor: ['#1AA7A3', '#1B3A5F', '#3AAFC4', '#E8A317', '#1AA7A3'],
+      borderColor: ['#1AA7A3', '#1B3A5F', '#3AAFC4', '#E8A317', '#1AA7A3']
     }]
   };
 
-  const panel = 'rounded-xl border border-[#0f3d6c]/10 bg-[#f8f6f1] p-4'
+  const panel = 'rounded-2xl bg-[#E5F6F8] p-4'
   const btn =
-    'inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-white disabled:opacity-50'
+    'inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[#1B3A5F]/15 text-[#1B3A5F] hover:bg-white disabled:opacity-50'
   const row = 'flex justify-between items-center text-xs'
-  const rowVal = 'tabular-nums font-semibold text-[#0f3d6c]'
+  const rowVal = 'tabular-nums font-semibold text-[#1B3A5F]'
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center p-8 text-sm text-slate-500">
-        <div className="mr-2 h-5 w-5 animate-spin rounded-full border-2 border-[#0f3d6c] border-t-transparent" />
+      <div className="flex items-center justify-center p-8 text-sm text-[#5E8490]">
+        <div className="mr-2 h-5 w-5 animate-spin rounded-full border-2 border-[#1B3A5F] border-t-transparent" />
         Chargement des métriques…
       </div>
     )
@@ -916,11 +917,7 @@ export const EmployabilityDashboard: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-sm font-semibold text-[#0f3d6c]">Métriques d’employabilité</h2>
-          <p className="text-xs text-slate-500">Vue d’ensemble des performances</p>
-        </div>
+      <div className="flex flex-wrap items-center justify-end gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <select
             value={selectedPeriod}
@@ -960,12 +957,12 @@ export const EmployabilityDashboard: React.FC = () => {
           return (
             <div key={index} className={panel}>
               <div className="mb-2 flex items-start justify-between gap-2">
-                <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500 leading-snug">{kpi.label}</p>
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0f3d6c] text-white">
+                <p className="text-[11px] font-medium uppercase tracking-wide text-[#5E8490] leading-snug">{kpi.label}</p>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1AA7A3] text-white">
                   <Icon className="h-4 w-4" />
                 </span>
               </div>
-              <p className="font-serif text-2xl tabular-nums text-[#0f3d6c]">{kpi.value}</p>
+              <p className="font-semibold text-2xl tabular-nums text-[#1B3A5F]">{kpi.value}</p>
               <p className={`mt-1 inline-flex items-center gap-0.5 text-[11px] ${kpi.trendValue > 0 ? 'text-emerald-700' : 'text-red-700'}`}>
                 {kpi.trendValue > 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
                 {kpi.trend}
@@ -977,21 +974,21 @@ export const EmployabilityDashboard: React.FC = () => {
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         <div className={panel}>
-          <h3 className="mb-3 text-sm font-semibold text-[#0f3d6c]">Événements par volet</h3>
+          <h3 className="mb-3 text-sm font-semibold text-[#1B3A5F]">Événements par volet</h3>
           <div className="space-y-2">
             {voletChartData.labels.map((label, index) => (
               <div key={index} className="flex items-center justify-between gap-2">
-                <span className="truncate text-xs text-slate-600">{label}</span>
+                <span className="truncate text-xs text-[#3D5F73]">{label}</span>
                 <div className="flex items-center gap-2">
-                  <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[#0f3d6c]/10">
+                  <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[#1B3A5F]/10">
                     <div
-                      className="h-1.5 rounded-full bg-[#0f3d6c]"
+                      className="h-1.5 rounded-full bg-[#1AA7A3]"
                       style={{
                         width: `${(voletChartData.datasets[0].data[index] / Math.max(...voletChartData.datasets[0].data, 1)) * 100}%`,
                       }}
                     />
                   </div>
-                  <span className="w-6 text-right text-xs font-semibold tabular-nums text-[#0f3d6c]">
+                  <span className="w-6 text-right text-xs font-semibold tabular-nums text-[#1B3A5F]">
                     {voletChartData.datasets[0].data[index]}
                   </span>
                 </div>
@@ -1000,21 +997,21 @@ export const EmployabilityDashboard: React.FC = () => {
           </div>
         </div>
         <div className={panel}>
-          <h3 className="mb-3 text-sm font-semibold text-[#0f3d6c]">Entreprises par secteur</h3>
+          <h3 className="mb-3 text-sm font-semibold text-[#1B3A5F]">Entreprises par secteur</h3>
           <div className="space-y-2">
             {sectorChartData.labels.map((label, index) => (
               <div key={index} className="flex items-center justify-between gap-2">
-                <span className="truncate text-xs text-slate-600">{label}</span>
+                <span className="truncate text-xs text-[#3D5F73]">{label}</span>
                 <div className="flex items-center gap-2">
-                  <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[#0f3d6c]/10">
+                  <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[#1B3A5F]/10">
                     <div
-                      className="h-1.5 rounded-full bg-[#0f3d6c]"
+                      className="h-1.5 rounded-full bg-[#1AA7A3]"
                       style={{
                         width: `${(sectorChartData.datasets[0].data[index] / Math.max(...sectorChartData.datasets[0].data, 1)) * 100}%`,
                       }}
                     />
                   </div>
-                  <span className="w-6 text-right text-xs font-semibold tabular-nums text-[#0f3d6c]">
+                  <span className="w-6 text-right text-xs font-semibold tabular-nums text-[#1B3A5F]">
                     {sectorChartData.datasets[0].data[index]}
                   </span>
                 </div>
@@ -1026,44 +1023,44 @@ export const EmployabilityDashboard: React.FC = () => {
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
         <div className={panel}>
-          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#0f3d6c]">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#1B3A5F]">
             <Calendar className="h-4 w-4" />
             Événements
           </h3>
           <div className="space-y-2">
-            <div className={row}><span className="text-slate-500">Total</span><span className={rowVal}>{eventMetrics?.totalEvents}</span></div>
-            <div className={row}><span className="text-slate-500">Bénéficiaires</span><span className={rowVal}>{eventMetrics?.totalBeneficiaries}</span></div>
-            <div className={row}><span className="text-slate-500">Candidats reçus</span><span className={rowVal}>{eventMetrics?.totalCandidates}</span></div>
-            <div className={row}><span className="text-slate-500">Candidats retenus</span><span className={rowVal}>{eventMetrics?.totalRetained}</span></div>
-            <div className={row}><span className="text-slate-500">Taux de conversion</span><span className={rowVal}>{eventMetrics?.conversionRate}%</span></div>
+            <div className={row}><span className="text-[#5E8490]">Total</span><span className={rowVal}>{eventMetrics?.totalEvents}</span></div>
+            <div className={row}><span className="text-[#5E8490]">Bénéficiaires</span><span className={rowVal}>{eventMetrics?.totalBeneficiaries}</span></div>
+            <div className={row}><span className="text-[#5E8490]">Candidats reçus</span><span className={rowVal}>{eventMetrics?.totalCandidates}</span></div>
+            <div className={row}><span className="text-[#5E8490]">Candidats retenus</span><span className={rowVal}>{eventMetrics?.totalRetained}</span></div>
+            <div className={row}><span className="text-[#5E8490]">Taux de conversion</span><span className={rowVal}>{eventMetrics?.conversionRate}%</span></div>
           </div>
         </div>
 
         <div className={panel}>
-          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#0f3d6c]">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#1B3A5F]">
             <Building2 className="h-4 w-4" />
             Entreprises
           </h3>
           <div className="space-y-2">
-            <div className={row}><span className="text-slate-500">Total</span><span className={rowVal}>{enterpriseMetrics?.totalEnterprises}</span></div>
-            <div className={row}><span className="text-slate-500">Prospects</span><span className={rowVal}>{enterpriseMetrics?.prospects}</span></div>
-            <div className={row}><span className="text-slate-500">Partenaires (conventions)</span><span className={rowVal}>{enterpriseMetrics?.partners}</span></div>
-            <div className="my-1 border-t border-[#0f3d6c]/10" />
-            <div className={row}><span className="text-slate-500">Total visites</span><span className={rowVal}>{enterpriseMetrics?.totalVisites || 0}</span></div>
-            <div className={row}><span className="text-slate-500">Visites planifiées</span><span className={rowVal}>{enterpriseMetrics?.visitesPlanifiees || 0}</span></div>
-            <div className="mt-2 rounded-lg border border-[#0f3d6c]/15 bg-white px-3 py-2">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#0f3d6c]">
+            <div className={row}><span className="text-[#5E8490]">Total</span><span className={rowVal}>{enterpriseMetrics?.totalEnterprises}</span></div>
+            <div className={row}><span className="text-[#5E8490]">Prospects</span><span className={rowVal}>{enterpriseMetrics?.prospects}</span></div>
+            <div className={row}><span className="text-[#5E8490]">Partenaires (conventions)</span><span className={rowVal}>{enterpriseMetrics?.partners}</span></div>
+            <div className="my-1 border-t border-[#1B3A5F]/10" />
+            <div className={row}><span className="text-[#5E8490]">Total visites</span><span className={rowVal}>{enterpriseMetrics?.totalVisites || 0}</span></div>
+            <div className={row}><span className="text-[#5E8490]">Visites planifiées</span><span className={rowVal}>{enterpriseMetrics?.visitesPlanifiees || 0}</span></div>
+            <div className="mt-2 rounded-lg border border-[#1B3A5F]/15 bg-white px-3 py-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#1B3A5F]">
                 {enterpriseMetrics?.statutBD.label || 'BD EN CMC'}
               </p>
               {enterpriseMetrics?.statutBD.date && (
-                <p className="mt-1 text-[11px] text-slate-500">{enterpriseMetrics.statutBD.date}</p>
+                <p className="mt-1 text-[11px] text-[#5E8490]">{enterpriseMetrics.statutBD.date}</p>
               )}
             </div>
           </div>
         </div>
 
         <div className={panel}>
-          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#0f3d6c]">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#1B3A5F]">
             <Target className="h-4 w-4" />
             Top entreprises
           </h3>
@@ -1074,45 +1071,76 @@ export const EmployabilityDashboard: React.FC = () => {
                 .slice(0, 5)
                 .map((entreprise, index) => (
                   <div key={index} className="flex items-center justify-between gap-2">
-                    <span className="truncate text-xs text-slate-700">{entreprise.nom}</span>
-                    <span className="shrink-0 rounded-full bg-[#0f3d6c]/10 px-2 py-0.5 text-[10px] font-medium text-[#0f3d6c]">
+                    <span className="truncate text-xs text-[#1B3A5F]">{entreprise.nom}</span>
+                    <span className="shrink-0 rounded-full bg-[#1B3A5F]/10 px-2 py-0.5 text-[10px] font-medium text-[#1B3A5F]">
                       Privilégié
                     </span>
                   </div>
                 ))
             ) : (
-              <p className="py-2 text-center text-xs text-slate-500">Aucun partenaire privilégié</p>
+              <p className="py-2 text-center text-xs text-[#5E8490]">Aucun partenaire privilégié</p>
             )}
           </div>
         </div>
       </div>
 
-      {eventMetrics && Object.keys(eventMetrics.eventsByPole).length > 0 && (
-        <div>
-          <h3 className="mb-3 text-sm font-semibold text-[#0f3d6c]">Métriques par pôles</h3>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-            {Object.entries(eventMetrics.eventsByPole).map(([poleName, eventCount]) => (
-              <div
-                key={poleName}
-                className="rounded-xl border border-[#0f3d6c]/10 bg-[#f8f6f1] p-4"
-                style={{ borderLeftWidth: 3, borderLeftColor: getPoleBackgroundColor(poleName) }}
-              >
-                <h4 className="mb-2 text-sm font-semibold text-[#0f3d6c]">{poleName}</h4>
-                <div className="space-y-1.5">
-                  <div className={row}>
-                    <span className="text-slate-500">Événements</span>
-                    <span className={rowVal}>{eventCount}</span>
-                  </div>
-                  <div className={row}>
-                    <span className="text-slate-500">Conversion</span>
-                    <span className={rowVal}>{eventMetrics.conversionRateByPole[poleName] || 0}%</span>
-                  </div>
+      {(() => {
+        const counts = eventMetrics?.eventsByPole || {}
+        const conv = eventMetrics?.conversionRateByPole || {}
+        const extra = Object.keys(counts).filter((nom) => !photoPourPole(nom))
+        const polesVisuels = [
+          ...CATALOGUE_DEMANDE_ENTREPRISE.map((p) => ({
+            nom: p.nom,
+            photo: p.photo,
+            events: counts[p.nom] ??
+              Object.entries(counts).find(([n]) => photoPourPole(n) === p.photo)?.[1] ??
+              0,
+            conversion:
+              conv[p.nom] ??
+              Object.entries(conv).find(([n]) => photoPourPole(n) === p.photo)?.[1] ??
+              0,
+          })),
+          ...extra.map((nom) => ({
+            nom,
+            photo: null as string | null,
+            events: counts[nom] || 0,
+            conversion: conv[nom] || 0,
+          })),
+        ]
+        return (
+          <div>
+            <h3 className="mb-3 text-sm font-semibold text-[#1B3A5F]">Métriques par pôles</h3>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {polesVisuels.map((pole) => (
+                <div
+                  key={pole.nom}
+                  className="rounded-2xl border border-[#1AA7A3]/35 bg-transparent p-3 text-center"
+                >
+                  {pole.photo ? (
+                    <img
+                      src={encodeURI(pole.photo)}
+                      alt=""
+                      className="mx-auto h-16 w-16 object-contain"
+                    />
+                  ) : (
+                    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-[#1B3A5F]/20">
+                      <span
+                        className="h-3 w-3 rounded-full"
+                        style={{ backgroundColor: getPoleBackgroundColor(pole.nom) }}
+                      />
+                    </div>
+                  )}
+                  <h4 className="mt-2 line-clamp-2 min-h-[2rem] text-[11px] font-semibold leading-tight text-[#1B3A5F]">
+                    {pole.nom}
+                  </h4>
+                  <p className="mt-1 text-lg font-semibold tabular-nums text-[#1AA7A3]">{pole.events}</p>
+                  <p className="text-[10px] text-[#5E8490]">événements · {pole.conversion}%</p>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      )}
+        )
+      })()}
     </div>
   )
 }

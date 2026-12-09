@@ -70,17 +70,17 @@ export default function IndicateursDashboardCards() {
     reload()
   }
 
-  if (loading) return <p className="text-sm text-slate-500">Chargement des indicateurs…</p>
+  if (loading) return <p className="text-sm text-[#5E8490]">Chargement des indicateurs…</p>
   if (error) return <p className="text-sm text-red-600">{error}</p>
 
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <TrendingUp className="h-4 w-4 text-[#0f3d6c]" />
+          <TrendingUp className="h-4 w-4 text-[#1AA7A3]" />
           <div>
-            <h2 className="text-sm font-semibold text-[#0f3d6c]">Indicateurs clés</h2>
-            <p className="text-xs text-slate-500">Repères du COP, d’un coup d’œil</p>
+            <h2 className="text-sm font-semibold text-[#1B3A5F]">Indicateurs clés</h2>
+            <p className="text-xs text-[#5E8490]">Repères du COP, d’un coup d’œil</p>
           </div>
         </div>
         {canEdit && (
@@ -88,7 +88,7 @@ export default function IndicateursDashboardCards() {
             <button
               type="button"
               onClick={() => setAddOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#E8A317] px-3 py-1.5 text-xs font-medium text-[#E8A317] hover:bg-[#E8A317]/10"
             >
               <PlusCircle className="h-3.5 w-3.5" />
               Ajouter
@@ -96,7 +96,7 @@ export default function IndicateursDashboardCards() {
             <button
               type="button"
               onClick={handleEdit}
-              className="rounded-lg bg-[#0f3d6c] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#0c3258]"
+              className="rounded-full bg-[#1AA7A3] px-3 py-1.5 text-xs font-medium text-white hover:opacity-90"
             >
               Modifier
             </button>
@@ -119,22 +119,22 @@ export default function IndicateursDashboardCards() {
           return (
             <article
               key={ind.id}
-              className="rounded-2xl border border-[#0f3d6c]/10 bg-[#f8f6f1] p-4"
+              className="rounded-2xl bg-[#E5F6F8] p-4"
               title={ind.titre}
             >
               <div className="mb-3 flex items-start justify-between gap-2">
-                <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500 leading-snug">
+                <p className="text-[11px] font-medium uppercase tracking-wide text-[#5E8490] leading-snug">
                   {ind.titre}
                 </p>
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0f3d6c] text-white">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1AA7A3] text-white">
                   <Icon className="h-4 w-4" />
                 </span>
               </div>
-              <p className="font-serif text-3xl tabular-nums tracking-tight text-[#0f3d6c]">{ind.valeur}</p>
+              <p className="font-semibold text-3xl tabular-nums tracking-tight text-[#1B3A5F]">{ind.valeur}</p>
               {ind.trend && (
                 <p
                   className={`mt-2 inline-flex items-center gap-1 text-xs ${
-                    isRising ? 'text-emerald-700' : isFalling ? 'text-red-700' : 'text-slate-500'
+                    isRising ? 'text-emerald-700' : isFalling ? 'text-red-700' : 'text-[#5E8490]'
                   }`}
                 >
                   {isRising && <ArrowUp className="h-3 w-3" />}
@@ -143,8 +143,8 @@ export default function IndicateursDashboardCards() {
                 </p>
               )}
               {pct !== null && (
-                <div className="mt-3 h-1 overflow-hidden rounded-full bg-[#0f3d6c]/10">
-                  <div className="h-full rounded-full bg-[#0f3d6c]" style={{ width: `${pct}%` }} />
+                <div className="mt-3 h-1 overflow-hidden rounded-full bg-[#1B3A5F]/10">
+                  <div className="h-full rounded-full bg-[#1AA7A3]" style={{ width: `${pct}%` }} />
                 </div>
               )}
             </article>
@@ -155,11 +155,11 @@ export default function IndicateursDashboardCards() {
       {editOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="flex max-h-[90vh] w-full max-w-4xl flex-col rounded-2xl bg-white p-6">
-            <h3 className="mb-4 text-base font-semibold text-[#0f3d6c]">Modifier les indicateurs</h3>
+            <h3 className="mb-4 text-base font-semibold text-[#1B3A5F]">Modifier les indicateurs</h3>
             <div className="flex-1 overflow-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-xs text-slate-500">
+                  <tr className="text-left text-xs text-[#5E8490]">
                     <th className="pb-2">Titre</th>
                     <th className="pb-2">Valeur</th>
                     <th className="pb-2">Tendance</th>
@@ -205,7 +205,7 @@ export default function IndicateursDashboardCards() {
               <button
                 type="button"
                 onClick={() => void handleSave()}
-                className="rounded-lg bg-[#0f3d6c] px-4 py-2 text-sm text-white"
+                className="rounded-lg bg-[#1AA7A3] px-4 py-2 text-sm text-white"
               >
                 Sauvegarder
               </button>
@@ -220,7 +220,7 @@ export default function IndicateursDashboardCards() {
             onSubmit={handleAdd}
             className="w-full max-w-md space-y-3 rounded-2xl bg-white p-6"
           >
-            <h3 className="text-base font-semibold text-[#0f3d6c]">Ajouter un indicateur</h3>
+            <h3 className="text-base font-semibold text-[#1B3A5F]">Ajouter un indicateur</h3>
             <input
               required
               placeholder="Titre"
@@ -250,7 +250,7 @@ export default function IndicateursDashboardCards() {
               >
                 Annuler
               </button>
-              <button type="submit" className="rounded-lg bg-[#0f3d6c] px-4 py-2 text-sm text-white">
+              <button type="submit" className="rounded-lg bg-[#1AA7A3] px-4 py-2 text-sm text-white">
                 Ajouter
               </button>
             </div>

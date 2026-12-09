@@ -14,13 +14,21 @@ import {
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/hooks/useAuth'
 import IndicateursDashboardCards from './IndicateursDashboardCards'
+import ConseillerPerfCards from './ConseillerPerfCards'
 import { useRole } from '@/hooks/useRole'
 import { EmployabilityDashboard } from './EmployabilityDashboard'
 import { getRoleLabel } from '@/utils/constants'
 import NouvellesDemandesEntreprises from './NouvellesDemandesEntreprises'
 import EvenementsPassesCarousel from './EvenementsPassesCarousel'
+import {
+  ENT_BANNER,
+  ENT_BODY,
+  ENT_MUTED,
+  ENT_NAVY as NAVY,
+  ENT_ORANGE,
+  ENT_TEAL as TEAL,
+} from '@/lib/espaceEntreprisesTheme'
 
-const NAVY = '#0f3d6c'
 const TZ = 'Africa/Casablanca'
 
 const LIGNES = [
@@ -133,84 +141,91 @@ const DashboardFullPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#f4f1ea] text-slate-800">
+    <div className="min-h-screen bg-white" style={{ color: ENT_BODY }}>
       <div
-        className="pointer-events-none fixed inset-0 opacity-70"
+        className="pointer-events-none fixed inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 80% 40% at 0% -10%, rgba(15,61,108,0.12), transparent 55%), radial-gradient(ellipse 50% 30% at 100% 0%, rgba(15,61,108,0.08), transparent 50%)',
+            'radial-gradient(ellipse 55% 45% at 88% 12%, rgba(229,246,248,0.95), transparent 58%), radial-gradient(ellipse 40% 30% at 8% 0%, rgba(26,167,163,0.08), transparent 50%)',
         }}
       />
 
-      <header className="sticky top-0 z-50 border-b border-[#0f3d6c]/15 bg-[#0f3d6c] text-white">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 lg:px-8">
+      <div className="relative h-1 w-full" style={{ background: `linear-gradient(90deg, ${NAVY}, ${TEAL}, ${ENT_ORANGE})` }} />
+      <header className="sticky top-0 z-50 border-b border-[#1AA7A3]/10 bg-white/90 backdrop-blur-md">
+        <div className="mx-auto flex h-[4.25rem] max-w-7xl items-center justify-between px-5 lg:px-8">
           <div className="flex items-center gap-3">
-            <img src="/cop-space-logo.jpg" alt="COP Space" className="h-10 w-auto rounded-md bg-white object-contain p-0.5" />
+            <img src="/cop-space-logo.jpg" alt="COP Space" className="h-10 w-auto rounded-md object-contain" />
             <div className="hidden sm:block leading-tight">
-              <p className="text-sm font-semibold tracking-wide">COP Space</p>
-              <p className="text-[11px] text-white/70">CMC Souss-Massa</p>
+              <p className="text-sm font-semibold tracking-wide" style={{ color: NAVY }}>COP Space</p>
+              <p className="text-[11px]" style={{ color: ENT_MUTED }}>CMC Souss-Massa</p>
             </div>
           </div>
 
           <div className="hidden md:flex flex-col items-center leading-none">
-            <span className="font-serif text-xl tabular-nums tracking-wide">{horloge.heureStr}</span>
-            <span className="mt-1 text-[11px] capitalize text-white/70">{horloge.date}</span>
+            <span className="text-lg font-semibold tabular-nums tracking-wide" style={{ color: NAVY }}>{horloge.heureStr}</span>
+            <span className="mt-1 text-[11px] capitalize" style={{ color: ENT_MUTED }}>{horloge.date}</span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <div className="hidden text-right lg:block">
-              <p className="text-sm font-medium">
+              <p className="text-sm font-medium" style={{ color: NAVY }}>
                 {prenomAffiche} {nomAffiche}
               </p>
-              <p className="text-[11px] text-white/70">{roleAffiche}</p>
+              <p className="text-[11px]" style={{ color: ENT_MUTED }}>{roleAffiche}</p>
             </div>
             <div
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-xs font-semibold"
-              style={{ color: NAVY }}
+              className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-semibold text-white"
+              style={{ backgroundColor: TEAL }}
             >
               {initiales}
             </div>
             {isAdmin && (
               <button
                 onClick={() => handleNavigation('/parametres')}
-                className="rounded-lg p-2 text-white/80 hover:bg-white/10 hover:text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-full border-2 transition hover:bg-[#E8A317]/10"
+                style={{ borderColor: ENT_ORANGE, color: ENT_ORANGE }}
                 title="Paramètres"
               >
-                <Settings className="h-5 w-5" />
+                <Settings className="h-4 w-4" />
               </button>
             )}
             <button
               onClick={() => void signOut()}
-              className="rounded-lg p-2 text-white/80 hover:bg-white/10 hover:text-white"
+              className="flex h-9 w-9 items-center justify-center rounded-full border-2 transition hover:bg-[#E8A317]/10"
+              style={{ borderColor: ENT_ORANGE, color: ENT_ORANGE }}
               title="Se déconnecter"
             >
-              <LogOut className="h-5 w-5" />
+              <LogOut className="h-4 w-4" />
             </button>
           </div>
         </div>
       </header>
 
-      <main className="relative mx-auto max-w-7xl px-5 py-8 lg:px-8">
-        <section className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#0f3d6c]/70">
-              Votre bureau
-            </p>
-            <h1 className="mt-2 font-serif text-3xl text-[#0f3d6c] sm:text-4xl">
-              {horloge.salut}
-              {prenomAffiche ? `, ${prenomAffiche}` : ''}.
-            </h1>
-            <p
-              key={ligne}
-              className="cop-ligne mt-2 min-h-[1.5rem] text-sm italic text-slate-600"
-            >
-              {LIGNES[ligne]}
-            </p>
-          </div>
-          <p className="text-sm text-slate-500 md:hidden capitalize">{horloge.date}</p>
+      <main className="relative mx-auto max-w-7xl px-5 py-10 lg:px-8">
+        <section className="mb-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em]" style={{ color: TEAL }}>
+            Votre bureau
+          </p>
+          <h1 className="cop-titre-charte mt-3 text-4xl font-semibold leading-tight sm:text-5xl">
+            {horloge.salut}
+            {prenomAffiche ? `, ${prenomAffiche}` : ''}
+          </h1>
+          <p className="mt-2 text-sm capitalize md:hidden" style={{ color: ENT_MUTED }}>{horloge.date}</p>
         </section>
 
-        <section className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="cop-banner mb-10 px-5 py-3.5">
+          <p
+            key={ligne}
+            className="cop-ligne text-sm font-medium"
+            style={{ color: NAVY }}
+          >
+            {LIGNES[ligne]}
+          </p>
+        </div>
+
+        <ConseillerPerfCards />
+
+        <section className="mb-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {quickActions.map((action) => {
             const Icon = action.icon
             return (
@@ -218,64 +233,63 @@ const DashboardFullPage: React.FC = () => {
                 key={action.href}
                 type="button"
                 onClick={() => handleNavigation(action.href)}
-                className="group flex items-start gap-3 rounded-2xl border border-[#0f3d6c]/10 bg-white p-4 text-left shadow-[0_1px_0_rgba(15,61,108,0.06)] transition hover:-translate-y-0.5 hover:border-[#0f3d6c]/30 hover:shadow-md"
+                className="cop-card group flex items-start gap-4 p-5 text-left transition hover:-translate-y-0.5"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0f3d6c] text-white">
-                  <Icon className="h-4 w-4" />
+                <span
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 bg-white transition group-hover:bg-[#E8A317] group-hover:text-white"
+                  style={{ borderColor: ENT_ORANGE, color: ENT_ORANGE }}
+                >
+                  <Icon className="h-5 w-5" />
                 </span>
                 <span>
-                  <span className="block text-sm font-semibold text-[#0f3d6c]">{action.name}</span>
-                  <span className="mt-0.5 block text-xs text-slate-500">{action.hint}</span>
+                  <span className="block text-sm font-semibold" style={{ color: NAVY }}>{action.name}</span>
+                  <span className="mt-0.5 block text-xs" style={{ color: ENT_MUTED }}>{action.hint}</span>
                 </span>
               </button>
             )
           })}
         </section>
 
-        <section className="mb-8 overflow-hidden rounded-2xl border border-[#0f3d6c]/10 bg-white">
-          <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-3">
-            <Calendar className="h-4 w-4 text-[#0f3d6c]" />
+        <section className="cop-card mb-10 overflow-hidden">
+          <div className="flex items-center gap-3 px-6 py-4" style={{ backgroundColor: ENT_BANNER }}>
+            <Building2 className="h-4 w-4" style={{ color: TEAL }} />
             <div>
-              <h2 className="text-sm font-semibold text-[#0f3d6c]">Mémoire du COP</h2>
-              <p className="text-xs text-slate-500">Événements déjà réalisés</p>
+              <h2 className="text-base font-semibold" style={{ color: NAVY }}>File des demandes</h2>
+              <p className="text-xs" style={{ color: ENT_MUTED }}>Priorité : en attente, puis en cours</p>
             </div>
           </div>
-          <div className="p-5" style={{ minHeight: 280 }}>
+          <div className="p-6">
+            <NouvellesDemandesEntreprises limite={8} />
+          </div>
+        </section>
+
+        <section className="cop-card mb-10 overflow-hidden">
+          <div className="flex items-center gap-3 px-6 py-4" style={{ backgroundColor: ENT_BANNER }}>
+            <TrendingUp className="h-4 w-4" style={{ color: TEAL }} />
+            <div>
+              <h2 className="text-base font-semibold" style={{ color: NAVY }}>Bilan d’employabilité</h2>
+              <p className="text-xs" style={{ color: ENT_MUTED }}>Insertion et performances</p>
+            </div>
+          </div>
+          <div className="p-6">
+            <EmployabilityDashboard />
+          </div>
+        </section>
+
+        <section className="cop-card mb-10 overflow-hidden">
+          <div className="flex items-center gap-3 px-6 py-4" style={{ backgroundColor: ENT_BANNER }}>
+            <Calendar className="h-4 w-4" style={{ color: TEAL }} />
+            <div>
+              <h2 className="text-base font-semibold" style={{ color: NAVY }}>Mémoire du COP</h2>
+              <p className="text-xs" style={{ color: ENT_MUTED }}>Événements déjà réalisés</p>
+            </div>
+          </div>
+          <div className="p-6" style={{ minHeight: 280 }}>
             <EvenementsPassesCarousel />
           </div>
         </section>
 
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
-          <div className="overflow-hidden rounded-2xl border border-[#0f3d6c]/10 bg-white lg:col-span-2">
-            <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-3">
-              <TrendingUp className="h-4 w-4 text-[#0f3d6c]" />
-              <div>
-                <h2 className="text-sm font-semibold text-[#0f3d6c]">Bilan d’employabilité</h2>
-                <p className="text-xs text-slate-500">Insertion et performances</p>
-              </div>
-            </div>
-            <div className="p-5">
-              <EmployabilityDashboard />
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-6">
-            <div className="overflow-hidden rounded-2xl border border-[#0f3d6c]/10 bg-white">
-              <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-3">
-                <Building2 className="h-4 w-4 text-[#0f3d6c]" />
-                <div>
-                  <h2 className="text-sm font-semibold text-[#0f3d6c]">File des demandes</h2>
-                  <p className="text-xs text-slate-500">Priorité : en attente, puis en cours</p>
-                </div>
-              </div>
-              <div className="p-5">
-                <NouvellesDemandesEntreprises limite={8} />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-6 overflow-hidden rounded-2xl border border-[#0f3d6c]/10 bg-white p-5">
+        <div className="cop-card overflow-hidden p-6">
           <IndicateursDashboardCards />
         </div>
       </main>

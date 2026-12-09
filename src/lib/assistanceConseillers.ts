@@ -50,6 +50,9 @@ export function matchResponsableCop(responsable: string, prenom: string, nom: st
   const prenomOk =
     r.includes(prenomN) ||
     (prenomStem === 'SIHAM' && (r.includes('SIHAM') || r.includes('SIHAME')))
-  const nomOk = nomN.split(' ').filter((t) => t.length > 1).every((t) => r.includes(t))
+  const nomOk = nomN.split(' ').filter((t) => t.length > 1).every((t) => {
+    if (r.includes(t)) return true
+    return r.split(' ').some((rt) => rt.length > 2 && (t.includes(rt) || rt.includes(t)))
+  })
   return prenomOk && nomOk
 }

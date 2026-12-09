@@ -169,7 +169,7 @@ const EvenementsPassesCarousel: React.FC = () => {
         {/* Bouton voir plus */}
         <button
           onClick={() => router.push(`/evenements?event=${currentEvent.id}`)}
-          className="self-start mt-4 px-4 py-2 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2 group/btn"
+          className="self-start mt-4 px-4 py-2 bg-[#1AA7A3] hover:opacity-90 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2 group/btn"
         >
           Voir les détails
           <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />

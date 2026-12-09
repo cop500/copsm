@@ -16,17 +16,17 @@ const NouvellesDemandesEntreprises: React.FC<{ limite?: number }> = ({ limite = 
   const getStatutColor = (statut: string) => {
     switch (statut) {
       case 'en_attente':
-        return 'bg-[#0f3d6c]/10 text-[#0f3d6c] border-[#0f3d6c]/20'
+        return 'bg-[#E5F6F8] text-[#1AA7A3] border-[#1AA7A3]/30'
       case 'en_cours':
-        return 'bg-slate-100 text-slate-700 border-slate-200'
+        return 'bg-slate-100 text-[#1B3A5F] border-slate-200'
       case 'terminee':
-        return 'bg-slate-50 text-slate-600 border-slate-200'
+        return 'bg-slate-50 text-[#3D5F73] border-slate-200'
       case 'refusee':
-        return 'bg-slate-50 text-slate-500 border-slate-200'
+        return 'bg-slate-50 text-[#5E8490] border-slate-200'
       case 'annulee':
-        return 'bg-slate-50 text-slate-500 border-slate-200'
+        return 'bg-slate-50 text-[#5E8490] border-slate-200'
       default:
-        return 'bg-slate-50 text-slate-600 border-slate-200'
+        return 'bg-slate-50 text-[#3D5F73] border-slate-200'
     }
   }
 
@@ -102,7 +102,7 @@ const NouvellesDemandesEntreprises: React.FC<{ limite?: number }> = ({ limite = 
     return (
       <div className="text-center py-8">
         <Building2 className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-        <p className="text-sm text-gray-500">Aucune demande récente</p>
+        <p className="text-sm text-[#5E8490]">Aucune demande récente</p>
       </div>
     )
   }
@@ -110,35 +110,36 @@ const NouvellesDemandesEntreprises: React.FC<{ limite?: number }> = ({ limite = 
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-2 gap-2">
-        <div className="rounded-xl border border-[#0f3d6c]/10 bg-[#0f3d6c]/5 px-3 py-2">
-          <p className="text-[11px] text-slate-500">En attente</p>
-          <p className="text-lg font-semibold tabular-nums text-[#0f3d6c]">{enAttente}</p>
+        <div className="rounded-xl border border-[#1B3A5F]/10 bg-[#1B3A5F]/5 px-3 py-2">
+          <p className="text-[11px] text-[#5E8490]">En attente</p>
+          <p className="text-lg font-semibold tabular-nums text-[#1B3A5F]">{enAttente}</p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-          <p className="text-[11px] text-slate-500">En cours</p>
-          <p className="text-lg font-semibold tabular-nums text-slate-700">{enCours}</p>
+          <p className="text-[11px] text-[#5E8490]">En cours</p>
+          <p className="text-lg font-semibold tabular-nums text-[#1B3A5F]">{enCours}</p>
         </div>
       </div>
+      <div className="grid gap-3 sm:grid-cols-2">
       {recentDemandes.map((demande) => (
         <div
           key={demande.id}
           onClick={() => router.push(`/dashboard-admin?demande=${demande.id}`)}
-          className="group cursor-pointer rounded-xl border border-[#0f3d6c]/10 bg-white p-3.5 hover:border-[#0f3d6c]/30"
+          className="group cursor-pointer rounded-xl border border-[#1B3A5F]/10 bg-white p-3.5 hover:border-[#1B3A5F]/30"
         >
           <div className="mb-2 flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
               <div className="mb-1 flex items-center gap-2">
-                <Building2 className="h-4 w-4 shrink-0 text-[#0f3d6c]" />
-                <h3 className="truncate text-sm font-semibold text-[#0f3d6c]">
+                <Building2 className="h-4 w-4 shrink-0 text-[#1AA7A3]" />
+                <h3 className="truncate text-sm font-semibold text-[#1B3A5F]">
                   {demande.entreprise_nom}
                 </h3>
                 {(demande as any).reference && (
-                  <span className="shrink-0 rounded bg-[#0f3d6c]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#0f3d6c]">
+                  <span className="shrink-0 rounded bg-[#1B3A5F]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#1B3A5F]">
                     {(demande as any).reference}
                   </span>
                 )}
               </div>
-              <p className="mb-1 text-xs text-slate-500">
+              <p className="mb-1 text-xs text-[#5E8490]">
                 {getTypeDemandeLabel(demande.type_demande)}
                 {demande.profils && demande.profils.length > 0 && (
                   <span className="ml-2">
@@ -159,23 +160,24 @@ const NouvellesDemandesEntreprises: React.FC<{ limite?: number }> = ({ limite = 
               />
             </div>
           </div>
-          <div className="mt-2 flex items-center justify-between border-t border-[#0f3d6c]/10 pt-2">
-            <div className="flex items-center gap-1 text-[11px] text-slate-500">
+          <div className="mt-2 flex items-center justify-between border-t border-[#1B3A5F]/10 pt-2">
+            <div className="flex items-center gap-1 text-[11px] text-[#5E8490]">
               <Clock className="h-3 w-3" />
               <span>{getTimeAgo(demande.created_at)}</span>
             </div>
-            <div className="flex items-center gap-1 text-[11px] font-medium text-[#0f3d6c]">
+            <div className="flex items-center gap-1 text-[11px] font-medium text-[#1B3A5F]">
               <span>Voir</span>
               <ArrowRight className="h-3 w-3" />
             </div>
           </div>
         </div>
       ))}
+      </div>
       
       {demandes.length > limite && (
         <button
           onClick={() => router.push('/dashboard-admin')}
-          className="w-full mt-2 py-2 px-4 border border-[#0f3d6c]/20 text-[#0f3d6c] hover:bg-[#0f3d6c]/5 rounded-lg text-sm font-medium flex items-center justify-center gap-2"
+          className="w-full mt-2 py-2 px-4 border border-[#1B3A5F]/20 text-[#1B3A5F] hover:bg-[#1B3A5F]/5 rounded-lg text-sm font-medium flex items-center justify-center gap-2"
         >
           Voir toutes les demandes ({demandes.length})
           <ArrowRight className="w-4 h-4" />
