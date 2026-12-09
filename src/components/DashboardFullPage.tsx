@@ -152,29 +152,29 @@ const DashboardFullPage: React.FC = () => {
 
       <div className="relative h-1 w-full" style={{ background: `linear-gradient(90deg, ${NAVY}, ${TEAL}, ${ENT_ORANGE})` }} />
       <header className="sticky top-0 z-50 border-b border-[#1AA7A3]/10 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex h-[4.25rem] max-w-7xl items-center justify-between px-5 lg:px-8">
-          <div className="flex items-center gap-3">
-            <img src="/cop-space-logo.jpg" alt="COP Space" className="h-10 w-auto rounded-md object-contain" />
+        <div className="mx-auto flex h-24 max-w-7xl items-center justify-between px-5 lg:px-8">
+          <div className="flex items-center gap-4">
+            <img src="/cop-space-logo.jpg" alt="COP Space" className="h-[4.75rem] w-auto rounded-md object-contain" />
             <div className="hidden sm:block leading-tight">
-              <p className="text-sm font-semibold tracking-wide" style={{ color: NAVY }}>COP Space</p>
-              <p className="text-[11px]" style={{ color: ENT_MUTED }}>CMC Souss-Massa</p>
+              <p className="text-lg font-semibold tracking-wide" style={{ color: NAVY }}>COP Space</p>
+              <p className="text-sm" style={{ color: ENT_MUTED }}>CMC Souss-Massa</p>
             </div>
           </div>
 
           <div className="hidden md:flex flex-col items-center leading-none">
-            <span className="text-lg font-semibold tabular-nums tracking-wide" style={{ color: NAVY }}>{horloge.heureStr}</span>
-            <span className="mt-1 text-[11px] capitalize" style={{ color: ENT_MUTED }}>{horloge.date}</span>
+            <span className="text-2xl font-semibold tabular-nums tracking-wide" style={{ color: NAVY }}>{horloge.heureStr}</span>
+            <span className="mt-1 text-sm capitalize" style={{ color: ENT_MUTED }}>{horloge.date}</span>
           </div>
 
           <div className="flex items-center gap-2.5">
             <div className="hidden text-right lg:block">
-              <p className="text-sm font-medium" style={{ color: NAVY }}>
+              <p className="text-base font-medium" style={{ color: NAVY }}>
                 {prenomAffiche} {nomAffiche}
               </p>
-              <p className="text-[11px]" style={{ color: ENT_MUTED }}>{roleAffiche}</p>
+              <p className="text-sm" style={{ color: ENT_MUTED }}>{roleAffiche}</p>
             </div>
             <div
-              className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-semibold text-white"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-sm font-semibold text-white"
               style={{ backgroundColor: TEAL }}
             >
               {initiales}
@@ -182,7 +182,7 @@ const DashboardFullPage: React.FC = () => {
             {isAdmin && (
               <button
                 onClick={() => handleNavigation('/parametres')}
-                className="flex h-9 w-9 items-center justify-center rounded-full border-2 transition hover:bg-[#E8A317]/10"
+                className="flex h-11 w-11 items-center justify-center rounded-full border-2 transition hover:bg-[#E8A317]/10"
                 style={{ borderColor: ENT_ORANGE, color: ENT_ORANGE }}
                 title="Paramètres"
               >
@@ -191,7 +191,7 @@ const DashboardFullPage: React.FC = () => {
             )}
             <button
               onClick={() => void signOut()}
-              className="flex h-9 w-9 items-center justify-center rounded-full border-2 transition hover:bg-[#E8A317]/10"
+              className="flex h-11 w-11 items-center justify-center rounded-full border-2 transition hover:bg-[#E8A317]/10"
               style={{ borderColor: ENT_ORANGE, color: ENT_ORANGE }}
               title="Se déconnecter"
             >
@@ -201,22 +201,22 @@ const DashboardFullPage: React.FC = () => {
         </div>
       </header>
 
-      <main className="relative mx-auto max-w-7xl px-5 py-10 lg:px-8">
+      <main className="relative mx-auto max-w-7xl px-5 py-10 text-base lg:px-8">
         <section className="mb-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em]" style={{ color: TEAL }}>
+          <p className="text-sm font-semibold uppercase tracking-[0.22em]" style={{ color: TEAL }}>
             Votre bureau
           </p>
-          <h1 className="cop-titre-charte mt-3 text-4xl font-semibold leading-tight sm:text-5xl">
+          <h1 className="cop-titre-charte mt-3 text-5xl font-semibold leading-tight sm:text-6xl">
             {horloge.salut}
             {prenomAffiche ? `, ${prenomAffiche}` : ''}
           </h1>
-          <p className="mt-2 text-sm capitalize md:hidden" style={{ color: ENT_MUTED }}>{horloge.date}</p>
+          <p className="mt-2 text-base capitalize md:hidden" style={{ color: ENT_MUTED }}>{horloge.date}</p>
         </section>
 
-        <div className="cop-banner mb-10 px-5 py-3.5">
+        <div className="cop-banner mb-10 px-5 py-4">
           <p
             key={ligne}
-            className="cop-ligne text-sm font-medium"
+            className="cop-ligne text-base font-medium"
             style={{ color: NAVY }}
           >
             {LIGNES[ligne]}
@@ -242,8 +242,8 @@ const DashboardFullPage: React.FC = () => {
                   <Icon className="h-5 w-5" />
                 </span>
                 <span>
-                  <span className="block text-sm font-semibold" style={{ color: NAVY }}>{action.name}</span>
-                  <span className="mt-0.5 block text-xs" style={{ color: ENT_MUTED }}>{action.hint}</span>
+                  <span className="block text-base font-semibold" style={{ color: NAVY }}>{action.name}</span>
+                  <span className="mt-0.5 block text-sm" style={{ color: ENT_MUTED }}>{action.hint}</span>
                 </span>
               </button>
             )
@@ -252,10 +252,23 @@ const DashboardFullPage: React.FC = () => {
 
         <section className="cop-card mb-10 overflow-hidden">
           <div className="flex items-center gap-3 px-6 py-4" style={{ backgroundColor: ENT_BANNER }}>
-            <Building2 className="h-4 w-4" style={{ color: TEAL }} />
+            <Calendar className="h-5 w-5" style={{ color: TEAL }} />
             <div>
-              <h2 className="text-base font-semibold" style={{ color: NAVY }}>File des demandes</h2>
-              <p className="text-xs" style={{ color: ENT_MUTED }}>Priorité : en attente, puis en cours</p>
+              <h2 className="text-lg font-semibold" style={{ color: NAVY }}>Mémoire du COP</h2>
+              <p className="text-sm" style={{ color: ENT_MUTED }}>Événements déjà réalisés</p>
+            </div>
+          </div>
+          <div className="p-6" style={{ minHeight: 280 }}>
+            <EvenementsPassesCarousel />
+          </div>
+        </section>
+
+        <section className="cop-card mb-10 overflow-hidden">
+          <div className="flex items-center gap-3 px-6 py-4" style={{ backgroundColor: ENT_BANNER }}>
+            <Building2 className="h-5 w-5" style={{ color: TEAL }} />
+            <div>
+              <h2 className="text-lg font-semibold" style={{ color: NAVY }}>File des demandes</h2>
+              <p className="text-sm" style={{ color: ENT_MUTED }}>Priorité : en attente, puis en cours</p>
             </div>
           </div>
           <div className="p-6">
@@ -265,27 +278,14 @@ const DashboardFullPage: React.FC = () => {
 
         <section className="cop-card mb-10 overflow-hidden">
           <div className="flex items-center gap-3 px-6 py-4" style={{ backgroundColor: ENT_BANNER }}>
-            <TrendingUp className="h-4 w-4" style={{ color: TEAL }} />
+            <TrendingUp className="h-5 w-5" style={{ color: TEAL }} />
             <div>
-              <h2 className="text-base font-semibold" style={{ color: NAVY }}>Bilan d’employabilité</h2>
-              <p className="text-xs" style={{ color: ENT_MUTED }}>Insertion et performances</p>
+              <h2 className="text-lg font-semibold" style={{ color: NAVY }}>Bilan d’employabilité</h2>
+              <p className="text-sm" style={{ color: ENT_MUTED }}>Insertion et performances</p>
             </div>
           </div>
           <div className="p-6">
             <EmployabilityDashboard />
-          </div>
-        </section>
-
-        <section className="cop-card mb-10 overflow-hidden">
-          <div className="flex items-center gap-3 px-6 py-4" style={{ backgroundColor: ENT_BANNER }}>
-            <Calendar className="h-4 w-4" style={{ color: TEAL }} />
-            <div>
-              <h2 className="text-base font-semibold" style={{ color: NAVY }}>Mémoire du COP</h2>
-              <p className="text-xs" style={{ color: ENT_MUTED }}>Événements déjà réalisés</p>
-            </div>
-          </div>
-          <div className="p-6" style={{ minHeight: 280 }}>
-            <EvenementsPassesCarousel />
           </div>
         </section>
 

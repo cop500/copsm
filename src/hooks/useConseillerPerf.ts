@@ -8,7 +8,7 @@ import { matchResponsableCop } from '@/lib/assistanceConseillers'
 
 export type DualCount = {
   mois: number
-  global: number
+  annee: number
 }
 
 export type ConseillerPerf = {
@@ -19,7 +19,7 @@ export type ConseillerPerf = {
   ateliersAnimes: DualCount
 }
 
-const zero: DualCount = { mois: 0, global: 0 }
+const zero: DualCount = { mois: 0, annee: 0 }
 
 const empty: ConseillerPerf = {
   assistanceTraitees: zero,
@@ -29,15 +29,20 @@ const empty: ConseillerPerf = {
   ateliersAnimes: zero,
 }
 
-function debutMoisIso() {
+function bornesAnneeMois() {
   const now = new Date()
-  return new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
+  const annee = now.getFullYear()
+  return {
+    annee,
+    debutAnnee: new Date(annee, 0, 1).toISOString(),
+    debutMois: new Date(annee, now.getMonth(), 1).toISOString(),
+  }
 }
 
-function dual(all: boolean[], depuis: string, dates: string[]): DualCount {
-  const global = all.filter(Boolean).length
-  const mois = all.filter((ok, i) => ok && dates[i] >= depuis).length
-  return { mois, global }
+function dual(all: boolean[], debutMois: string, debutAnnee: string, dates: string[]): DualCount {
+  const annee = all.filter((ok, i) => ok && dates[i] >= debutAnnee).length
+  const mois = all.filter((ok, i) => ok && dates[i] >= debutMois).length
+  return { mois, annee }
 }
 
 function statutAnnule(statut?: string) {
@@ -76,7 +81,7 @@ export function useConseillerPerf() {
     const userId = profile.id
     const prenom = profile.prenom || ''
     const nom = profile.nom || ''
-    const depuis = debutMoisIso()
+    const { debutAnnee, debutMois } = bornesAnneeMois()
 
     const load = async () => {
       setLoading(true)
@@ -110,10 +115,13 @@ export function useConseillerPerf() {
 
         const assistances = assistRes.data || []
         const traitees = assistances.filter((d) => d.statut === 'terminee')
-        const assistanceTraitees: DualCount = {
-          global: traitees.length,
-          mois: traitees.filter((d) => String(d.updated_at || d.created_at) >= depuis).length,
-        }
+        const datesAss = traitees.map((d) => String(d.updated_at || d.created_at || ''))
+        const assistanceTraitees = dual(
+          traitees.map(() => true),
+          debutMois,
+          debutAnnee,
+          datesAss
+        )
         const assistanceRestantes = assistances.filter((d) => d.statut !== 'terminee').length
 
         const demandes = demandesRes.data || []
@@ -130,9 +138,9 @@ export function useConseillerPerf() {
         setData({
           assistanceTraitees,
           assistanceRestantes,
-          demandesAssignees: dual(toutes, depuis, datesDem),
-          demandesEnCours: dual(enCours, depuis, datesDem),
-          ateliersAnimes: dual(atMine, depuis, datesAt),
+          demandesAssignees: dual(toutes, debutMois, debutAnnee, datesDem),
+          demandesEnCours: dual(enCours, debutMois, debutAnnee, datesDem),
+          ateliersAnimes: dual(atMine, debutMois, debutAnnee, datesAt),
         })
       } catch {
         if (!cancelled) setData(empty)
