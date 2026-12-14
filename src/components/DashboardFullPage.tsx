@@ -236,7 +236,7 @@ const DashboardFullPage: React.FC = () => {
                 className="cop-card group flex items-start gap-4 p-5 text-left transition hover:-translate-y-0.5"
               >
                 <span
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 bg-white transition group-hover:bg-[#E8A317] group-hover:text-white"
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 transition group-hover:bg-[#E8A317]/10"
                   style={{ borderColor: ENT_ORANGE, color: ENT_ORANGE }}
                 >
                   <Icon className="h-5 w-5" />
