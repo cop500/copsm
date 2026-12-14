@@ -4,12 +4,14 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useSettings } from '@/hooks/useSettings'
 import { 
-  User, Mail, Phone, MapPin, FileText, Upload, 
-  Building2, Briefcase, Calendar, Send, CheckCircle,
+  User, Mail, Phone, FileText, 
+  Building2, Send, CheckCircle, X,
   AlertCircle, AlertTriangle, Loader2, Target, GraduationCap
 } from 'lucide-react'
 import type { OffrePublique } from '@/lib/candidatureOffres'
 import { CopSpacePublicMark } from '@/components/CopSpacePublicMark'
+import { CandidatureOffresVitrine } from '@/components/CandidatureOffresVitrine'
+import { ENT_BANNER, ENT_BODY, ENT_MUTED, ENT_NAVY, ENT_ORANGE, ENT_TEAL } from '@/lib/espaceEntreprisesTheme'
 
 interface FormData {
   nom: string
@@ -23,54 +25,6 @@ interface FormData {
   demande_id: string
   profil_selectionne: string
   cv_file: File | null
-}
-
-function OfferDetails({
-  typeContrat,
-  description,
-  competences,
-}: {
-  typeContrat?: string | null
-  description?: string | null
-  competences?: string | null
-}) {
-  const desc = description?.trim()
-  const comp = competences?.trim()
-  const contrat = typeContrat?.trim()
-  if (!contrat && !desc && !comp) return null
-
-  return (
-    <div className="mt-4 space-y-3 rounded-lg border border-[#0f3d6c]/10 bg-white/90 p-4">
-      {contrat && (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-            Type de contrat
-          </span>
-          <span className="inline-flex items-center rounded-full bg-[#0f3d6c]/10 px-3 py-1 text-sm font-medium text-[#0f3d6c]">
-            {contrat}
-          </span>
-        </div>
-      )}
-      {desc && (
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1 flex items-center gap-1">
-            <FileText className="w-3.5 h-3.5" />
-            Description du poste
-          </p>
-          <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-line">{desc}</p>
-        </div>
-      )}
-      {comp && (
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1 flex items-center gap-1">
-            <Target className="w-3.5 h-3.5" />
-            Compétences requises
-          </p>
-          <p className="text-sm text-gray-700 leading-relaxed">{comp}</p>
-        </div>
-      )}
-    </div>
-  )
 }
 
 export default function CandidaturePage() {
@@ -131,6 +85,28 @@ export default function CandidaturePage() {
     if (!formData.pole_id) return filieres
     return filieres.filter(f => f.pole_id === formData.pole_id)
   }, [filieres, formData.pole_id])
+
+  const offreChoisie = useMemo(() => {
+    if (!formData.profil_selectionne) return null
+    const [demandeId, profilRaw] = formData.profil_selectionne.split('_')
+    const demande = demandes.find((d) => d.id === demandeId)
+    if (!demande) return null
+    const idx = parseInt(profilRaw, 10)
+    const profil = Number.isNaN(idx) ? undefined : demande.profils?.[idx]
+    return {
+      poste: profil?.poste_intitule || demande.poste_recherche || 'Poste à définir',
+      entreprise: demande.entreprise_nom || demande.nom_entreprise || '',
+      reference: demande.reference || '',
+    }
+  }, [formData.profil_selectionne, demandes])
+
+  const closeForm = () => {
+    setFormData((prev) => ({ ...prev, demande_id: '', profil_selectionne: '' }))
+    setError('')
+  }
+
+  const fieldClass =
+    'w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-base outline-none transition focus:border-[#1AA7A3] focus:ring-2 focus:ring-[#1AA7A3]/20'
 
   // Réinitialiser la filière quand le pôle change
   const handlePoleChange = (poleId: string) => {
@@ -307,57 +283,51 @@ export default function CandidaturePage() {
 
   if (success) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-lg shadow-lg text-center max-w-lg w-full border border-gray-200 relative overflow-hidden">
-          {/* Background avec motifs professionnels cohérents */}
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-50 via-stone-50 to-amber-50 opacity-90"></div>
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_80%,rgba(59,130,246,0.1),transparent_50%)]"></div>
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(168,85,247,0.1),transparent_50%)]"></div>
-          <div className="absolute inset-0 bg-[linear-gradient(45deg,transparent_25%,rgba(0,0,0,0.02)_25%,rgba(0,0,0,0.02)_50%,transparent_50%,transparent_75%,rgba(0,0,0,0.02)_75%)] bg-[length:20px_20px]"></div>
-          
+      <div className="flex min-h-screen items-center justify-center bg-white p-4">
+        <div className="cop-card relative w-full max-w-lg overflow-hidden p-8 text-center">
           <div className="relative z-10">
             {alreadyAppliedMessage ? (
               <>
-                <AlertTriangle className="w-20 h-20 text-amber-500 mx-auto mb-6" />
-                <h2 className="text-3xl font-bold text-gray-900 mb-4">Candidature déjà enregistrée</h2>
-                <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6">
-                  <p className="text-amber-900 font-medium text-lg">{alreadyAppliedMessage}</p>
-                  <p className="text-amber-800 text-sm mt-2">
+                <AlertTriangle className="mx-auto mb-6 h-16 w-16" style={{ color: ENT_ORANGE }} />
+                <h2 className="mb-4 text-3xl font-semibold" style={{ color: ENT_NAVY }}>Candidature déjà enregistrée</h2>
+                <div className="cop-banner mb-6 p-4">
+                  <p className="text-lg font-medium" style={{ color: ENT_NAVY }}>{alreadyAppliedMessage}</p>
+                  <p className="mt-2 text-sm" style={{ color: ENT_MUTED }}>
                     Inutile de renvoyer votre CV pour cette offre. Notre équipe COP dispose déjà de votre dossier.
                   </p>
                 </div>
               </>
             ) : (
               <>
-                <CheckCircle className="w-20 h-20 text-green-600 mx-auto mb-6" />
-                <h2 className="text-3xl font-bold text-gray-900 mb-4">Candidature transmise au COP !</h2>
-                
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-                  <p className="text-blue-800 font-medium mb-2 text-lg">
-                    ✅ Votre candidature a été transmise au Centre d'Orientation Professionnelle
+                <CheckCircle className="mx-auto mb-6 h-16 w-16" style={{ color: ENT_TEAL }} />
+                <h2 className="mb-4 text-3xl font-semibold" style={{ color: ENT_NAVY }}>Candidature transmise au COP</h2>
+                <div className="cop-banner mb-6 p-4">
+                  <p className="mb-2 text-lg font-medium" style={{ color: ENT_NAVY }}>
+                    Votre candidature a été transmise au Centre d’Orientation Professionnelle
                   </p>
-                  <p className="text-blue-700 text-sm">
-                    Notre équipe COP examinera votre profil et vous contactera dans les plus brefs délais pour la suite du processus.
+                  <p className="text-sm" style={{ color: ENT_MUTED }}>
+                    Notre équipe examinera votre profil et vous contactera dans les plus brefs délais.
                   </p>
                 </div>
               </>
             )}
-        
             <div className="space-y-3">
               <button 
                 onClick={() => {
                   setSuccess(false)
                   setAlreadyAppliedMessage(null)
                 }}
-                className="w-full px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold"
+                className="w-full rounded-full px-6 py-3 font-semibold text-white"
+                style={{ backgroundColor: ENT_TEAL }}
               >
                 Déposer une autre candidature
               </button>
               <button
                 onClick={() => window.location.href = '/'}
-                className="w-full px-6 py-2 text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+                className="w-full rounded-full border-2 bg-white px-6 py-2.5 font-semibold"
+                style={{ borderColor: ENT_NAVY, color: ENT_NAVY }}
               >
-                Retour à l'accueil
+                Retour à l’accueil
               </button>
             </div>
           </div>
@@ -367,236 +337,132 @@ export default function CandidaturePage() {
   }
 
   return (
-    <div className="min-h-screen relative">
-      {/* Background uniforme et doux inspiré de l'image */}
-      <div className="absolute inset-0 bg-[#F5F7FA]"></div>
-      
-      {/* Légère texture très subtile */}
-      <div className="absolute inset-0 opacity-30" style={{
-        backgroundImage: 'linear-gradient(to right, rgba(0,0,0,0.01) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,0.01) 1px, transparent 1px)',
-        backgroundSize: '40px 40px',
-      }}></div>
-      
-      {/* Contenu principal */}
+    <div className="relative min-h-screen bg-white">
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 55% 40% at 90% 0%, rgba(229,246,248,0.95), transparent 55%), radial-gradient(ellipse 35% 30% at 0% 0%, rgba(26,167,163,0.08), transparent 50%)',
+        }}
+      />
       <div className="relative z-10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          {/* En-tête avec fond blanc simple */}
-          <div className="text-center mb-10 pb-10 pt-8 px-6 bg-white rounded-b-2xl shadow-sm border-b-2 border-[#0f3d6c] relative">
-          <div className="mb-5 flex justify-center relative z-10">
+        <header className="border-b border-slate-100">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-3 px-4 py-5 sm:justify-between sm:px-6">
             <CopSpacePublicMark size="md" />
+            <p className="text-[11px] font-medium uppercase tracking-wide sm:text-xs" style={{ color: ENT_TEAL }}>
+              Espace candidatures
+            </p>
           </div>
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6 relative z-10">
-            <div className="hidden lg:block lg:flex-1"></div>
-            <h1 className="text-3xl lg:text-4xl font-bold text-[#0f3d6c] mb-4 lg:mb-0">
-              Candidature aux offres d'emploi
-            </h1>
-            <div className="lg:flex-1 flex justify-center lg:justify-end">
-              <button
-                onClick={loadDemandes}
-                className="kiosk-no-fx px-5 py-3 border border-gray-300 text-gray-700 bg-white rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2 text-base font-medium shadow-sm"
-                title="Actualiser les offres"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-                Actualiser
-              </button>
-            </div>
-          </div>
-          <p className="text-gray-600 max-w-2xl mx-auto text-base">
-            Découvrez les offres d'emploi et de stage disponibles et déposez votre candidature.
+        </header>
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+          <p className="text-sm font-semibold" style={{ color: ENT_TEAL }}>
+            CMC Souss-Massa · Centre d’Orientation Professionnelle (COP)
           </p>
-          <p className="text-sm text-gray-500 mt-2">
-            Les offres se mettent à jour automatiquement toutes les 30 secondes
+          <h1 className="mt-2 max-w-3xl text-[1.7rem] font-bold leading-tight sm:text-4xl lg:text-[2.5rem]" style={{ color: ENT_TEAL }}>
+            Les offres partenaires vous attendent
+          </h1>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed" style={{ color: ENT_MUTED }}>
+            Choisissez le poste qui vous correspond, déposez votre CV. Le COP traite votre candidature.
           </p>
-          </div>
-    
-          {/* Liste des offres */}
-          <div className="space-y-8">
-          {loading ? (
-            <div className="text-center py-16">
-              <Loader2 className="w-8 h-8 animate-spin text-blue-600 mx-auto mb-4" />
-              <p className="text-gray-600">Chargement des offres...</p>
-                </div>
-          ) : demandes.length === 0 ? (
-            <div className="text-center py-16 px-12 bg-white rounded-xl shadow-[0_1px_3px_rgba(0,0,0,0.08),0_1px_2px_rgba(0,0,0,0.06)] border border-[#0f3d6c]/15">
-              <Briefcase className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">Aucune offre disponible</h3>
-              <p className="text-gray-500">
-                Aucune offre d'emploi n'est actuellement disponible.
-              </p>
-                </div>
-          ) : (
-            demandes.map((demande) => (
-              <div key={demande.id} className="bg-white rounded-xl shadow-[0_1px_3px_rgba(0,0,0,0.08),0_1px_2px_rgba(0,0,0,0.06)] hover:shadow-[0_4px_6px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,0,0,0.08)] transition-all duration-300 p-10 mb-6 border-2 border-[#0f3d6c]/12 hover:border-[#0f3d6c]/25 relative overflow-hidden group">
-                {/* Contour accent en haut */}
-                <div className="absolute top-0 left-0 right-0 h-1 bg-[#0f3d6c]/25 group-hover:bg-[#0f3d6c]/40 transition-colors duration-300 rounded-t-xl"></div>
-                
-                {/* Contenu avec espacement interne */}
-                <div className="relative z-10 space-y-6 pt-2">
-                  {demande.source === 'entreprises' && demande.profils.length > 0 ? (
-                    // Demandes avec profils détaillés
-                    demande.profils.map((profil, index) => (
-                      <div key={index} className="pb-8 pt-6 px-4 -mx-4 rounded-lg bg-[#F8F9FA] border border-[#0f3d6c]/8 relative last:pb-0 last:mb-0 mb-6 last:mb-0">
-                        {/* Ligne de séparation décorative élégante */}
-                        <div className="absolute bottom-0 left-4 right-4 h-px bg-gradient-to-r from-transparent via-[#0f3d6c]/15 to-transparent last:opacity-0"></div>
-                        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 md:gap-6">
-                          <div className="flex-1 min-w-0 space-y-3">
-                            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-                              <div className="flex-1 min-w-0">
-                                <h3 className="text-xl font-bold text-[#0f3d6c] flex items-center gap-2 mb-2">
-                                  <Building2 className="w-5 h-5 text-[#0f3d6c] flex-shrink-0" />
-                                  {demande.entreprise_nom}
-                                </h3>
-                                {demande.reference && (
-                                  <div className="mt-2 flex items-center gap-2">
-                                    <span className="px-2.5 py-1 bg-blue-50 text-blue-700 rounded-md text-xs font-mono font-semibold border border-blue-100">
-                                      {demande.reference}
-                                    </span>
-                                    <span className="text-xs text-gray-500">Référence de l'offre</span>
-                                  </div>
-                                )}
-                              </div>
-                              <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-300 ${
-                                demande.statut === 'en_attente' ? 'bg-[#0f3d6c] text-white' :
-                                demande.statut === 'en_cours' ? 'bg-[#0f3d6c]/10 text-[#0f3d6c] border border-[#0f3d6c]/20' :
-                                demande.statut === 'terminee' ? 'bg-green-50 text-green-700 border border-green-200' :
-                                'bg-gray-100 text-gray-700 border border-gray-200'
-                              }`}>
-                                {demande.statut === 'en_attente' && (
-                                  <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
-                                  </svg>
-                                )}
-                                {demande.statut || 'Sans statut'}
-                              </span>
-                            </div>
-                            <h4 className="text-lg font-semibold text-gray-800 mt-3">{profil.poste_intitule}</h4>
-                            <p className="text-sm text-gray-500 mt-2">
-                              <span className="font-medium text-gray-600">Pôle:</span> {getPoleName(profil.pole_id)} • <span className="font-medium text-gray-600">Filière:</span> {getFiliereName(profil.filiere_id)}
-                            </p>
-                            <OfferDetails
-                              typeContrat={profil.type_contrat}
-                              description={profil.poste_description}
-                              competences={profil.competences}
-                            />
-                          </div>
-                          <button
-                            onClick={() => handleSelectDemande(demande, index)}
-                            className="kiosk-postuler-btn w-full md:w-auto flex-shrink-0 px-8 py-4 bg-[#0f3d6c] text-white rounded-lg font-semibold text-lg whitespace-nowrap transition-colors hover:bg-[#0a2d52] active:bg-[#081f3a] flex items-center justify-center self-center md:self-start mt-2 md:mt-0"
-                          >
-                            Postuler
-                          </button>
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    // Demandes CV simples
-                    <div className="pb-8 pt-6 px-4 -mx-4 rounded-lg bg-[#F8F9FA] border border-[#0f3d6c]/8 relative">
-                      <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 md:gap-6">
-                        <div className="flex-1 min-w-0 space-y-3">
-                          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-                            <div className="flex-1 min-w-0">
-                              <h3 className="text-xl font-bold text-[#0f3d6c] flex items-center gap-2 mb-2">
-                                <Building2 className="w-5 h-5 text-[#0f3d6c]" />
-                                {demande.nom_entreprise || demande.entreprise_nom}
-                              </h3>
-                              {demande.reference && (
-                                <div className="mt-2 flex items-center gap-2">
-                                  <span className="px-2.5 py-1 bg-blue-50 text-blue-700 rounded-md text-xs font-mono font-semibold border border-blue-100">
-                                    {demande.reference}
-                                  </span>
-                                  <span className="text-xs text-gray-500">Référence de l'offre</span>
-                                </div>
-                              )}
-                            </div>
-                            <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-300 ${
-                              demande.statut === 'en_attente' ? 'bg-[#0f3d6c] text-white' :
-                              demande.statut === 'en_cours' ? 'bg-[#0f3d6c]/10 text-[#0f3d6c] border border-[#0f3d6c]/20' :
-                              demande.statut === 'nouvelle' ? 'bg-green-50 text-green-700 border border-green-200' :
-                              demande.statut === 'terminee' ? 'bg-green-50 text-green-700 border border-green-200' :
-                              'bg-gray-100 text-gray-700 border border-gray-200'
-                            }`}>
-                              {demande.statut === 'en_attente' && (
-                                <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
-                                </svg>
-                              )}
-                              {demande.statut || 'Sans statut'}
-                            </span>
-                          </div>
-                          <h4 className="text-lg font-semibold text-gray-800 mt-3">{demande.poste_recherche || 'Poste à définir'}</h4>
-                          <p className="text-sm text-gray-500 mt-2">
-                            <span className="font-medium text-gray-600">Contact:</span> {demande.contact_nom} • <span className="font-medium text-gray-600">Email:</span> {demande.contact_email}
-                          </p>
-                          <OfferDetails
-                            typeContrat={demande.type_contrat}
-                            description={demande.description_poste || demande.description}
-                            competences={demande.competences_requises}
-                          />
-                        </div>
-                        <button
-                          onClick={() => handleSelectDemande(demande, 0)}
-                          className="kiosk-postuler-btn w-full md:w-auto flex-shrink-0 px-8 py-4 bg-[#0f3d6c] text-white rounded-lg font-semibold text-lg whitespace-nowrap transition-colors hover:bg-[#0a2d52] active:bg-[#081f3a] flex items-center justify-center self-center md:self-start mt-2 md:mt-0"
-                        >
-                          Postuler
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            ))
-          )}
+          <div className="mt-10">
+            <CandidatureOffresVitrine
+              demandes={demandes}
+              loading={loading}
+              selectedKey={formData.profil_selectionne}
+              onSelect={handleSelectDemande}
+              onRefresh={loadDemandes}
+              getPoleName={getPoleName}
+              getFiliereName={getFiliereName}
+            />
           </div>
         </div>
-        
-        {/* Formulaire de candidature amélioré */}
         {formData.demande_id && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 overflow-y-auto h-full w-full z-50">
-            <div className="relative top-6 mx-auto p-6 border w-[95%] max-w-3xl shadow-2xl rounded-xl bg-white mb-10">
-                {/* En-tête amélioré */}
-                <div className="text-center mb-8">
-                  <h3 className="text-2xl font-bold text-gray-900 mb-2">Déposer votre candidature</h3>
-                  <p className="text-gray-600 text-base">Remplissez le formulaire ci-dessous pour postuler à cette offre</p>
-                </div>
-              
-              <form onSubmit={handleSubmit} className="space-y-6">
-                {/* Informations personnelles */}
-                  <div className="bg-gray-50 rounded-lg p-4">
-                    <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                      <User className="w-5 h-5 text-blue-600" />
+          <div
+            className="fixed inset-0 z-50 overflow-y-auto"
+            style={{ backgroundColor: 'rgba(27, 58, 95, 0.48)' }}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) closeForm()
+            }}
+          >
+            <div className="cop-card relative mx-auto my-4 w-[95%] max-w-2xl overflow-hidden sm:my-6 md:max-w-3xl xl:max-w-4xl">
+              <div className="h-1.5 w-full" style={{ backgroundColor: ENT_TEAL }} />
+              <div className="relative px-6 pb-2 pt-5 sm:px-8">
+                <button
+                  type="button"
+                  onClick={closeForm}
+                  className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full"
+                  style={{ backgroundColor: ENT_BANNER, color: ENT_NAVY }}
+                  aria-label="Fermer"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em]" style={{ color: ENT_TEAL }}>
+                  Candidature COP
+                </p>
+                <h3 className="mt-1 pr-10 text-2xl font-bold" style={{ color: ENT_NAVY }}>
+                  Déposer votre candidature
+                </h3>
+                {offreChoisie && (
+                  <div className="cop-banner mt-4 px-4 py-3">
+                    {offreChoisie.reference && (
+                      <p className="mb-2 inline-flex items-center rounded-full px-3 py-1 text-sm font-bold" style={{ backgroundColor: '#fff', color: ENT_NAVY }}>
+                        <span className="mr-1.5 text-[10px] font-semibold uppercase tracking-wide" style={{ color: ENT_TEAL }}>
+                          Réf.
+                        </span>
+                        {offreChoisie.reference}
+                      </p>
+                    )}
+                    <p className="text-sm font-semibold" style={{ color: ENT_NAVY }}>
+                      {offreChoisie.poste}
+                    </p>
+                    {offreChoisie.entreprise && (
+                      <p className="mt-0.5 flex items-center text-sm" style={{ color: ENT_TEAL }}>
+                        <Building2 className="mr-1.5 h-4 w-4" />
+                        {offreChoisie.entreprise}
+                      </p>
+                    )}
+                    <p className="mt-1 text-xs" style={{ color: ENT_MUTED }}>
+                      Le COP traite votre candidature.
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              <form onSubmit={handleSubmit} className="space-y-4 px-6 pb-6 pt-4 sm:px-8">
+                  <div className="rounded-2xl p-5" style={{ backgroundColor: ENT_BANNER }}>
+                    <h4 className="mb-4 flex items-center text-base font-semibold" style={{ color: ENT_NAVY }}>
+                      <User className="mr-2 h-5 w-5" style={{ color: ENT_TEAL }} />
                       Informations personnelles
                     </h4>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div>
-                        <label className="block text-sm font-semibold text-gray-800 mb-2">
-                          Nom <span className="text-red-500">*</span>
+                        <label className="mb-1.5 block text-sm font-semibold" style={{ color: ENT_NAVY }}>
+                          Nom <span style={{ color: ENT_ORANGE }}>*</span>
                     </label>
                         <div className="relative">
-                          <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                          <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: ENT_MUTED }} />
                     <input
                       type="text"
                             value={formData.nom}
                             onChange={(e) => setFormData(prev => ({ ...prev, nom: e.target.value }))}
                       required
-                            className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-base"
+                            className={fieldClass}
                             placeholder="Votre nom de famille"
                     />
                   </div>
                       </div>
                   <div>
-                        <label className="block text-sm font-semibold text-gray-800 mb-2">
-                          Prénom <span className="text-red-500">*</span>
+                        <label className="mb-1.5 block text-sm font-semibold" style={{ color: ENT_NAVY }}>
+                          Prénom <span style={{ color: ENT_ORANGE }}>*</span>
                     </label>
                         <div className="relative">
-                          <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                          <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: ENT_MUTED }} />
                     <input
                       type="text"
                             value={formData.prenom}
                             onChange={(e) => setFormData(prev => ({ ...prev, prenom: e.target.value }))}
                       required
-                            className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-base"
+                            className={fieldClass}
                       placeholder="Votre prénom"
                     />
                         </div>
@@ -604,129 +470,101 @@ export default function CandidaturePage() {
                     </div>
                   </div>
 
-                  {/* Contact */}
-                  <div className="bg-gray-50 rounded-lg p-4">
-                    <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                      <Mail className="w-5 h-5 text-blue-600" />
-                      Informations de contact
+                  <div className="rounded-2xl p-5" style={{ backgroundColor: ENT_BANNER }}>
+                    <h4 className="mb-4 flex items-center text-base font-semibold" style={{ color: ENT_NAVY }}>
+                      <Mail className="mr-2 h-5 w-5" style={{ color: ENT_TEAL }} />
+                      Contact
                     </h4>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                       <div>
-                        <label className="block text-sm font-semibold text-gray-800 mb-2">
-                          Email <span className="text-red-500">*</span>
+                        <label className="mb-1.5 block text-sm font-semibold" style={{ color: ENT_NAVY }}>
+                          Email <span style={{ color: ENT_ORANGE }}>*</span>
                         </label>
                         <div className="relative">
-                          <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                          <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: ENT_MUTED }} />
                           <input
                             type="email"
                             value={formData.email}
                             onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
                             required
-                            className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-base"
+                            className={fieldClass}
                             placeholder="nom@exemple.com"
                           />
                         </div>
-                        <p className="text-xs text-gray-500 mt-1">Ex. nom@exemple.com</p>
                       </div>
                       <div>
-                        <label className="block text-sm font-semibold text-gray-800 mb-2">
+                        <label className="mb-1.5 block text-sm font-semibold" style={{ color: ENT_NAVY }}>
                           Téléphone
                         </label>
                         <div className="relative">
-                          <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                          <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: ENT_MUTED }} />
                           <input
                             type="tel"
                             value={formData.telephone}
                             onChange={(e) => setFormData(prev => ({ ...prev, telephone: e.target.value }))}
-                            className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-base"
+                            className={fieldClass}
                             placeholder="06 12 34 56 78"
                           />
                         </div>
-                        <p className="text-xs text-gray-500 mt-1">Format: 06 12 34 56 78</p>
                       </div>
                   </div>
                 </div>
 
-                  {/* Vérification CMC */}
-                  <div className="bg-gray-50 rounded-lg p-4">
-                    <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                      <GraduationCap className="w-5 h-5 text-blue-600" />
+                  <div className="rounded-2xl p-5" style={{ backgroundColor: ENT_BANNER }}>
+                    <h4 className="mb-1 flex items-center text-base font-semibold" style={{ color: ENT_NAVY }}>
+                      <GraduationCap className="mr-2 h-5 w-5" style={{ color: ENT_TEAL }} />
                       Statut CMC
                     </h4>
-                    <div className="space-y-4">
-                      <p className="text-gray-700 font-medium">
-                        Êtes-vous stagiaire ou lauréat de la CMC SM ?
-                      </p>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <p className="mb-4 text-sm" style={{ color: ENT_BODY }}>
+                      Êtes-vous stagiaire ou lauréat de la CMC SM ?
+                    </p>
+                      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                         <button
                           type="button"
                           onClick={() => setFormData(prev => ({ ...prev, est_cmc: true }))}
-                          className={`p-4 rounded-lg border-2 transition-all duration-200 ${
-                            formData.est_cmc === true 
-                              ? 'border-blue-500 bg-blue-50 text-blue-700' 
-                              : 'border-gray-300 bg-white text-gray-700 hover:border-blue-300'
-                          }`}
+                          className="rounded-2xl border-2 bg-white p-4 text-left"
+                          style={{
+                            borderColor: formData.est_cmc === true ? ENT_TEAL : 'rgba(27,58,95,0.12)',
+                            boxShadow: formData.est_cmc === true ? '0 0 0 3px rgba(26,167,163,0.15)' : undefined,
+                          }}
                         >
-                          <div className="flex items-center gap-3">
-                            <div className={`w-4 h-4 rounded-full border-2 ${
-                              formData.est_cmc === true ? 'border-blue-500 bg-blue-500' : 'border-gray-300'
-                            }`}>
-                              {formData.est_cmc === true && (
-                                <div className="w-2 h-2 bg-white rounded-full m-0.5"></div>
-                              )}
-                            </div>
-                            <div>
-                              <div className="font-semibold">Oui, je suis CMC</div>
-                              <div className="text-sm text-gray-600">Stagiaire ou lauréat</div>
-                            </div>
-                          </div>
+                          <div className="font-semibold" style={{ color: ENT_NAVY }}>Oui, je suis CMC</div>
+                          <div className="text-sm" style={{ color: ENT_MUTED }}>Stagiaire ou lauréat</div>
                         </button>
                         <button
                           type="button"
                           onClick={() => setFormData(prev => ({ ...prev, est_cmc: false, pole_id: '', filiere_id: '' }))}
-                          className={`p-4 rounded-lg border-2 transition-all duration-200 ${
-                            formData.est_cmc === false 
-                              ? 'border-blue-500 bg-blue-50 text-blue-700' 
-                              : 'border-gray-300 bg-white text-gray-700 hover:border-blue-300'
-                          }`}
+                          className="rounded-2xl border-2 bg-white p-4 text-left"
+                          style={{
+                            borderColor: formData.est_cmc === false ? ENT_TEAL : 'rgba(27,58,95,0.12)',
+                            boxShadow: formData.est_cmc === false ? '0 0 0 3px rgba(26,167,163,0.15)' : undefined,
+                          }}
                         >
-                          <div className="flex items-center gap-3">
-                            <div className={`w-4 h-4 rounded-full border-2 ${
-                              formData.est_cmc === false ? 'border-blue-500 bg-blue-500' : 'border-gray-300'
-                            }`}>
-                              {formData.est_cmc === false && (
-                                <div className="w-2 h-2 bg-white rounded-full m-0.5"></div>
-                              )}
-                            </div>
-                            <div>
-                              <div className="font-semibold">Non, je suis externe</div>
-                              <div className="text-sm text-gray-600">Candidat externe</div>
-                            </div>
-                          </div>
+                          <div className="font-semibold" style={{ color: ENT_NAVY }}>Non, je suis externe</div>
+                          <div className="text-sm" style={{ color: ENT_MUTED }}>Candidat externe</div>
                         </button>
                       </div>
-                  </div>
                 </div>
 
                   {/* Sélection Pôle/Filière - Conditionnelle */}
                   {formData.est_cmc === true && (
-                    <div className="bg-gray-50 rounded-lg p-4">
-                      <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                        <Target className="w-5 h-5 text-blue-600" />
+                    <div className="rounded-2xl p-5" style={{ backgroundColor: ENT_BANNER }}>
+                      <h4 className="mb-4 flex items-center text-base font-semibold" style={{ color: ENT_NAVY }}>
+                        <Target className="mr-2 h-5 w-5" style={{ color: ENT_TEAL }} />
                         Formation CMC
                       </h4>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div>
-                          <label className="block text-sm font-semibold text-gray-800 mb-2">
-                            Pôle <span className="text-red-500">*</span>
+                          <label className="mb-1.5 block text-sm font-semibold" style={{ color: ENT_NAVY }}>
+                            Pôle <span style={{ color: ENT_ORANGE }}>*</span>
                     </label>
                           <div className="relative">
-                            <Building2 className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                            <Building2 className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: ENT_MUTED }} />
                     <select
                               value={formData.pole_id}
                               onChange={(e) => handlePoleChange(e.target.value)}
                       required
-                              className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-base appearance-none bg-white"
+                              className={`${fieldClass} appearance-none`}
                     >
                               <option value="">Sélectionner un pôle</option>
                       {poles.map((pole) => (
@@ -738,17 +576,17 @@ export default function CandidaturePage() {
                   </div>
                         </div>
                   <div>
-                          <label className="block text-sm font-semibold text-gray-800 mb-2">
-                            Filière <span className="text-red-500">*</span>
+                          <label className="mb-1.5 block text-sm font-semibold" style={{ color: ENT_NAVY }}>
+                            Filière <span style={{ color: ENT_ORANGE }}>*</span>
                     </label>
                           <div className="relative">
-                            <GraduationCap className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                            <GraduationCap className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: ENT_MUTED }} />
                     <select
                               value={formData.filiere_id}
                               onChange={(e) => setFormData(prev => ({ ...prev, filiere_id: e.target.value }))}
                       required
                       disabled={!formData.pole_id}
-                              className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-base appearance-none bg-white disabled:bg-gray-100 disabled:cursor-not-allowed"
+                              className={`${fieldClass} appearance-none disabled:cursor-not-allowed disabled:bg-slate-50`}
                     >
                               <option value="">
                                 {formData.pole_id ? "Sélectionner une filière" : "Sélectionnez d'abord un pôle"}
@@ -767,79 +605,77 @@ export default function CandidaturePage() {
 
                   {/* Message pour candidats externes */}
                   {formData.est_cmc === false && (
-                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                      <div className="flex items-center gap-2 mb-2">
-                        <GraduationCap className="w-5 h-5 text-blue-600" />
-                        <h4 className="text-lg font-semibold text-blue-900">Candidat externe</h4>
-                    </div>
-                      <p className="text-blue-800">
-                        En tant que candidat externe, vous pouvez postuler directement à cette offre sans sélectionner de formation spécifique.
+                    <div className="cop-banner px-4 py-3">
+                      <p className="text-sm" style={{ color: ENT_BODY }}>
+                        Candidat externe : vous pouvez déposer votre CV sans renseigner de formation CMC.
                       </p>
                     </div>
                   )}
 
-                {/* Upload CV */}
-                  <div className="bg-gray-50 rounded-lg p-4">
-                    <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                      <FileText className="w-5 h-5 text-blue-600" />
-                      Document de candidature
+                  <div className="rounded-2xl p-5" style={{ backgroundColor: ENT_BANNER }}>
+                    <h4 className="mb-3 flex items-center text-base font-semibold" style={{ color: ENT_NAVY }}>
+                      <FileText className="mr-2 h-5 w-5" style={{ color: ENT_TEAL }} />
+                      CV (PDF) <span className="ml-1" style={{ color: ENT_ORANGE }}>*</span>
                     </h4>
-                <div>
-                      <label className="block text-sm font-semibold text-gray-800 mb-2">
-                        CV (PDF) <span className="text-red-500">*</span>
-                  </label>
-                      <div className="relative">
+                    <label
+                      className="flex cursor-pointer flex-col items-center rounded-2xl border-2 border-dashed bg-white px-4 py-6 text-center"
+                      style={{ borderColor: formData.cv_file ? ENT_TEAL : 'rgba(26,167,163,0.35)' }}
+                    >
                     <input
                       type="file"
                       accept=".pdf"
                           onChange={handleFileChange}
                       required
-                          className="w-full px-3 py-3 border-2 border-dashed border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-base file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                      className="sr-only"
                     />
-                      </div>
-                      <p className="text-xs text-gray-500 mt-2">Formats acceptés: PDF uniquement (max 10MB)</p>
-                  </div>
+                      <FileText className="mb-2 h-8 w-8" style={{ color: ENT_TEAL }} />
+                      <span className="text-sm font-semibold" style={{ color: ENT_NAVY }}>
+                        {formData.cv_file ? formData.cv_file.name : 'Choisir un fichier PDF'}
+                      </span>
+                      <span className="mt-1 text-xs" style={{ color: ENT_MUTED }}>
+                        PDF uniquement · 10 Mo max
+                      </span>
+                    </label>
                 </div>
 
                   {error && (
-                    <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
-                      <AlertCircle className="w-4 h-4 inline mr-2" />
+                    <div className="rounded-xl px-4 py-3 text-sm" style={{ backgroundColor: '#FDECEC', color: '#9B2C2C' }} role="alert">
+                      <AlertCircle className="mr-2 inline h-4 w-4" />
                       {error}
                   </div>
                   )}
 
-                  {/* Boutons d'action améliorés */}
-                  <div className="flex flex-col gap-4 pt-6 border-t border-gray-200">
-                    <div className="flex flex-col sm:flex-row gap-4">
+                  <div className="flex flex-col pt-2 sm:flex-row">
                       <button
                         type="button"
-                        onClick={() => setFormData(prev => ({ ...prev, demande_id: '', profil_selectionne: '' }))}
-                        className="flex-1 px-6 py-3 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-all duration-200 font-semibold text-base border border-gray-300 hover:shadow-md"
+                        onClick={closeForm}
+                        className="mb-3 min-h-[52px] flex-1 rounded-full border-2 bg-white px-6 py-3 text-base font-semibold sm:mb-0 sm:mr-3"
+                        style={{ borderColor: ENT_NAVY, color: ENT_NAVY }}
                       >
                         Annuler
                       </button>
                 <button
                   type="submit"
                         disabled={submitting}
-                        className="flex-1 px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 font-semibold text-base shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+                        className="flex min-h-[52px] flex-1 items-center justify-center rounded-full px-6 py-3 text-base font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                        style={{ backgroundColor: ENT_TEAL }}
                 >
                         {submitting ? (
                     <>
-                            <Loader2 className="w-5 h-5 animate-spin" />
+                            <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                             Envoi en cours...
                     </>
                   ) : (
                     <>
-                            <Send className="w-5 h-5" />
+                            <Send className="mr-2 h-5 w-5" />
                       Envoyer ma candidature
                     </>
                   )}
                 </button>
-                    </div>
-                    <p className="text-xs text-gray-500 text-center">
-                      En cliquant sur "Envoyer ma candidature", vous confirmez que les informations fournies sont exactes.
-                    </p>
                   </div>
+                    <p className="text-center text-xs" style={{ color: ENT_MUTED }}>
+                      En envoyant, vous confirmez que les informations sont exactes.
+                    </p>
               </form>
             </div>
           </div>

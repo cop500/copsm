@@ -12,7 +12,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 2,
   userScalable: true,
-  themeColor: '#0f3d6c',
+  viewportFit: 'cover',
+  themeColor: '#1AA7A3',
 }
 
 export default function CandidatureLayout({ children }: { children: React.ReactNode }) {

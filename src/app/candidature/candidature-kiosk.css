@@ -67,7 +67,35 @@
   }
 }
 
-/* Grand écran tactile : textes et boutons plus lisibles */
+/* Mobile : Postuler pleine largeur sous la carte */
+@media (max-width: 639px) {
+  .candidature-page .kiosk-postuler-btn {
+    min-height: 72px !important;
+    width: 100% !important;
+    font-size: 1.1rem !important;
+  }
+}
+
+/* Tablette */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .candidature-page {
+    font-size: 16px;
+  }
+
+  .candidature-page .kiosk-postuler-btn {
+    min-height: 88px !important;
+    min-width: 180px !important;
+  }
+
+  .candidature-page button,
+  .candidature-page [type='submit'],
+  .candidature-page input,
+  .candidature-page select {
+    min-height: 48px;
+  }
+}
+
+/* Ordinateur / écran tactile standard */
 @media (min-width: 1024px) {
   .candidature-page {
     font-size: 18px;
@@ -91,11 +119,50 @@
   }
 
   .candidature-page .kiosk-postuler-btn {
-    min-height: 56px !important;
-    min-width: 180px !important;
-    font-size: 1.15rem !important;
-    padding: 1rem 2rem !important;
+    min-height: 96px !important;
+    min-width: 200px !important;
+    font-size: 1.2rem !important;
+    padding: 1.25rem 1.5rem !important;
   }
+}
+
+/* Grand écran / kiosk i3TOUCH */
+@media (min-width: 1440px) {
+  .candidature-page {
+    font-size: 20px;
+  }
+
+  .candidature-page h1 {
+    font-size: 2.75rem !important;
+  }
+
+  .candidature-page .kiosk-postuler-btn {
+    min-height: 120px !important;
+    min-width: 240px !important;
+    font-size: 1.35rem !important;
+  }
+
+  .candidature-page button,
+  .candidature-page [type='submit'],
+  .candidature-page input,
+  .candidature-page select {
+    min-height: 56px;
+  }
+}
+
+.candidature-page .kiosk-postuler-btn {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  position: relative;
+  z-index: 20;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.candidature-page .kiosk-postuler-btn,
+.candidature-page .kiosk-postuler-btn * {
+  color: #fff !important;
 }
 
 /* Dégradés / blur parfois mal rendus sur TVOS */
