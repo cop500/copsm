@@ -44,6 +44,13 @@
       padding: 14px 18px;
       margin-bottom: 18px;
       border: 1px solid rgba(26,167,163,0.18);
+      overflow: hidden;
+    }
+    .banner-count {
+      color: #1B3A5F;
+      font-weight: bold;
+      font-size: 18px;
+      margin-bottom: 10px;
     }
     .card {
       background: #fff !important;
@@ -244,6 +251,7 @@
 
   <div class="container" id="app">
     <div class="banner">
+      <p class="banner-count" id="countText">Chargement…</p>
       <div class="refresh-bar">
         <button type="button" id="btnRefresh">Actualiser les ateliers</button>
       </div>
@@ -546,6 +554,7 @@
             }
             ateliers = res.data.ateliers || [];
             statusEl.className = 'hidden';
+            updateCompteurs();
             if (ateliers.length === 0) {
               listeEl.innerHTML = '<div class="empty"><p>Aucun atelier disponible pour le moment.</p></div>';
               return;
@@ -564,6 +573,21 @@
         if (a.pole) parts.push('<strong>Pôle :</strong> ' + esc(a.pole));
         if (a.filliere) parts.push('<strong>Filière :</strong> ' + esc(a.filliere));
         return '<p class="pole-filiere">' + parts.join(' &nbsp;•&nbsp; ') + '</p>';
+      }
+
+      function updateCompteurs() {
+        var nFaits = 0;
+        var nOuverts = 0;
+        for (var i = 0; i < ateliers.length; i++) {
+          if (isPasse(ateliers[i])) nFaits += 1;
+          else if (peutInscrire(ateliers[i])) nOuverts += 1;
+        }
+        var txt = nFaits + ' atelier' + (nFaits > 1 ? 's' : '') + ' réalisé' + (nFaits > 1 ? 's' : '');
+        if (nOuverts > 0) {
+          txt += ' · ' + nOuverts + ' ouvert' + (nOuverts > 1 ? 's' : '') + ' à l’inscription';
+        }
+        var el = document.getElementById('countText');
+        if (el) el.textContent = txt;
       }
 
       function renderAteliers() {
