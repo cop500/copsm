@@ -23,6 +23,11 @@ const nextConfig = {
         permanent: false,
       },
       {
+        source: '/candidature/ecran/',
+        destination: '/ecran-candidatures.html',
+        permanent: false,
+      },
+      {
         source: '/inscription-ateliers/ecran',
         destination: '/ecran-inscription-ateliers.html',
         permanent: false,

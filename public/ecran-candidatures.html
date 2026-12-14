@@ -2,81 +2,170 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <link rel="stylesheet" href="/ecran-kiosk-theme.css" />
   <meta name="color-scheme" content="light" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <title>Candidatures — COP CMC Souss-Massa</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
+    body.theme-cop {
       font-family: Arial, Helvetica, sans-serif;
-      background: #f5f7fa;
-      color: #1a1a1a;
+      background-color: #F7FBFC !important;
+      color: #1B3A5F;
       font-size: 18px;
       line-height: 1.5;
       -webkit-text-size-adjust: 100%;
     }
+    body.theme-cop::before,
+    body.theme-cop::after { display: none !important; }
+
     .header {
-      background: #0f3d6c;
-      color: #fff;
+      background: #ffffff !important;
+      color: #1B3A5F !important;
       text-align: center;
-      padding: 28px 20px;
+      padding: 22px 20px 18px;
+      border-bottom: 1px solid #e8eef0;
     }
-    .header h1 { font-size: 28px; margin-bottom: 8px; }
-    .header p { font-size: 16px; opacity: 0.9; }
-    .container { max-width: 960px; margin: 0 auto; padding: 20px; }
-    .card {
+    .header .eyebrow {
+      color: #1AA7A3;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .header h1 { font-size: 26px; margin-bottom: 6px; color: #1AA7A3; }
+    .header p { font-size: 16px; color: #5E8490; opacity: 1; }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+
+    .banner {
+      background: #E5F6F8;
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      border: 1px solid rgba(26,167,163,0.18);
+      overflow: hidden;
+    }
+    .banner strong { color: #1B3A5F; display: block; margin-bottom: 10px; }
+    .refresh-bar { margin-bottom: 14px; }
+    .refresh-bar button {
       background: #fff;
-      border: 2px solid #d0d7de;
-      border-radius: 12px;
-      padding: 24px;
-      margin-bottom: 20px;
-    }
-    .card h2 { color: #0f3d6c; font-size: 22px; margin-bottom: 8px; }
-    .card h3 { font-size: 20px; margin: 12px 0 8px; }
-    .card p { color: #444; margin-bottom: 8px; }
-    .badge {
-      display: inline-block;
-      background: #0f3d6c;
-      color: #fff;
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-size: 14px;
-      margin-bottom: 12px;
-    }
-    .btn {
-      display: inline-block;
-      background: #0f3d6c;
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 16px 32px;
-      font-size: 20px;
+      border: 2px solid #1B3A5F;
+      color: #1B3A5F;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 16px;
       font-weight: bold;
       cursor: pointer;
-      min-height: 56px;
-      min-width: 160px;
-      margin-top: 12px;
+      min-height: 48px;
     }
-    .btn:active { background: #0a2d52; }
-    .btn-secondary {
-      background: #e5e7eb;
-      color: #333;
+
+    .offre-row {
+      display: -webkit-box;
+      display: -webkit-flex;
+      display: flex;
+      -webkit-box-orient: vertical;
+      -webkit-flex-direction: column;
+      flex-direction: column;
+      background: #fff !important;
+      border-radius: 24px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 40px rgba(27, 58, 95, 0.07);
     }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .offre-main {
+      -webkit-box-flex: 1;
+      flex: 1;
+      padding: 18px 20px;
+      min-width: 0;
+    }
+    .ref-badge {
+      display: inline-block;
+      background: #E5F6F8;
+      color: #1B3A5F;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 16px;
+      font-weight: bold;
+      margin: 0 8px 8px 0;
+    }
+    .ref-badge .lbl {
+      color: #1AA7A3;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-right: 6px;
+    }
+    .contrat-badge {
+      display: inline-block;
+      background: #1AA7A3;
+      color: #fff;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+    .offre-main h2 { color: #1B3A5F; font-size: 22px; margin: 4px 0 6px; }
+    .offre-ent { color: #1AA7A3; font-weight: bold; margin-bottom: 4px; }
+    .offre-meta { color: #5E8490; font-size: 15px; margin-bottom: 8px; }
+    .offre-desc { color: #1B3A5F; font-size: 16px; }
+
+    .btn-postuler {
+      display: block;
+      width: 100%;
+      background: #1AA7A3 !important;
+      color: #fff !important;
+      border: none;
+      padding: 22px 16px;
+      font-size: 22px;
+      font-weight: bold;
+      cursor: pointer;
+      min-height: 88px;
+      pointer-events: auto;
+      -webkit-tap-highlight-color: rgba(255,255,255,0.35);
+    }
+    .btn-postuler:active { background: #158f8b !important; }
+
+    @media (min-width: 700px) {
+      .offre-row {
+        -webkit-box-orient: horizontal;
+        -webkit-flex-direction: row;
+        flex-direction: row;
+        -webkit-box-align: stretch;
+        align-items: stretch;
+      }
+      .btn-postuler {
+        width: 230px;
+        min-width: 230px;
+        min-height: 100%;
+        font-size: 20px;
+      }
+    }
+    @media (min-width: 1400px) {
+      body.theme-cop { font-size: 20px; }
+      .header h1 { font-size: 34px; }
+      .container { max-width: 1280px; }
+      .offre-main h2 { font-size: 26px; }
+      .btn-postuler { width: 280px; min-width: 280px; font-size: 24px; min-height: 120px; }
+    }
+
     .loading, .empty, .error-box {
       text-align: center;
       padding: 40px 20px;
       background: #fff;
-      border-radius: 12px;
+      border-radius: 16px;
       margin: 20px 0;
     }
-    .error-box { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .error-box { background: #FDECEC; color: #9B2C2C; }
+
     .overlay {
       display: none;
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0,0,0,0.55);
+      background: rgba(27, 58, 95, 0.48);
       z-index: 100;
       overflow-y: auto;
       padding: 16px;
@@ -84,25 +173,44 @@
     .overlay.open { display: block; }
     .modal {
       background: #fff;
-      max-width: 720px;
+      max-width: 760px;
       margin: 20px auto 40px;
-      border-radius: 12px;
-      padding: 28px;
+      border-radius: 24px;
+      overflow: hidden;
+      padding: 0 0 24px;
     }
-    .modal h2 { color: #0f3d6c; margin-bottom: 20px; font-size: 24px; text-align: center; }
-    .field { margin-bottom: 18px; }
-    .field label { display: block; font-weight: bold; margin-bottom: 6px; }
+    .modal-bar { height: 6px; background: #1AA7A3; }
+    .modal-head { padding: 22px 28px 8px; }
+    .modal-head .eyebrow { color: #1AA7A3; font-size: 12px; font-weight: bold; letter-spacing: 0.14em; text-transform: uppercase; }
+    .modal h2 { color: #1B3A5F; margin: 6px 0 12px; font-size: 24px; text-align: left; }
+    .offre-chip {
+      background: #E5F6F8;
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .offre-chip .poste { font-weight: bold; color: #1B3A5F; }
+    .offre-chip .ent { color: #1AA7A3; margin-top: 4px; }
+    .form-pad { padding: 8px 28px 0; }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-weight: bold; margin-bottom: 6px; color: #1B3A5F; }
     .field input, .field select {
       width: 100%;
       padding: 14px;
       font-size: 18px;
-      border: 2px solid #ccc;
-      border-radius: 8px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      background: #fff;
+    }
+    .block {
+      background: #E5F6F8;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
     }
     .row { display: block; }
     @media (min-width: 640px) {
-      .row { display: flex; }
-      .row .field { flex: 1; margin-right: 16px; }
+      .row { display: -webkit-box; display: flex; }
+      .row .field { -webkit-box-flex: 1; flex: 1; margin-right: 16px; }
       .row .field:last-child { margin-right: 0; }
     }
     .choice-btn {
@@ -111,48 +219,51 @@
       text-align: left;
       padding: 18px;
       margin-bottom: 12px;
-      border: 2px solid #ccc;
-      border-radius: 10px;
+      border: 2px solid rgba(27,58,95,0.12);
+      border-radius: 16px;
       background: #fff;
       font-size: 18px;
       cursor: pointer;
+      color: #1B3A5F;
     }
-    .choice-btn.selected { border-color: #0f3d6c; background: #eef4fa; }
-    .actions { margin-top: 24px; text-align: center; }
+    .choice-btn.selected { border-color: #1AA7A3; box-shadow: 0 0 0 3px rgba(26,167,163,0.15); }
+    .actions { margin-top: 20px; text-align: center; }
     .actions .btn { margin: 8px; }
-    .success { text-align: center; padding: 60px 24px; }
-    .success h2 { color: #059669; font-size: 28px; margin: 16px 0; }
-    .hidden { display: none !important; }
-    .refresh-bar { text-align: right; margin-bottom: 12px; }
-    .pole-filiere {
-      color: #0f3d6c;
-      font-size: 17px;
-      margin: 10px 0 12px;
-      padding: 12px 14px;
-      background: #eef4fa;
-      border-radius: 8px;
-      border-left: 4px solid #0f3d6c;
-    }
-    .refresh-bar button {
-      background: #fff;
-      border: 2px solid #0f3d6c;
-      color: #0f3d6c;
-      padding: 10px 20px;
-      border-radius: 8px;
-      font-size: 16px;
+    .btn {
+      display: inline-block;
+      background: #1AA7A3;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 16px 32px;
+      font-size: 20px;
+      font-weight: bold;
       cursor: pointer;
+      min-height: 56px;
+      min-width: 160px;
     }
+    .btn:active { background: #158f8b; }
+    .btn-secondary { background: #fff; color: #1B3A5F; border: 2px solid #1B3A5F; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .success { text-align: center; padding: 60px 24px; }
+    .success h2 { color: #1AA7A3; font-size: 28px; margin: 16px 0; }
+    .hidden { display: none !important; }
   </style>
 </head>
-<body>
+<body class="theme-cop">
   <div class="header">
-    <h1>Candidatures aux offres d'emploi</h1>
-    <p>COP — Centre d'Orientation Professionnelle CMC Souss-Massa</p>
+    <p class="eyebrow">Espace candidatures</p>
+    <h1>Les offres partenaires vous attendent</h1>
+    <p>CMC Souss-Massa · Centre d’Orientation Professionnelle (COP)</p>
+    <p>Choisissez le poste qui vous correspond, déposez votre CV. Le COP traite votre candidature.</p>
   </div>
 
   <div class="container" id="app">
-    <div class="refresh-bar">
-      <button type="button" id="btnRefresh">Actualiser les offres</button>
+    <div class="banner" id="countBanner">
+      <strong id="countText">Chargement…</strong>
+      <div class="refresh-bar">
+        <button type="button" id="btnRefresh">Actualiser les offres</button>
+      </div>
     </div>
     <div id="status" class="loading">Chargement des offres…</div>
     <div id="offres"></div>
@@ -160,42 +271,50 @@
 
   <div class="overlay" id="overlay">
     <div class="modal">
-      <h2>Déposer votre candidature</h2>
-      <p id="offreLabel" style="text-align:center;margin-bottom:20px;color:#555;"></p>
-      <form id="formCandidature">
+      <div class="modal-bar"></div>
+      <div class="modal-head">
+        <p class="eyebrow">Candidature COP</p>
+        <h2>Déposer votre candidature</h2>
+        <div class="offre-chip" id="offreLabel"></div>
+      </div>
+      <form id="formCandidature" class="form-pad">
         <input type="hidden" id="demande_id" name="demande_id" />
         <input type="hidden" id="profil_index" name="profil_index" value="0" />
         <input type="hidden" id="offre_source" name="offre_source" />
 
-        <div class="row">
-          <div class="field">
-            <label for="nom">Nom *</label>
-            <input type="text" id="nom" required />
+        <div class="block">
+          <div class="row">
+            <div class="field">
+              <label for="nom">Nom *</label>
+              <input type="text" id="nom" required />
+            </div>
+            <div class="field">
+              <label for="prenom">Prénom *</label>
+              <input type="text" id="prenom" required />
+            </div>
           </div>
-          <div class="field">
-            <label for="prenom">Prénom *</label>
-            <input type="text" id="prenom" required />
+          <div class="row">
+            <div class="field">
+              <label for="email">Email *</label>
+              <input type="email" id="email" required />
+            </div>
+            <div class="field">
+              <label for="telephone">Téléphone</label>
+              <input type="tel" id="telephone" />
+            </div>
           </div>
         </div>
-        <div class="row">
-          <div class="field">
-            <label for="email">Email *</label>
-            <input type="email" id="email" required />
-          </div>
-          <div class="field">
-            <label for="telephone">Téléphone</label>
-            <input type="tel" id="telephone" />
+
+        <div class="block">
+          <div class="field" style="margin-bottom:0;">
+            <label>Êtes-vous stagiaire ou lauréat CMC SM ? *</label>
+            <button type="button" class="choice-btn" id="btnCmcOui">Oui, je suis CMC<br /><span style="color:#5E8490;font-size:15px;font-weight:normal;">Stagiaire ou lauréat</span></button>
+            <button type="button" class="choice-btn" id="btnCmcNon">Non, je suis externe<br /><span style="color:#5E8490;font-size:15px;font-weight:normal;">Candidat externe</span></button>
+            <input type="hidden" id="est_cmc" value="" />
           </div>
         </div>
 
-        <div class="field">
-          <label>Êtes-vous stagiaire ou lauréat CMC SM ? *</label>
-          <button type="button" class="choice-btn" id="btnCmcOui">Oui, je suis CMC</button>
-          <button type="button" class="choice-btn" id="btnCmcNon">Non, candidat externe</button>
-          <input type="hidden" id="est_cmc" value="" />
-        </div>
-
-        <div id="cmcFields" class="hidden">
+        <div id="cmcFields" class="hidden block">
           <div class="row">
             <div class="field">
               <label for="pole_id">Pôle *</label>
@@ -208,9 +327,11 @@
           </div>
         </div>
 
-        <div class="field">
-          <label for="cv">CV (PDF) *</label>
-          <input type="file" id="cv" accept=".pdf,application/pdf" required />
+        <div class="block">
+          <div class="field" style="margin-bottom:0;">
+            <label for="cv">CV (PDF) *</label>
+            <input type="file" id="cv" accept=".pdf,application/pdf" required />
+          </div>
         </div>
 
         <div id="formError" class="error-box hidden" style="margin-top:12px;"></div>
@@ -236,6 +357,7 @@
       var overlay = document.getElementById('overlay');
       var form = document.getElementById('formCandidature');
       var formError = document.getElementById('formError');
+      var countBanner = document.getElementById('countBanner');
 
       function esc(s) {
         if (!s) return '';
@@ -266,9 +388,14 @@
         var fil = getFiliereName(p.filiere_id);
         if (!pole && !fil) return '';
         var parts = [];
-        if (pole) parts.push('<strong>Pôle :</strong> ' + esc(pole));
-        if (fil) parts.push('<strong>Filière :</strong> ' + esc(fil));
-        return '<p class="pole-filiere">' + parts.join(' &nbsp;•&nbsp; ') + '</p>';
+        if (pole) parts.push(esc(pole));
+        if (fil) parts.push(esc(fil));
+        return '<p class="offre-meta">' + parts.join(' · ') + '</p>';
+      }
+
+      function refBadge(d) {
+        if (!d || !d.reference) return '';
+        return '<span class="ref-badge"><span class="lbl">Réf.</span>' + esc(d.reference) + '</span>';
       }
 
       function showError(msg) {
@@ -277,7 +404,7 @@
       }
 
       function loadReferentiels(cb) {
-        fetch('/api/candidature/referentiels')
+        fetch('/api/candidature/referentiels/')
           .then(function (r) { return r.json(); })
           .then(function (data) {
             poles = data.poles || [];
@@ -300,12 +427,13 @@
         statusEl.textContent = 'Chargement des offres…';
         offresEl.innerHTML = '';
 
-        fetch('/api/candidature/offres')
+        fetch('/api/candidature/offres/')
           .then(function (r) { return r.json(); })
           .then(function (data) {
             offres = data.offres || [];
             statusEl.className = 'hidden';
             if (offres.length === 0) {
+              document.getElementById('countText').textContent = 'Aucune offre partenaire pour le moment';
               offresEl.innerHTML = '<div class="empty"><p>Aucune offre disponible pour le moment.</p></div>';
               return;
             }
@@ -316,15 +444,27 @@
           });
       }
 
+      function countProfils() {
+        var n = 0;
+        for (var i = 0; i < offres.length; i++) {
+          var d = offres[i];
+          if (d.source === 'entreprises' && d.profils && d.profils.length > 0) n += d.profils.length;
+          else n += 1;
+        }
+        return n;
+      }
+
       function renderOffres() {
+        var n = countProfils();
+        document.getElementById('countText').textContent = n + ' offre' + (n > 1 ? 's' : '') + ' partenaire' + (n > 1 ? 's' : '') + ' en ce moment';
+
         var html = '';
         for (var i = 0; i < offres.length; i++) {
           var d = offres[i];
           var nom = d.entreprise_nom || d.nom_entreprise || 'Entreprise';
           if (d.source === 'entreprises' && d.profils && d.profils.length > 0) {
             for (var j = 0; j < d.profils.length; j++) {
-              var p = d.profils[j];
-              html += buildCard(d, p, j, nom);
+              html += buildCard(d, d.profils[j], j, nom);
             }
           } else {
             html += buildCardSimple(d, nom);
@@ -339,25 +479,28 @@
       }
 
       function buildCard(d, p, index, nom) {
-        return '<div class="card">' +
-          '<span class="badge">' + esc(d.statut || 'Offre') + '</span>' +
-          '<h2>' + esc(nom) + '</h2>' +
-          (d.reference ? '<p><strong>Réf.</strong> ' + esc(d.reference) + '</p>' : '') +
-          '<h3>' + esc(p.poste_intitule || 'Poste') + '</h3>' +
-          buildPoleFiliereLine(p) +
-          (p.type_contrat ? '<p><strong>Contrat :</strong> ' + esc(p.type_contrat) + '</p>' : '') +
-          (p.poste_description ? '<p>' + esc(p.poste_description) + '</p>' : '') +
-          '<button type="button" class="btn" data-postuler="' + esc(d.id) + '" data-index="' + index + '" data-source="' + esc(d.source) + '">Postuler</button>' +
-          '</div>';
+        return '<div class="offre-row card">' +
+          '<div class="offre-main">' +
+            refBadge(d) +
+            (p.type_contrat ? '<span class="contrat-badge">' + esc(p.type_contrat) + '</span>' : '') +
+            '<h2>' + esc(p.poste_intitule || 'Poste') + '</h2>' +
+            '<p class="offre-ent">' + esc(nom) + '</p>' +
+            buildPoleFiliereLine(p) +
+            (p.poste_description ? '<p class="offre-desc">' + esc(p.poste_description) + '</p>' : '') +
+          '</div>' +
+          '<button type="button" class="btn-postuler" data-postuler="' + esc(d.id) + '" data-index="' + index + '" data-source="' + esc(d.source) + '">Postuler</button>' +
+        '</div>';
       }
 
       function buildCardSimple(d, nom) {
-        return '<div class="card">' +
-          '<span class="badge">' + esc(d.statut || 'Offre') + '</span>' +
-          '<h2>' + esc(nom) + '</h2>' +
-          '<h3>' + esc(d.poste_recherche || 'Poste à définir') + '</h3>' +
-          '<button type="button" class="btn" data-postuler="' + esc(d.id) + '" data-index="0" data-source="' + esc(d.source) + '">Postuler</button>' +
-          '</div>';
+        return '<div class="offre-row card">' +
+          '<div class="offre-main">' +
+            refBadge(d) +
+            '<h2>' + esc(d.poste_recherche || 'Poste à définir') + '</h2>' +
+            '<p class="offre-ent">' + esc(nom) + '</p>' +
+          '</div>' +
+          '<button type="button" class="btn-postuler" data-postuler="' + esc(d.id) + '" data-index="0" data-source="' + esc(d.source) + '">Postuler</button>' +
+        '</div>';
       }
 
       function onPostulerClick(e) {
@@ -375,13 +518,23 @@
         document.getElementById('demande_id').value = id;
         document.getElementById('profil_index').value = String(index);
         document.getElementById('offre_source').value = source;
-        var label = selectedOffre.entreprise_nom || selectedOffre.nom_entreprise || '';
+
+        var poste = '';
+        var ent = selectedOffre.entreprise_nom || selectedOffre.nom_entreprise || '';
         if (selectedOffre.profils && selectedOffre.profils[index]) {
-          label += ' — ' + selectedOffre.profils[index].poste_intitule;
+          poste = selectedOffre.profils[index].poste_intitule || '';
         } else if (selectedOffre.poste_recherche) {
-          label += ' — ' + selectedOffre.poste_recherche;
+          poste = selectedOffre.poste_recherche;
         }
-        document.getElementById('offreLabel').textContent = label;
+        var chip = '';
+        if (selectedOffre.reference) {
+          chip += '<span class="ref-badge"><span class="lbl">Réf.</span>' + esc(selectedOffre.reference) + '</span>';
+        }
+        chip += '<p class="poste">' + esc(poste) + '</p>';
+        if (ent) chip += '<p class="ent">' + esc(ent) + '</p>';
+        chip += '<p style="color:#5E8490;font-size:14px;margin-top:6px;">Le COP traite votre candidature.</p>';
+        document.getElementById('offreLabel').innerHTML = chip;
+
         form.reset();
         document.getElementById('demande_id').value = id;
         document.getElementById('profil_index').value = String(index);
@@ -389,7 +542,7 @@
         document.getElementById('est_cmc').value = '';
         document.getElementById('btnCmcOui').className = 'choice-btn';
         document.getElementById('btnCmcNon').className = 'choice-btn';
-        document.getElementById('cmcFields').className = 'hidden';
+        document.getElementById('cmcFields').className = 'hidden block';
         formError.className = 'error-box hidden';
         overlay.className = 'overlay open';
       }
@@ -398,7 +551,7 @@
         document.getElementById('est_cmc').value = val ? 'true' : 'false';
         document.getElementById('btnCmcOui').className = 'choice-btn' + (val ? ' selected' : '');
         document.getElementById('btnCmcNon').className = 'choice-btn' + (!val ? ' selected' : '');
-        document.getElementById('cmcFields').className = val ? '' : 'hidden';
+        document.getElementById('cmcFields').className = val ? 'block' : 'hidden block';
       }
 
       document.getElementById('pole_id').addEventListener('change', function () {
@@ -419,6 +572,9 @@
       document.getElementById('btnCmcNon').addEventListener('click', function () { setCmc(false); });
       document.getElementById('btnCancel').addEventListener('click', function () {
         overlay.className = 'overlay';
+      });
+      overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) overlay.className = 'overlay';
       });
       document.getElementById('btnRefresh').addEventListener('click', loadOffres);
 
@@ -451,7 +607,7 @@
         var fd = new FormData();
         fd.append('cv', cvInput.files[0]);
 
-        fetch('/api/candidature/upload-cv', { method: 'POST', body: fd })
+        fetch('/api/candidature/upload-cv/', { method: 'POST', body: fd })
           .then(function (r) { return r.json(); })
           .then(function (uploadData) {
             if (!uploadData.cv_url) throw new Error(uploadData.error || 'Upload échoué');
@@ -494,7 +650,7 @@
           payload.poste_index = null;
         }
 
-        return fetch('/api/candidatures', {
+        return fetch('/api/candidatures/', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
@@ -504,8 +660,8 @@
             overlay.className = 'overlay';
             if (res.ok) {
               document.getElementById('app').innerHTML =
-                '<div class="success card"><h2>Candidature envoyée !</h2>' +
-                '<p>Merci. Votre dossier a bien été enregistré.</p>' +
+                '<div class="success card"><h2>Candidature transmise au COP</h2>' +
+                '<p>Le COP traite votre candidature.</p>' +
                 '<button type="button" class="btn" onclick="location.reload()">Nouvelle candidature</button></div>';
             } else if (res.status === 409 && res.body.message) {
               document.getElementById('app').innerHTML =
