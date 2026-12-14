@@ -10,32 +10,77 @@
   <title>Inscription ateliers — COP CMC Souss-Massa</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
+    body.theme-cop {
       font-family: Arial, Helvetica, sans-serif;
-      background: #eff6ff;
-      color: #1a1a1a;
+      background-color: #F7FBFC !important;
+      color: #1B3A5F;
       font-size: 18px;
       line-height: 1.5;
       -webkit-text-size-adjust: 100%;
     }
+    body.theme-cop::before,
+    body.theme-cop::after { display: none !important; }
     .header {
-      background: #2563eb;
-      color: #fff;
+      background: #ffffff !important;
+      color: #1B3A5F !important;
       text-align: center;
-      padding: 28px 20px;
+      padding: 22px 20px 18px;
+      border-bottom: 1px solid #e8eef0;
     }
-    .header h1 { font-size: 28px; margin-bottom: 8px; }
-    .header p { font-size: 16px; opacity: 0.95; }
-    .container { max-width: 960px; margin: 0 auto; padding: 20px; }
+    .header .eyebrow {
+      color: #1AA7A3;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .header h1 { font-size: 26px; margin-bottom: 6px; color: #1AA7A3; }
+    .header p { font-size: 16px; color: #5E8490; opacity: 1; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+    .banner {
+      background: #E5F6F8;
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      border: 1px solid rgba(26,167,163,0.18);
+    }
     .card {
-      background: #fff;
-      border: 2px solid #bfdbfe;
-      border-radius: 12px;
-      padding: 24px;
-      margin-bottom: 20px;
+      background: #fff !important;
+      border: none;
+      border-radius: 24px;
+      margin-bottom: 16px;
+      overflow: hidden;
+      box-shadow: 0 12px 40px rgba(27, 58, 95, 0.07);
+      padding: 0;
     }
-    .card h2 { color: #1d4ed8; font-size: 22px; margin-bottom: 10px; }
-    .card p { color: #444; margin-bottom: 8px; }
+    .card h2 { color: #1B3A5F; font-size: 22px; margin-bottom: 8px; }
+    .card p { color: #3D5F73; margin-bottom: 8px; }
+    .offre-row {
+      display: -webkit-box;
+      display: -webkit-flex;
+      display: flex;
+      -webkit-flex-direction: column;
+      flex-direction: column;
+    }
+    .offre-main { padding: 18px 20px; -webkit-box-flex: 1; flex: 1; min-width: 0; }
+    .btn-inscrire {
+      display: block;
+      width: 100%;
+      background: #1AA7A3 !important;
+      color: #fff !important;
+      border: none;
+      padding: 22px 16px;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      min-height: 88px;
+    }
+    .btn-inscrire:disabled { background: #C5D4DA !important; cursor: not-allowed; }
+    @media (min-width: 700px) {
+      .offre-row { -webkit-flex-direction: row; flex-direction: row; align-items: stretch; }
+      .btn-inscrire { width: 230px; min-width: 230px; min-height: 100%; }
+    }
     .badge {
       display: inline-block;
       padding: 6px 14px;
@@ -44,26 +89,26 @@
       font-weight: bold;
       margin-bottom: 12px;
     }
-    .badge-open { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-    .badge-full { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
-    .badge-closed { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
+    .badge-open { background: #E5F6F8; color: #1AA7A3; border: 1px solid rgba(26,167,163,0.25); }
+    .badge-full { background: #FFF6E5; color: #E8A317; border: 1px solid #F5D48A; }
+    .badge-closed { background: #EEF2F4; color: #5E8490; border: 1px solid #d5dee2; }
     .card-closed { opacity: 0.92; }
     .pole-filiere {
-      color: #1d4ed8;
-      font-size: 17px;
+      color: #1AA7A3;
+      font-size: 16px;
       margin: 10px 0 12px;
       padding: 12px 14px;
-      background: #eff6ff;
-      border-radius: 8px;
-      border-left: 4px solid #2563eb;
+      background: #E5F6F8;
+      border-radius: 12px;
+      border-left: 4px solid #1AA7A3;
     }
     .meta { font-size: 16px; color: #374151; margin-bottom: 6px; }
     .btn {
       display: inline-block;
-      background: #2563eb;
+      background: #1AA7A3;
       color: #fff;
       border: none;
-      border-radius: 10px;
+      border-radius: 999px;
       padding: 16px 32px;
       font-size: 20px;
       font-weight: bold;
@@ -73,7 +118,7 @@
       margin-top: 12px;
       width: 100%;
     }
-    .btn:active { background: #1d4ed8; }
+    .btn:active { background: #158f8b; }
     .btn-secondary { background: #e5e7eb; color: #333; }
     .btn:disabled { background: #d1d5db; color: #6b7280; cursor: not-allowed; }
     .btn-noter {
@@ -133,7 +178,7 @@
       display: none;
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0,0,0,0.55);
+      background: rgba(27, 58, 95, 0.48);
       z-index: 100;
       overflow-y: auto;
       padding: 16px;
@@ -141,15 +186,15 @@
     .overlay.open { display: block; }
     .modal {
       background: #fff;
-      max-width: 720px;
+      max-width: 760px;
       margin: 20px auto 40px;
-      border-radius: 12px;
+      border-radius: 24px;
       padding: 28px;
     }
-    .modal h2 { color: #1d4ed8; margin-bottom: 16px; font-size: 24px; text-align: center; }
+    .modal h2 { color: #1B3A5F; margin-bottom: 16px; font-size: 24px; text-align: left; }
     .summary {
-      background: #f3f4f6;
-      border-radius: 10px;
+      background: #E5F6F8;
+      border-radius: 14px;
       padding: 16px;
       margin-bottom: 20px;
       font-size: 16px;
@@ -177,24 +222,31 @@
     .refresh-bar { text-align: right; margin-bottom: 12px; }
     .refresh-bar button {
       background: #fff;
-      border: 2px solid #2563eb;
-      color: #2563eb;
+      border: 2px solid #1B3A5F;
+      color: #1B3A5F;
       padding: 10px 20px;
-      border-radius: 8px;
+      border-radius: 999px;
       font-size: 16px;
       cursor: pointer;
+      font-weight: bold;
     }
+    .side-actions { margin-top: 10px; }
+    .side-actions .btn { width: auto; min-width: 140px; margin: 6px 8px 0 0; }
   </style>
 </head>
-<body>
+<body class="theme-cop">
   <div class="header">
-    <h1>Espace Ateliers</h1>
-    <p>Inscrivez-vous aux ateliers de développement professionnel — COP CMC Souss-Massa</p>
+    <p class="eyebrow">Espace ateliers</p>
+    <h1>Inscrivez-vous aux ateliers</h1>
+    <p>CMC Souss-Massa · Centre d’Orientation Professionnelle (COP)</p>
+    <p>Choisissez un atelier, réservez votre place.</p>
   </div>
 
   <div class="container" id="app">
-    <div class="refresh-bar">
-      <button type="button" id="btnRefresh">Actualiser les ateliers</button>
+    <div class="banner">
+      <div class="refresh-bar">
+        <button type="button" id="btnRefresh">Actualiser les ateliers</button>
+      </div>
     </div>
     <div id="status" class="loading">Chargement des ateliers…</div>
     <div id="liste"></div>
@@ -524,24 +576,27 @@
           var badgeClass = passe ? 'badge-closed' : (complet ? 'badge-full' : 'badge-open');
           var badgeText = passe ? 'Non disponible pour inscription' : (complet ? 'Complet' : 'Places disponibles');
           var btnText = passe ? 'Non disponible pour inscription' : (complet ? 'Complet' : "S'inscrire");
-          html += '<div class="card' + (ouvert ? '' : ' card-closed') + '">' +
+          html += '<div class="card offre-row' + (ouvert ? '' : ' card-closed') + '">' +
+            '<div class="offre-main">' +
             '<span class="badge ' + badgeClass + '">' + badgeText + '</span>' +
             '<h2>' + esc(a.titre) + '</h2>' +
             buildPoleFiliere(a) +
             (a.description ? '<p>' + esc(a.description) + '</p>' : '') +
-            '<p class="meta">📅 <strong>Date :</strong> ' + formatDate(a.date_debut) + '</p>' +
-            '<p class="meta">🕐 <strong>Horaire :</strong> ' + formatCreneau(a.date_debut, a.date_fin) + '</p>' +
-            '<p class="meta">📍 <strong>Lieu :</strong> ' + esc(a.lieu || '—') + '</p>' +
-            '<p class="meta">👥 <strong>Places :</strong> ' + (a.capacite_actuelle || 0) + ' / ' + (a.capacite_maximale || '—') + '</p>' +
-            (a.animateur_nom ? '<p class="meta">👨‍🏫 <strong>Animateur :</strong> ' + esc(a.animateur_nom) +
+            '<p class="meta"><strong>Date :</strong> ' + formatDate(a.date_debut) + '</p>' +
+            '<p class="meta"><strong>Horaire :</strong> ' + formatCreneau(a.date_debut, a.date_fin) + '</p>' +
+            '<p class="meta"><strong>Lieu :</strong> ' + esc(a.lieu || '—') + '</p>' +
+            '<p class="meta"><strong>Places :</strong> ' + (a.capacite_actuelle || 0) + ' / ' + (a.capacite_maximale || '—') + '</p>' +
+            (a.animateur_nom ? '<p class="meta"><strong>Animateur :</strong> ' + esc(a.animateur_nom) +
               (a.animateur_role ? ' (' + esc(a.animateur_role) + ')' : '') + '</p>' : '') +
-            '<button type="button" class="btn btn-inscrire" data-id="' + esc(a.id) + '" ' +
-            (ouvert ? '' : 'disabled') + '>' + btnText + '</button>' +
+            '<div class="side-actions">' +
             (passe ? '' :
               '<button type="button" class="btn btn-annuler" data-id="' + esc(a.id) + '">Annuler l’inscription</button>') +
             (isCommence(a)
               ? '<button type="button" class="btn btn-noter" data-id="' + esc(a.id) + '">Noter l’atelier</button>'
               : '') +
+            '</div></div>' +
+            '<button type="button" class="btn-inscrire" data-id="' + esc(a.id) + '" ' +
+            (ouvert ? '' : 'disabled') + '>' + btnText + '</button>' +
             '</div>';
         }
         listeEl.innerHTML = html;

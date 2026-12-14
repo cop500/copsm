@@ -33,6 +33,11 @@ const nextConfig = {
         permanent: false,
       },
       {
+        source: '/inscription-ateliers/ecran/',
+        destination: '/ecran-inscription-ateliers.html',
+        permanent: false,
+      },
+      {
         source: '/assistance-stagiaires/demande/ecran',
         destination: '/ecran-assistance-stagiaires.html',
         permanent: false,

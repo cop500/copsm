@@ -5,8 +5,7 @@ import { supabase } from '@/lib/supabase'
 import { useSettings } from '@/hooks/useSettings'
 import { 
   Calendar, Clock, MapPin, Users, BookOpen, CheckCircle, XCircle,
-  AlertCircle, Loader2, ArrowRight, Star, Zap, Target, Award, Search,
-  User, ChevronRight
+  AlertCircle, Loader2, ArrowRight, Target, User
 } from 'lucide-react'
 import { isAtelierComplet, isAtelierDatePassee, peutNoterAtelier, peutSInscrireAtelier } from '@/lib/atelierInscriptionDisponible'
 import { formatCreneauAtelier, formatDateAtelier } from '@/lib/atelierCreneaux'
@@ -16,6 +15,7 @@ import {
 } from '@/lib/atelierInscriptionsCount'
 import { CopSpacePublicMark } from '@/components/CopSpacePublicMark'
 import { AtelierNotationModal } from '@/components/AtelierNotationModal'
+import { ENT_BANNER, ENT_MUTED, ENT_NAVY, ENT_ORANGE, ENT_TEAL } from '@/lib/espaceEntreprisesTheme'
 
 interface Atelier {
   id: string
@@ -151,6 +151,15 @@ export default function InscriptionAteliersPage() {
       return matchesSearch && matchesPole && matchesFiliere
     })
   }, [ateliers, searchTerm, filterPole, filterFiliere])
+
+  const nAteliersFaits = React.useMemo(
+    () => ateliers.filter((a) => isAtelierDatePassee(a.date_debut, a.date_fin)).length,
+    [ateliers]
+  )
+  const nAteliersOuverts = React.useMemo(
+    () => ateliers.filter((a) => peutSInscrireAtelier(a)).length,
+    [ateliers]
+  )
 
   // S'inscrire à un atelier
   const handleInscription = async (e: React.FormEvent) => {
@@ -291,16 +300,19 @@ export default function InscriptionAteliersPage() {
   // Obtenir le statut de l'atelier
   const getAtelierStatus = (atelier: Atelier) => {
     if (isAtelierDatePassee(atelier.date_debut, atelier.date_fin)) {
-      return { text: 'Non disponible pour inscription', color: 'bg-gray-100 text-gray-700 border-gray-200', icon: '⚪' }
+      return { text: 'Non disponible pour inscription', bg: '#EEF2F4', color: ENT_MUTED }
     }
     if (isAtelierComplet(atelier.capacite_maximale, atelier.capacite_actuelle)) {
-      return { text: 'Complet', color: 'bg-yellow-100 text-yellow-800 border-yellow-200', icon: '🟡' }
+      return { text: 'Complet', bg: '#FFF6E5', color: ENT_ORANGE }
     }
     if (atelier.statut === 'planifie') {
-      return { text: 'Places disponibles', color: 'bg-green-100 text-green-800 border-green-200', icon: '🟢' }
+      return { text: 'Places disponibles', bg: ENT_BANNER, color: ENT_TEAL }
     }
-    return { text: 'Planifié', color: 'bg-blue-100 text-blue-800 border-blue-200', icon: '🔵' }
+    return { text: 'Planifié', bg: ENT_BANNER, color: ENT_NAVY }
   }
+
+  const fieldClass =
+    'w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-base outline-none transition focus:border-[#1AA7A3] focus:ring-2 focus:ring-[#1AA7A3]/20'
 
   useEffect(() => {
     loadAteliers()
@@ -308,61 +320,67 @@ export default function InscriptionAteliersPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-gray-100 flex items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center bg-white">
         <div className="text-center">
-          <Loader2 className="w-12 h-12 animate-spin text-blue-600 mx-auto mb-4" />
-          <p className="text-gray-600 text-lg">Chargement des ateliers...</p>
+          <Loader2 className="mx-auto mb-4 h-12 w-12 animate-spin" style={{ color: ENT_TEAL }} />
+          <p className="text-lg" style={{ color: ENT_MUTED }}>Chargement des ateliers…</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-gray-50 to-blue-100">
-      {/* Header avec effet de flou */}
-      <div className="relative bg-gradient-to-r from-blue-600/80 to-blue-700/80 backdrop-blur-md">
-        <div className="absolute inset-0 bg-gradient-to-r from-blue-600/20 to-blue-700/20"></div>
-        <div className="relative z-10 container mx-auto px-4 py-12 sm:py-16">
-          <div className="text-center">
-            <div className="mb-6 flex justify-center">
-              <CopSpacePublicMark variant="onDark" size="md" />
-            </div>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">
-              Espace Ateliers
-            </h1>
-            <p className="text-lg sm:text-xl text-blue-100 max-w-3xl mx-auto leading-relaxed">
-              Découvrez, réservez et participez à nos ateliers de développement professionnel
+    <div className="relative min-h-screen bg-white">
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 55% 40% at 90% 0%, rgba(229,246,248,0.95), transparent 55%), radial-gradient(ellipse 35% 30% at 0% 0%, rgba(26,167,163,0.08), transparent 50%)',
+        }}
+      />
+      <div className="relative z-10">
+        <header className="border-b border-slate-100">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-3 px-4 py-5 sm:justify-between sm:px-6">
+            <CopSpacePublicMark size="md" />
+            <p className="text-[11px] font-medium uppercase tracking-wide sm:text-xs" style={{ color: ENT_TEAL }}>
+              Espace ateliers
             </p>
           </div>
-        </div>
-      </div>
-      {/* Contenu principal */}
-      <div className="container mx-auto px-4 py-8 sm:py-12">
-        <div className="max-w-7xl mx-auto">
-          {/* Section Ateliers disponibles */}
-          <div className="mb-12">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">
-                Ateliers Disponibles
-              </h2>
-              <button
-                onClick={loadAteliers}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-              >
-                <Loader2 className="w-4 h-4" />
-                Actualiser
-              </button>
-            </div>
-            <div className="w-20 h-1 bg-gradient-to-r from-blue-500 to-yellow-400 mx-auto mb-8"></div>
+        </header>
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+          <p className="text-sm font-semibold" style={{ color: ENT_TEAL }}>
+            CMC Souss-Massa · Centre d’Orientation Professionnelle (COP)
+          </p>
+          <h1 className="mt-2 max-w-3xl text-[1.7rem] font-bold leading-tight sm:text-4xl" style={{ color: ENT_TEAL }}>
+            Inscrivez-vous aux ateliers
+          </h1>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed" style={{ color: ENT_MUTED }}>
+            Choisissez un atelier, réservez votre place.
+          </p>
+
+          <div className="cop-banner mt-8 mb-6 flex flex-wrap items-center justify-between px-5 py-4">
+            <p className="font-semibold" style={{ color: ENT_NAVY }}>
+              {nAteliersFaits} atelier{nAteliersFaits > 1 ? 's' : ''} réalisé{nAteliersFaits > 1 ? 's' : ''}
+              {nAteliersOuverts > 0
+                ? ` · ${nAteliersOuverts} ouvert${nAteliersOuverts > 1 ? 's' : ''} à l’inscription`
+                : ''}
+            </p>
+            <button
+              type="button"
+              onClick={loadAteliers}
+              className="mt-2 inline-flex items-center rounded-full border-2 bg-white px-4 py-2 text-sm font-semibold sm:mt-0"
+              style={{ borderColor: ENT_NAVY, color: ENT_NAVY }}
+            >
+              Actualiser
+            </button>
           </div>
 
-          {/* Liste des ateliers */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+          <div className="space-y-4">
             {filteredAteliers.length === 0 ? (
-              <div className="col-span-full bg-white rounded-xl shadow-sm border border-gray-200 p-12 text-center">
-                <BookOpen className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-xl font-semibold text-gray-900 mb-2">Aucun atelier disponible</h3>
-                <p className="text-gray-600">
+              <div className="cop-card px-8 py-16 text-center">
+                <BookOpen className="mx-auto mb-4 h-12 w-12" style={{ color: ENT_TEAL }} />
+                <h3 className="text-xl font-semibold" style={{ color: ENT_NAVY }}>Aucun atelier disponible</h3>
+                <p className="mt-2" style={{ color: ENT_MUTED }}>
                   {searchTerm || filterPole || filterFiliere 
                     ? 'Aucun atelier ne correspond à vos critères de recherche.'
                     : 'Aucun atelier n\'est actuellement disponible pour inscription.'
@@ -376,137 +394,98 @@ export default function InscriptionAteliersPage() {
                 const datePassee = isAtelierDatePassee(atelier.date_debut, atelier.date_fin)
                 const peutNoter = peutNoterAtelier(atelier)
                 return (
-                  <div 
-                    key={atelier.id} 
-                    className={`bg-white rounded-xl shadow-sm border p-6 transition-all duration-300 ${
-                      canInscrire
-                        ? 'border-gray-200 hover:shadow-lg hover:scale-105 cursor-pointer group'
-                        : 'border-gray-200 opacity-90'
-                    }`}
-                    onClick={() => {
-                      if (canInscrire) openInscriptionForm(atelier)
-                    }}
-                  >
-                    {/* Badge de statut */}
-                    <div className="flex justify-between items-start mb-4">
-                      <span className={`px-3 py-1 rounded-full text-sm font-medium border ${status.color}`}>
-                        {status.icon} {status.text}
-                      </span>
-                      <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-blue-600 transition-colors" />
-                    </div>
-
-                    {/* Titre */}
-                    <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-blue-600 transition-colors">
-                      {atelier.titre}
-                    </h3>
-
-                    {/* Description */}
-                    <p className="text-gray-600 mb-4 line-clamp-3">
-                      {atelier.description}
-                    </p>
-
-                    {/* Informations de l'atelier */}
-                    <div className="space-y-3 mb-6">
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <Calendar className="w-5 h-5 text-blue-500" />
-                        <span className="text-sm font-medium">
-                          {formatDateAtelier(atelier.date_debut)}
+                  <article key={atelier.id} className="cop-card overflow-hidden">
+                    <div className="flex flex-col sm:flex-row sm:items-stretch">
+                      <div className="min-w-0 flex-1 px-5 py-4">
+                        <span
+                          className="mb-2 inline-flex rounded-full px-3 py-1 text-xs font-semibold"
+                          style={{ backgroundColor: status.bg, color: status.color }}
+                        >
+                          {status.text}
                         </span>
-                      </div>
-                      
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <Clock className="w-5 h-5 text-blue-500" />
-                        <span className="text-sm font-medium">
-                          {formatCreneauAtelier(atelier.date_debut, atelier.date_fin)}
-                        </span>
-                      </div>
-                      
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <MapPin className="w-5 h-5 text-blue-500" />
-                        <span className="text-sm font-medium">{atelier.lieu}</span>
-                      </div>
-                      
-                      <div className="flex items-center gap-3 text-gray-700">
-                        <Users className="w-5 h-5 text-blue-500" />
-                        <span className="text-sm font-medium">
-                          {atelier.capacite_actuelle || 0} / {atelier.capacite_maximale || 'N/A'} places
-                        </span>
-                      </div>
-
-                      {/* Animateur */}
-                      {atelier.animateur_nom && (
-                        <div className="flex items-center gap-3 text-gray-700">
-                          <User className="w-5 h-5 text-blue-500" />
-                          <span className="text-sm font-medium">
-                            {atelier.animateur_nom}
-                            {atelier.animateur_role && (
-                              <span className="text-gray-500 ml-1">({atelier.animateur_role})</span>
-                            )}
-                          </span>
+                        <h3 className="text-xl font-semibold" style={{ color: ENT_NAVY }}>
+                          {atelier.titre}
+                        </h3>
+                        {atelier.description && (
+                          <p className="mt-2 line-clamp-2 text-sm" style={{ color: ENT_MUTED }}>
+                            {atelier.description}
+                          </p>
+                        )}
+                        <div className="mt-3 space-y-1.5 text-sm" style={{ color: ENT_NAVY }}>
+                          <p className="flex items-center">
+                            <Calendar className="mr-2 h-4 w-4" style={{ color: ENT_TEAL }} />
+                            {formatDateAtelier(atelier.date_debut)}
+                          </p>
+                          <p className="flex items-center">
+                            <Clock className="mr-2 h-4 w-4" style={{ color: ENT_TEAL }} />
+                            {formatCreneauAtelier(atelier.date_debut, atelier.date_fin)}
+                          </p>
+                          <p className="flex items-center">
+                            <MapPin className="mr-2 h-4 w-4" style={{ color: ENT_TEAL }} />
+                            {atelier.lieu}
+                          </p>
+                          <p className="flex items-center">
+                            <Users className="mr-2 h-4 w-4" style={{ color: ENT_TEAL }} />
+                            {atelier.capacite_actuelle || 0} / {atelier.capacite_maximale || 'N/A'} places
+                          </p>
+                          {atelier.animateur_nom && (
+                            <p className="flex items-center">
+                              <User className="mr-2 h-4 w-4" style={{ color: ENT_TEAL }} />
+                              {atelier.animateur_nom}
+                              {atelier.animateur_role ? ` (${atelier.animateur_role})` : ''}
+                            </p>
+                          )}
+                          {atelier.pole && (
+                            <p className="flex items-center">
+                              <Target className="mr-2 h-4 w-4" style={{ color: ENT_TEAL }} />
+                              {atelier.pole}{atelier.filliere ? ` · ${atelier.filliere}` : ''}
+                            </p>
+                          )}
                         </div>
-                      )}
-
-                      {atelier.pole && (
-                        <div className="flex items-center gap-3 text-gray-700">
-                          <Target className="w-5 h-5 text-blue-500" />
-                          <span className="text-sm font-medium">
-                            {atelier.pole} - {atelier.filliere}
-                          </span>
+                        <div className="mt-3 flex flex-wrap">
+                          {!datePassee && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setAnnulationOk(false)
+                                setError(null)
+                                setAtelierAAnnuler(atelier)
+                              }}
+                              className="mr-2 mb-2 rounded-full border-2 bg-white px-4 py-2 text-sm font-semibold"
+                              style={{ borderColor: ENT_NAVY, color: ENT_NAVY }}
+                            >
+                              Annuler l’inscription
+                            </button>
+                          )}
+                          {peutNoter && (
+                            <button
+                              type="button"
+                              onClick={() => setAtelierANoter(atelier)}
+                              className="mb-2 rounded-full border-2 bg-white px-4 py-2 text-sm font-semibold"
+                              style={{ borderColor: ENT_ORANGE, color: ENT_ORANGE }}
+                            >
+                              Noter l’atelier
+                            </button>
+                          )}
                         </div>
-                      )}
-                    </div>
-
-                    {/* Bouton S'inscrire */}
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        openInscriptionForm(atelier)
-                      }}
-                      disabled={!canInscrire}
-                      className={`w-full px-6 py-3 rounded-lg font-semibold transition-all duration-300 flex items-center justify-center gap-2 ${
-                        canInscrire
-                          ? 'bg-blue-600 text-white hover:bg-blue-700 hover:shadow-lg transform hover:scale-105'
-                          : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                      }`}
-                    >
-                      <ArrowRight className="w-4 h-4" />
-                      <span>
-                        {canInscrire
-                          ? "S'inscrire"
-                          : datePassee
-                            ? 'Non disponible pour inscription'
-                            : 'Complet'}
-                      </span>
-                    </button>
-                    {!datePassee && (
+                      </div>
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          setAnnulationOk(false)
-                          setError(null)
-                          setAtelierAAnnuler(atelier)
+                        onClick={() => openInscriptionForm(atelier)}
+                        disabled={!canInscrire}
+                        className="flex w-full shrink-0 flex-col items-center justify-center px-4 py-6 text-lg font-bold sm:w-[220px] xl:w-[250px]"
+                        style={{
+                          backgroundColor: canInscrire ? ENT_TEAL : '#C5D4DA',
+                          color: '#fff',
+                          minHeight: 88,
+                          cursor: canInscrire ? 'pointer' : 'not-allowed',
                         }}
-                        className="mt-2 w-full px-6 py-3 rounded-lg font-semibold border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 flex items-center justify-center gap-2"
                       >
-                        <XCircle className="w-4 h-4" />
-                        Annuler l’inscription
+                        <ArrowRight className="mb-1 h-5 w-5" />
+                        {canInscrire ? "S'inscrire" : datePassee ? 'Clôturé' : 'Complet'}
                       </button>
-                    )}
-                    {peutNoter && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          setAtelierANoter(atelier)
-                        }}
-                        className="mt-2 w-full px-6 py-3 rounded-lg font-semibold border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 flex items-center justify-center gap-2"
-                      >
-                        <Star className="w-4 h-4" />
-                        Noter l’atelier
-                      </button>
-                    )}
-                  </div>
+                    </div>
+                  </article>
                 )
               })
             )}
@@ -516,71 +495,77 @@ export default function InscriptionAteliersPage() {
 
       {/* Modal Formulaire d'inscription */}
       {showInscriptionForm && selectedAtelier && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-y-auto">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[95vh] overflow-y-auto my-4">
+        <div
+          className="fixed inset-0 z-50 overflow-y-auto"
+          style={{ backgroundColor: 'rgba(27, 58, 95, 0.48)' }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeInscriptionForm()
+          }}
+        >
+          <div className="cop-card relative mx-auto my-6 w-[95%] max-w-2xl overflow-hidden md:max-w-3xl">
+            <div className="h-1.5 w-full" style={{ backgroundColor: ENT_TEAL }} />
             <div className="p-6">
               {inscriptionSuccess ? (
-                <div className="text-center">
-                  <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <CheckCircle className="w-8 h-8 text-green-600" />
-                  </div>
-                  <h3 className="text-2xl font-bold text-gray-900 mb-4">Inscription réussie !</h3>
-                  <p className="text-gray-600 mb-8">
-                    Votre inscription à l'atelier <strong>"{selectedAtelier.titre}"</strong> a été confirmée.
-                    <br />Votre inscription est prise en compte.
+                <div className="py-6 text-center">
+                  <CheckCircle className="mx-auto mb-4 h-16 w-16" style={{ color: ENT_TEAL }} />
+                  <h3 className="mb-3 text-2xl font-bold" style={{ color: ENT_NAVY }}>Inscription confirmée</h3>
+                  <p className="mb-8" style={{ color: ENT_MUTED }}>
+                    Votre inscription à l&apos;atelier <strong style={{ color: ENT_NAVY }}>&quot;{selectedAtelier.titre}&quot;</strong> a été enregistrée.
                   </p>
                   <button
                     onClick={closeInscriptionForm}
-                    className="bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition-colors font-semibold"
+                    className="rounded-full px-8 py-3 font-semibold text-white"
+                    style={{ backgroundColor: ENT_TEAL }}
                   >
                     Fermer
                   </button>
                 </div>
               ) : (
                 <>
-                  <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-2xl font-bold text-gray-900">Inscription à l'atelier</h2>
+                  <div className="mb-5 flex items-start justify-between">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: ENT_TEAL }}>Inscription atelier</p>
+                      <h2 className="mt-1 text-2xl font-bold" style={{ color: ENT_NAVY }}>S&apos;inscrire</h2>
+                    </div>
                     <button
+                      type="button"
                       onClick={closeInscriptionForm}
-                      className="text-gray-400 hover:text-gray-600 transition-colors"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-full"
+                      style={{ backgroundColor: ENT_BANNER, color: ENT_NAVY }}
                     >
-                      <XCircle className="w-6 h-6" />
+                      <XCircle className="h-5 w-5" />
                     </button>
                   </div>
 
-                  <div className="bg-gray-50 rounded-lg p-4 mb-6">
-                    <h3 className="font-semibold text-gray-900 mb-2">{selectedAtelier.titre}</h3>
-                    <div className="text-gray-600 space-y-1 text-sm">
-                      <p>📅 {formatDateAtelier(selectedAtelier.date_debut)}</p>
-                      <p>🕐 {formatCreneauAtelier(selectedAtelier.date_debut, selectedAtelier.date_fin)}</p>
-                      <p>📍 {selectedAtelier.lieu}</p>
-                      <p>👥 {selectedAtelier.capacite_actuelle || 0} / {selectedAtelier.capacite_maximale || 'N/A'} places</p>
-                      {selectedAtelier.animateur_nom && (
-                        <p>👨‍🏫 {selectedAtelier.animateur_nom}</p>
-                      )}
+                  <div className="cop-banner mb-6 px-4 py-3">
+                    <h3 className="font-semibold" style={{ color: ENT_NAVY }}>{selectedAtelier.titre}</h3>
+                    <div className="mt-2 space-y-1 text-sm" style={{ color: ENT_MUTED }}>
+                      <p>{formatDateAtelier(selectedAtelier.date_debut)} · {formatCreneauAtelier(selectedAtelier.date_debut, selectedAtelier.date_fin)}</p>
+                      <p>{selectedAtelier.lieu}</p>
+                      <p>{selectedAtelier.capacite_actuelle || 0} / {selectedAtelier.capacite_maximale || 'N/A'} places</p>
+                      {selectedAtelier.animateur_nom && <p>{selectedAtelier.animateur_nom}</p>}
                     </div>
                   </div>
 
                   {error && (
-                    <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
-                      <div className="flex items-start gap-2">
-                        <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-                        <p className="text-red-600 font-medium text-sm sm:text-base break-words">{error}</p>
-                      </div>
+                    <div className="mb-6 rounded-xl px-4 py-3 text-sm" style={{ backgroundColor: '#FDECEC', color: '#9B2C2C' }}>
+                      <AlertCircle className="mr-2 inline h-4 w-4" />
+                      {error}
                     </div>
                   )}
 
                   <form onSubmit={handleInscription} className="space-y-4">
-                    <div className="grid md:grid-cols-2 gap-4">
+                    <div className="rounded-2xl p-5" style={{ backgroundColor: ENT_BANNER }}>
+                    <div className="grid gap-4 md:grid-cols-2">
                       <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">
-                          Nom complet <span className="text-red-500">*</span>
+                        <label className="mb-1.5 block text-sm font-semibold" style={{ color: ENT_NAVY }}>
+                          Nom complet <span style={{ color: ENT_ORANGE }}>*</span>
                         </label>
                         <input
                           type="text"
                           value={formData.nom}
                           onChange={(e) => setFormData(prev => ({ ...prev, nom: e.target.value }))}
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-gray-900 bg-white placeholder:text-gray-400"
+                          className={fieldClass}
                           placeholder="Votre nom complet"
                           required
                           autoComplete="name"
@@ -588,14 +573,14 @@ export default function InscriptionAteliersPage() {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">
-                          Email <span className="text-red-500">*</span>
+                        <label className="mb-1.5 block text-sm font-semibold" style={{ color: ENT_NAVY }}>
+                          Email <span style={{ color: ENT_ORANGE }}>*</span>
                         </label>
                         <input
                           type="email"
                           value={formData.email}
                           onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-gray-900 bg-white placeholder:text-gray-400"
+                          className={fieldClass}
                           placeholder="votre.email@exemple.com"
                           required
                           autoComplete="email"
@@ -604,16 +589,16 @@ export default function InscriptionAteliersPage() {
                       </div>
                     </div>
 
-                    <div className="grid md:grid-cols-2 gap-4">
+                    <div className="mt-4 grid gap-4 md:grid-cols-2">
                       <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                        <label className="mb-1.5 block text-sm font-semibold" style={{ color: ENT_NAVY }}>
                           Téléphone
                         </label>
                         <input
                           type="tel"
                           value={formData.telephone}
                           onChange={(e) => setFormData(prev => ({ ...prev, telephone: e.target.value }))}
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-gray-900 bg-white placeholder:text-gray-400"
+                          className={fieldClass}
                           placeholder="06 12 34 56 78"
                           autoComplete="tel"
                           inputMode="tel"
@@ -621,8 +606,8 @@ export default function InscriptionAteliersPage() {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">
-                          Pôle <span className="text-red-500">*</span>
+                        <label className="mb-1.5 block text-sm font-semibold" style={{ color: ENT_NAVY }}>
+                          Pôle <span style={{ color: ENT_ORANGE }}>*</span>
                         </label>
                         <select
                           value={formData.pole}
@@ -631,59 +616,62 @@ export default function InscriptionAteliersPage() {
                             pole: e.target.value,
                             filliere: ''
                           }))}
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-gray-900 bg-white"
+                          className={fieldClass}
                           required
                         >
-                          <option value="" className="text-gray-900">Sélectionnez un pôle</option>
+                          <option value="">Sélectionnez un pôle</option>
                           {poles.filter(p => p.actif).map(pole => (
-                            <option key={pole.id} value={pole.nom} className="text-gray-900">{pole.nom}</option>
+                            <option key={pole.id} value={pole.nom}>{pole.nom}</option>
                           ))}
                         </select>
                       </div>
                     </div>
 
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">
-                        Filière <span className="text-red-500">*</span>
+                    <div className="mt-4">
+                      <label className="mb-1.5 block text-sm font-semibold" style={{ color: ENT_NAVY }}>
+                        Filière <span style={{ color: ENT_ORANGE }}>*</span>
                       </label>
                       <select
                         value={formData.filliere}
                         onChange={(e) => setFormData(prev => ({ ...prev, filliere: e.target.value }))}
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors disabled:bg-gray-100 text-gray-900 bg-white disabled:text-gray-500"
+                        className={`${fieldClass} disabled:bg-slate-50`}
                         disabled={!formData.pole}
                         required
                       >
-                        <option value="" className="text-gray-900">
+                        <option value="">
                           {formData.pole ? 'Sélectionnez une filière' : 'Sélectionnez d\'abord un pôle'}
                         </option>
                         {filieresFiltered.map(filiere => (
-                          <option key={filiere.id} value={filiere.nom} className="text-gray-900">{filiere.nom}</option>
+                          <option key={filiere.id} value={filiere.nom}>{filiere.nom}</option>
                         ))}
                       </select>
                     </div>
+                    </div>
 
-                    <div className="flex flex-col sm:flex-row gap-4 pt-4">
+                    <div className="flex flex-col pt-2 sm:flex-row">
                       <button
                         type="button"
                         onClick={closeInscriptionForm}
-                        className="flex-1 px-6 py-3 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors font-semibold text-base"
+                        className="mb-3 min-h-[52px] flex-1 rounded-full border-2 bg-white px-6 py-3 font-semibold sm:mb-0 sm:mr-3"
+                        style={{ borderColor: ENT_NAVY, color: ENT_NAVY }}
                       >
                         Annuler
                       </button>
                       <button
                         type="submit"
                         disabled={submitting}
-                        className="flex-1 px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center justify-center gap-2 font-semibold transition-colors text-base min-h-[48px]"
+                        className="flex min-h-[52px] flex-1 items-center justify-center rounded-full px-8 py-3 font-semibold text-white disabled:opacity-50"
+                        style={{ backgroundColor: ENT_TEAL }}
                       >
                         {submitting ? (
                           <>
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                            <span>Inscription en cours...</span>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Inscription en cours…
                           </>
                         ) : (
                           <>
-                            <CheckCircle className="w-4 h-4" />
-                            <span>Confirmer l'inscription</span>
+                            <CheckCircle className="mr-2 h-4 w-4" />
+                            Confirmer l&apos;inscription
                           </>
                         )}
                       </button>
@@ -696,8 +684,9 @@ export default function InscriptionAteliersPage() {
         </div>
       )}
       {atelierAAnnuler && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-y-auto">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg my-4">
+        <div className="fixed inset-0 z-50 overflow-y-auto p-4" style={{ backgroundColor: 'rgba(27, 58, 95, 0.48)' }}>
+          <div className="cop-card mx-auto my-4 w-full max-w-lg overflow-hidden">
+            <div className="h-1.5 w-full" style={{ backgroundColor: ENT_TEAL }} />
             <div className="p-6">
               {annulationOk ? (
                 <div className="text-center">
@@ -711,7 +700,8 @@ export default function InscriptionAteliersPage() {
                       setAnnulationOk(false)
                       setError(null)
                     }}
-                    className="px-6 py-2 rounded-lg bg-blue-600 text-white font-semibold"
+                    className="rounded-full px-6 py-2 font-semibold text-white"
+                    style={{ backgroundColor: ENT_TEAL }}
                   >
                     Fermer
                   </button>
