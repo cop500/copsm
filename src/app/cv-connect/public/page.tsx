@@ -314,6 +314,18 @@ export default function CVConnectPage() {
           </div>
           <h1 className="text-2xl font-bold text-[#0f3d6c] mb-3">CV Connect</h1>
           <p className="text-slate-700 leading-relaxed">{CV_CONNECT_MESSAGE_INDISPONIBLE}</p>
+          <p className="mt-4 text-sm text-slate-600">
+            En attendant, consultez les offres partenaires et déposez votre candidature.
+          </p>
+          <Link
+            href="/candidature/"
+            className="mt-6 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-base font-bold text-white"
+            style={{ backgroundColor: '#1AA7A3' }}
+          >
+            <Briefcase className="h-5 w-5" />
+            Voir les offres d’emploi
+            <ArrowRight className="h-5 w-5" />
+          </Link>
         </div>
       </div>
     )
