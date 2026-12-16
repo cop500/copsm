@@ -19,6 +19,8 @@ type UtilisateurPresence = {
   last_seen_at?: string | null
   last_login_at?: string | null
   last_logout_at?: string | null
+  last_sign_in_at?: string | null
+  derniere_connexion?: string | null
   user_agent?: string | null
   statut: 'en_ligne' | 'hors_ligne'
 }
@@ -211,7 +213,7 @@ export function UtilisateursConnexionsModule() {
                         {u.statut === 'en_ligne' ? 'En ligne' : 'Hors ligne'}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-gray-600 hidden md:table-cell">{formatDate(u.last_login_at)}</td>
+                    <td className="px-4 py-3 text-gray-600 hidden md:table-cell">{formatDate(u.derniere_connexion)}</td>
                     <td className="px-4 py-3 text-gray-600 hidden md:table-cell">{formatDate(u.last_logout_at)}</td>
                   </tr>
                 ))}
@@ -255,7 +257,8 @@ export function UtilisateursConnexionsModule() {
                   <Row label="Poste" value={selected.poste || '—'} />
                   <Row label="Compte" value={selected.actif ? 'Actif' : 'Inactif'} />
                   <Row label="Dernière activité" value={formatDate(selected.last_seen_at)} />
-                  <Row label="Dernière connexion" value={formatDate(selected.last_login_at)} />
+                  <Row label="Dernière connexion (compte)" value={formatDate(selected.last_sign_in_at || selected.derniere_connexion)} />
+                  <Row label="Session app" value={formatDate(selected.last_login_at)} />
                   <Row label="Dernière déconnexion" value={formatDate(selected.last_logout_at)} />
                   <Row label="Appareil" value={resumeUserAgent(selected.user_agent)} />
                   <Row label="Créé le" value={formatDate(selected.created_at)} />
