@@ -75,14 +75,8 @@ export default function Navigation() {
   // 🎯 FONCTION POUR GÉRER LA DÉCONNEXION
   const handleLogout = async () => {
     if (window.confirm('Se déconnecter ?')) {
-      try {
-        const { supabase } = await import('@/lib/supabase')
-        await supabase.auth.signOut()
-        window.location.href = '/login'
-      } catch (error) {
-        console.error('Erreur lors de la déconnexion:', error)
-        window.location.href = '/login'
-      }
+      const { signOutWithPresence } = await import('@/lib/presenceClient')
+      await signOutWithPresence()
     }
   }
 

@@ -10,12 +10,13 @@ import { useRouter } from 'next/navigation';
 import GeneralSettingsModule from '@/components/GeneralSettingsModule';
 import { LibererStockageCvTerminees } from '@/components/LibererStockageCvTerminees';
 import { ViderCvConnect } from '@/components/ViderCvConnect';
+import { UtilisateursConnexionsModule } from '@/components/UtilisateursConnexionsModule';
 import { Settings, Mail, Users, CalendarDays } from 'lucide-react';
 
 export default function ParametresPage() {
   const { isAdmin } = useRole();
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<'general' | 'notifications'>('general');
+  const [activeTab, setActiveTab] = useState<'general' | 'notifications' | 'utilisateurs'>('general');
 
   if (!isAdmin) {
     return <div className="p-8 text-center text-red-600 font-bold">Accès réservé à l'administrateur</div>;
@@ -27,7 +28,7 @@ export default function ParametresPage() {
       
       {/* Tabs */}
       <div className="border-b border-gray-200 mb-6">
-        <nav className="flex gap-4">
+        <nav className="flex flex-wrap gap-4">
           <button
             onClick={() => setActiveTab('general')}
             className={`py-2 px-1 border-b-2 font-medium text-sm flex items-center gap-2 ${
@@ -49,6 +50,17 @@ export default function ParametresPage() {
           >
             <Mail className="w-4 h-4" />
             Notifications Email
+          </button>
+          <button
+            onClick={() => setActiveTab('utilisateurs')}
+            className={`py-2 px-1 border-b-2 font-medium text-sm flex items-center gap-2 ${
+              activeTab === 'utilisateurs'
+                ? 'border-blue-500 text-blue-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+            }`}
+          >
+            <Users className="w-4 h-4" />
+            Utilisateurs
           </button>
         </nav>
       </div>
@@ -118,6 +130,8 @@ export default function ParametresPage() {
           </div>
         </div>
       )}
+
+      {activeTab === 'utilisateurs' && <UtilisateursConnexionsModule />}
     </div>
   );
 }

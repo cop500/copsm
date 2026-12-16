@@ -3,6 +3,7 @@ import { memo } from 'react'
 import { Source_Sans_3 } from 'next/font/google'
 import { UserProvider } from '@/contexts/UserContext'
 import AuthGuard from '@/components/AuthGuard'
+import PresenceTracker from '@/components/PresenceTracker'
 import './globals.css'
 
 const sourceSans = Source_Sans_3({
@@ -22,6 +23,7 @@ const RootLayout = memo(function RootLayout({ children }: { children: React.Reac
       </head>
       <body>
         <UserProvider>
+          <PresenceTracker />
           <AuthGuard>
             <main>
               {children}

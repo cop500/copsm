@@ -7,6 +7,7 @@
 import { useEffect, useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase, getUserPermissions } from '@/lib/supabase'
+import { signOutWithPresence } from '@/lib/presenceClient'
 import { useUser } from '@/contexts/UserContext'
 import type { Profile, UserPermissions } from '@/types'
 
@@ -129,18 +130,7 @@ export const useAuth = () => {
   }
 
   const signOut = async () => {
-    try {
-      // Déconnexion Supabase
-      await supabase.auth.signOut()
-
-      // Redirection forcée
-      window.location.href = '/login'
-      
-    } catch (error) {
-      console.error('Erreur lors de la déconnexion:', error)
-      // Même en cas d'erreur, on redirige
-      window.location.href = '/login'
-    }
+    await signOutWithPresence()
   }
 
   return {

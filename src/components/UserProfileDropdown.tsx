@@ -58,9 +58,10 @@ const UserProfileDropdown = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     if (window.confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
-      window.location.href = '/login';
+      const { signOutWithPresence } = await import('@/lib/presenceClient')
+      await signOutWithPresence()
     }
   };
 
