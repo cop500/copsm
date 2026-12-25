@@ -29,6 +29,7 @@ import {
   formatCvTriParLabel,
   type CvTriStatut,
 } from '@/lib/cvTriStatut'
+import { ENT_BANNER, ENT_MUTED, ENT_NAVY, ENT_TEAL } from '@/lib/espaceEntreprisesTheme'
 
 interface DemandeEntreprise {
   id: string
@@ -625,158 +626,141 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
     const triParLabel = formatCvTriParLabel(candidature.cv_tri_par_nom, candidature.cv_tri_le)
 
     return (
-    <div className={`flex items-start justify-between gap-4 rounded-lg p-3 ${getCandidatureTriShellClass(cvTri)}`}>
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center flex-wrap gap-2 mb-2">
-          <div
-            className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 shadow-sm ${
-              cvTri === 'accepte'
-                ? 'bg-emerald-600'
-                : cvTri === 'refuse'
-                  ? 'bg-red-600'
-                  : 'bg-gradient-to-r from-green-500 to-emerald-600'
-            }`}
-            title={getCvTriLabel(cvTri)}
-          >
-            {cvTri === 'accepte' ? (
-              <CheckCircle className="w-5 h-5 text-white" />
-            ) : cvTri === 'refuse' ? (
-              <XCircle className="w-5 h-5 text-white" />
-            ) : (
-              <Users className="w-4 h-4 text-white" />
-            )}
-          </div>
-          <div className="min-w-0">
-            <h5 className="font-medium text-gray-900 flex items-center flex-wrap gap-2">
-              <span>
+    <div className={`overflow-hidden rounded-xl ${getCandidatureTriShellClass(cvTri)}`}>
+      <div className="flex flex-col sm:flex-row sm:items-stretch">
+        <div
+          className="flex shrink-0 items-center justify-center px-4 py-4 sm:w-[80px]"
+          style={{ backgroundColor: ENT_BANNER }}
+          title={getCvTriLabel(cvTri)}
+        >
+          {cvTri === 'accepte' ? (
+            <CheckCircle className="h-7 w-7 text-emerald-600" />
+          ) : cvTri === 'refuse' ? (
+            <XCircle className="h-7 w-7 text-red-600" />
+          ) : (
+            <Users className="h-7 w-7" style={{ color: ENT_TEAL }} />
+          )}
+        </div>
+        <div className="min-w-0 flex-1 px-4 py-3">
+          <div className="flex flex-wrap items-start gap-2 mb-2">
+            <div className="min-w-0 flex-1">
+              <h5 className="text-base font-semibold leading-snug" style={{ color: ENT_NAVY }}>
                 {candidature.nom} {candidature.prenom}
+              </h5>
+              <p className="text-sm truncate" style={{ color: ENT_MUTED }}>
+                {candidature.email}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getCandidatureStatutColor(candidature.statut_candidature || 'envoye')}`}>
+                {getCandidatureStatutLabel(candidature.statut_candidature || 'envoye')}
               </span>
-              {cvTri === 'accepte' && (
+              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getCvTriColor(cvTri)}`}>
+                {getCvTriLabel(cvTri)}
+              </span>
+              {premierEnvoiBadge && (
                 <span
-                  className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2 py-0.5 text-xs font-bold text-white shadow-sm"
-                  title="CV accepté — tri enregistré"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium"
+                  style={{ backgroundColor: ENT_BANNER, color: ENT_NAVY }}
+                  title={premierEnvoiBadge.title}
                 >
-                  <CheckCircle className="w-3.5 h-3.5" />
-                  Accepté
+                  <Download className="w-3 h-3" style={{ color: ENT_TEAL }} />
+                  {premierEnvoiBadge.label}
                 </span>
+              )}
+            </div>
+          </div>
+
+          {(cvTri === 'accepte' || cvTri === 'refuse' || triParLabel) && (
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs mb-2" style={{ color: ENT_MUTED }}>
+              {cvTri === 'accepte' && (
+                <span className="font-semibold text-emerald-800">Tri : CV retenu pour envoi entreprise</span>
               )}
               {cvTri === 'refuse' && (
-                <span
-                  className="inline-flex items-center gap-1 rounded-md bg-red-600 px-2 py-0.5 text-xs font-bold text-white shadow-sm"
-                  title="CV refusé — tri enregistré"
-                >
-                  <XCircle className="w-3.5 h-3.5" />
-                  Refusé
-                </span>
+                <span className="font-semibold text-red-800">Tri : CV écarté</span>
               )}
-            </h5>
-            <p className="text-sm text-gray-600 truncate">
-              {candidature.email}
-            </p>
-          </div>
-          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getCandidatureStatutColor(candidature.statut_candidature || 'envoye')}`}>
-            {getCandidatureStatutLabel(candidature.statut_candidature || 'envoye')}
-          </span>
-          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getCvTriColor(cvTri)}`}>
-            {getCvTriLabel(cvTri)}
-          </span>
-          {premierEnvoiBadge && (
-            <span
-              className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-100 text-sky-800 border border-sky-200"
-              title={premierEnvoiBadge.title}
-            >
-              <Download className="w-3 h-3" />
-              {premierEnvoiBadge.label}
-            </span>
-          )}
-        </div>
-
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500 mb-2">
-          {cvTri === 'accepte' && (
-            <span className="font-semibold text-emerald-800">Tri : CV retenu pour envoi entreprise</span>
-          )}
-          {cvTri === 'refuse' && (
-            <span className="font-semibold text-red-800">Tri : CV écarté</span>
-          )}
-          {triParLabel && (
-            <span className="text-gray-600 italic">{triParLabel}</span>
-          )}
-        </div>
-        
-        <div className="flex items-center flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600 mb-3">
-          {candidature.poste && (
-            <div className="flex items-center space-x-1">
-              <Briefcase className="w-4 h-4 shrink-0" />
-              <span>{candidature.poste}</span>
+              {triParLabel && (
+                <span className="italic">{triParLabel}</span>
+              )}
             </div>
           )}
-          <div className="flex items-center space-x-1">
-            <Calendar className="w-4 h-4 shrink-0" />
-            <span>{new Date(candidature.created_at).toLocaleDateString('fr-FR')}</span>
-          </div>
-          {candidature.telephone && (
-            <div className="flex items-center space-x-1">
-              <Phone className="w-4 h-4 shrink-0" />
-              <span>{candidature.telephone}</span>
-            </div>
-          )}
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            disabled={isUpdatingTri}
-            onClick={() => handleCvTriStatut(candidature.id, 'accepte')}
-            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-              cvTri === 'accepte'
-                ? 'bg-emerald-600 text-white shadow-sm'
-                : 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
-            } disabled:opacity-50`}
-          >
-            <CheckCircle className="w-3.5 h-3.5" />
-            CV accepté
-          </button>
-          <button
-            type="button"
-            disabled={isUpdatingTri}
-            onClick={() => handleCvTriStatut(candidature.id, 'refuse')}
-            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-              cvTri === 'refuse'
-                ? 'bg-red-600 text-white shadow-sm'
-                : 'bg-red-50 text-red-800 border border-red-200 hover:bg-red-100'
-            } disabled:opacity-50`}
-          >
-            <XCircle className="w-3.5 h-3.5" />
-            CV refusé
-          </button>
-          {cvTri !== 'en_attente' && (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm mb-3">
+            {candidature.poste && (
+              <div>
+                <span className="block text-[11px] font-semibold uppercase tracking-wide" style={{ color: ENT_TEAL }}>Poste</span>
+                <span className="font-medium" style={{ color: ENT_NAVY }}>{candidature.poste}</span>
+              </div>
+            )}
+            <div>
+              <span className="block text-[11px] font-semibold uppercase tracking-wide" style={{ color: ENT_TEAL }}>Reçue le</span>
+              <span className="font-medium" style={{ color: ENT_NAVY }}>{new Date(candidature.created_at).toLocaleDateString('fr-FR')}</span>
+            </div>
+            {candidature.telephone && (
+              <div>
+                <span className="block text-[11px] font-semibold uppercase tracking-wide" style={{ color: ENT_TEAL }}>Téléphone</span>
+                <span className="font-medium" style={{ color: ENT_NAVY }}>{candidature.telephone}</span>
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               disabled={isUpdatingTri}
-              onClick={() => handleCvTriStatut(candidature.id, 'en_attente')}
-              className="px-2 py-1.5 text-xs text-gray-500 hover:text-gray-700 underline disabled:opacity-50"
+              onClick={() => handleCvTriStatut(candidature.id, 'accepte')}
+              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                cvTri === 'accepte'
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
+              } disabled:opacity-50`}
             >
-              Réinitialiser
+              <CheckCircle className="w-3.5 h-3.5" />
+              CV accepté
             </button>
-          )}
+            <button
+              type="button"
+              disabled={isUpdatingTri}
+              onClick={() => handleCvTriStatut(candidature.id, 'refuse')}
+              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                cvTri === 'refuse'
+                  ? 'bg-red-600 text-white'
+                  : 'bg-red-50 text-red-800 border border-red-200 hover:bg-red-100'
+              } disabled:opacity-50`}
+            >
+              <XCircle className="w-3.5 h-3.5" />
+              CV refusé
+            </button>
+            {cvTri !== 'en_attente' && (
+              <button
+                type="button"
+                disabled={isUpdatingTri}
+                onClick={() => handleCvTriStatut(candidature.id, 'en_attente')}
+                className="px-2 py-1.5 text-xs underline disabled:opacity-50"
+                style={{ color: ENT_MUTED }}
+              >
+                Réinitialiser
+              </button>
+            )}
+            <div className="ml-auto flex items-center gap-1">
+              <button
+                onClick={() => handleViewCandidature(candidature)}
+                className="px-4 py-1.5 rounded-full text-xs font-semibold text-white"
+                style={{ backgroundColor: ENT_TEAL }}
+                title="Voir détails"
+              >
+                Détails
+              </button>
+              <button
+                onClick={() => handleDeleteCandidature(candidature.id)}
+                className="p-2 text-red-600 hover:bg-red-50 rounded-full"
+                title="Supprimer"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
-      
-      <div className="flex items-center space-x-2 shrink-0">
-        <button
-          onClick={() => handleViewCandidature(candidature)}
-          className="p-2 text-gray-400 hover:text-blue-600 transition-colors"
-          title="Voir détails"
-        >
-          <Eye className="w-4 h-4" />
-        </button>
-        <button
-          onClick={() => handleDeleteCandidature(candidature.id)}
-          className="p-2 text-gray-400 hover:text-red-600 transition-colors"
-          title="Supprimer"
-        >
-          <Trash2 className="w-4 h-4" />
-        </button>
       </div>
     </div>
     )
@@ -786,7 +770,7 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
     return (
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-12">
         <div className="text-center">
-          <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="w-8 h-8 border-2 border-[#1AA7A3] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-gray-600">Chargement des demandes...</p>
         </div>
       </div>
@@ -827,25 +811,31 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
         ).length
         
         return (
-          <div key={demande.id} className="bg-white rounded-xl shadow-sm border border-gray-200">
+          <div key={demande.id} className="bg-white rounded-xl border overflow-hidden" style={{ borderColor: '#C5D4DA' }}>
             {/* Header du dossier */}
             <div 
-              className="p-6 cursor-pointer hover:bg-gray-50 transition-colors"
+              className="cursor-pointer transition-colors"
               onClick={() => toggleFolder(demande.id)}
             >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-4">
-                  <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center">
-                    {isExpanded ? (
-                      <ArchiveRestore className="w-6 h-6 text-white" />
-                    ) : (
-                      <Archive className="w-6 h-6 text-white" />
-                    )}
-                  </div>
-                  
-                  <div className="flex-1">
+              <div className="flex items-stretch">
+                <div
+                  className="hidden sm:flex w-[88px] shrink-0 items-center justify-center"
+                  style={{ backgroundColor: ENT_BANNER }}
+                >
+                  {isExpanded ? (
+                    <ArchiveRestore className="w-6 h-6" style={{ color: ENT_TEAL }} />
+                  ) : (
+                    <Archive className="w-6 h-6" style={{ color: ENT_TEAL }} />
+                  )}
+                </div>
+                <div className="flex flex-1 items-center justify-between p-5 min-w-0">
+                <div className="flex items-center space-x-4 min-w-0">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] mb-1" style={{ color: ENT_TEAL }}>
+                      Demande entreprise
+                    </p>
                     <div className="flex items-center flex-wrap gap-2 mb-2">
-                      <h3 className="text-lg font-semibold text-gray-900">
+                      <h3 className="text-lg font-semibold" style={{ color: ENT_NAVY }}>
                         {demande.entreprise_nom}
                       </h3>
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatutColor(demande.statut)}`}>
@@ -1042,7 +1032,7 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
                       e.stopPropagation()
                       onSelectDemande(demande)
                     }}
-                    className="p-2 text-gray-400 hover:text-blue-600 transition-colors"
+                    className="p-2 text-gray-400 hover:text-[#1AA7A3] transition-colors"
                     title="Voir détails de la demande"
                   >
                     <Eye className="w-5 h-5" />
@@ -1053,6 +1043,7 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
                   ) : (
                     <ChevronRight className="w-5 h-5 text-gray-400" />
                   )}
+                </div>
                 </div>
               </div>
             </div>
@@ -1139,7 +1130,7 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
                             {demande.candidatures.map((candidature) => (
                               <div
                                 key={candidature.id}
-                                className={`rounded-lg p-4 ${getCandidatureTriBorderClass(candidature.cv_tri_statut)}`}
+                                className={`rounded-xl overflow-hidden ${getCandidatureTriBorderClass(candidature.cv_tri_statut)}`}
                               >
                                 {renderCandidatureCard(candidature)}
                               </div>
@@ -1175,7 +1166,7 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
                         return (
                           <div key={posteKey} className="border border-gray-200 rounded-lg overflow-hidden">
                             {/* Header du poste */}
-                            <div className="bg-blue-50 hover:bg-blue-100 p-4 transition-colors flex items-center justify-between">
+                            <div className="p-4 transition-colors flex items-center justify-between" style={{ backgroundColor: ENT_BANNER }}>
                               <div
                                 className="flex items-center space-x-3 flex-1 cursor-pointer min-w-0"
                                 onClick={() => {
@@ -1193,9 +1184,9 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
                                   }
                                 }}
                               >
-                                <Briefcase className="w-5 h-5 text-blue-600 flex-shrink-0" />
+                                <Briefcase className="w-5 h-5 flex-shrink-0" style={{ color: ENT_TEAL }} />
                                 <div className="min-w-0">
-                                  <h5 className="font-semibold text-gray-900">{posteName}</h5>
+                                  <h5 className="font-semibold" style={{ color: ENT_NAVY }}>{posteName}</h5>
                                   <p className="text-sm text-gray-600">
                                     {nbProfilsDemandes != null && (
                                       <>
@@ -1319,7 +1310,7 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
                                 {candidatures.map((candidature) => (
                                   <div
                                 key={candidature.id}
-                                className={`rounded-lg p-4 ${getCandidatureTriBorderClass(candidature.cv_tri_statut)}`}
+                                className={`rounded-xl overflow-hidden ${getCandidatureTriBorderClass(candidature.cv_tri_statut)}`}
                               >
                                     {renderCandidatureCard(candidature)}
                                   </div>

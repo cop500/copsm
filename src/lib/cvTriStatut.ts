@@ -46,7 +46,7 @@ export function getCandidatureTriShellClass(statut?: string | null): string {
     case 'refuse':
       return 'ring-2 ring-red-400/60 bg-red-50/70'
     default:
-      return 'bg-gray-50'
+      return 'bg-white'
   }
 }
 

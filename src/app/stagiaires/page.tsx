@@ -23,6 +23,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import SmsModule from '@/components/SmsModule'
+import { ENT_BANNER, ENT_MUTED, ENT_NAVY, ENT_TEAL } from '@/lib/espaceEntreprisesTheme'
 
 // Types pour les nouveaux statuts
 type CandidatureStatus = 
@@ -519,7 +520,7 @@ export default function StagiairesPage() {
                 onClick={() => setActiveTab('candidatures')}
                 className={`py-4 px-1 border-b-2 font-medium text-sm ${
                   activeTab === 'candidatures'
-                    ? 'border-blue-500 text-blue-600'
+                    ? 'border-[#1AA7A3] text-[#1AA7A3]'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 }`}
               >
@@ -533,7 +534,7 @@ export default function StagiairesPage() {
                 onClick={() => setActiveTab('candidatures-par-demande')}
                 className={`py-4 px-1 border-b-2 font-medium text-sm ${
                   activeTab === 'candidatures-par-demande'
-                    ? 'border-blue-500 text-blue-600'
+                    ? 'border-[#1AA7A3] text-[#1AA7A3]'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 }`}
               >
@@ -892,10 +893,16 @@ export default function StagiairesPage() {
               const dupInfo = duplicateMap.get(candidature.id)
                     
                     return (
-                <div key={candidature.id} className="p-6 hover:bg-gray-50 transition-colors">
-                  <div className="flex items-start justify-between">
-                            <div className="flex-1">
-                      <div className="flex items-center space-x-3 mb-3">
+                <div key={candidature.id} className="overflow-hidden" style={{ borderBottom: '1px solid #C5D4DA' }}>
+                  <div className="flex flex-col sm:flex-row sm:items-stretch">
+                    <div
+                      className="flex shrink-0 items-center justify-center px-4 py-4 sm:w-[88px]"
+                      style={{ backgroundColor: ENT_BANNER }}
+                    >
+                      <User className="h-7 w-7" style={{ color: ENT_TEAL }} />
+                    </div>
+                    <div className="min-w-0 flex-1 px-4 py-4">
+                      <div className="flex flex-wrap items-start gap-3 mb-3">
                         <input
                           type="checkbox"
                           checked={selectedCandidatures.includes(candidature.id)}
@@ -906,214 +913,202 @@ export default function StagiairesPage() {
                               setSelectedCandidatures(selectedCandidatures.filter(id => id !== candidature.id))
                             }
                           }}
-                          className="rounded border-gray-300"
+                          className="mt-1.5 rounded border-gray-300"
+                          style={{ accentColor: ENT_TEAL }}
                         />
-                        
-                        <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full flex items-center justify-center">
-                          <Building2 className="w-5 h-5 text-white" />
-                        </div>
-                        
-                        <div>
-                          <h3 className="text-lg font-semibold text-gray-900">
+                        <div className="min-w-0 flex-1">
+                          <h3 className="text-lg font-semibold leading-snug" style={{ color: ENT_NAVY }}>
+                            {candidatName}
+                          </h3>
+                          <p className="mt-0.5 flex items-center text-sm font-medium" style={{ color: ENT_TEAL }}>
+                            <Building2 className="mr-1.5 h-4 w-4 shrink-0" />
                             {candidature.entreprise_nom}
-                                </h3>
-                          <p className="text-sm text-gray-500">
+                          </p>
+                          <p className="text-xs mt-0.5" style={{ color: ENT_MUTED }}>
                             Reçue le {new Date(candidature.created_at).toLocaleDateString('fr-FR')}
                           </p>
                         </div>
-                        
-                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${statusInfo.color}`}>
-                          <StatusIcon className="w-3 h-3 mr-1" />
-                          {statusInfo.label}
-                                </span>
-                        {dupInfo?.isDuplicate && (
-                          <span
-                            className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                              dupInfo.isNewest
-                                ? 'bg-amber-100 text-amber-800'
-                                : 'bg-orange-100 text-orange-800'
-                            }`}
-                            title="Même email/téléphone sur la même offre"
-                          >
-                            {dupInfo.isNewest
-                              ? `${dupInfo.groupSize} envois · plus récent`
-                              : `Doublon · ${dupInfo.positionInGroup}e envoi`}
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${statusInfo.color}`}>
+                            <StatusIcon className="w-3 h-3 mr-1" />
+                            {statusInfo.label}
                           </span>
-                        )}
-                              </div>
-                              
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm text-gray-600 mb-3">
-                                <div className="flex items-center">
-                          <Briefcase className="w-4 h-4 mr-2 text-gray-400" />
-                          <span className="font-medium">Poste :</span> {candidature.poste}
-                                </div>
-                                <div className="flex items-center">
-                          <User className="w-4 h-4 mr-2 text-gray-400" />
-                          <span className="font-medium">Candidat :</span> {candidatName}
-                                </div>
-                                <div className="flex items-center">
-                          <Mail className="w-4 h-4 mr-2 text-gray-400" />
-                          <span className="font-medium">Email :</span> {candidature.email}
-                                </div>
-                        <div className="flex items-center">
-                          <FileText className="w-4 h-4 mr-2 text-gray-400" />
-                          <span className="font-medium">Type :</span> {candidature.type_contrat || 'Non spécifié'}
-                              </div>
-                            </div>
-                            
+                          {dupInfo?.isDuplicate && (
+                            <span
+                              className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                                dupInfo.isNewest
+                                  ? 'bg-amber-100 text-amber-800'
+                                  : 'bg-orange-100 text-orange-800'
+                              }`}
+                              title="Même email/téléphone sur la même offre"
+                            >
+                              {dupInfo.isNewest
+                                ? `${dupInfo.groupSize} envois · plus récent`
+                                : `Doublon · ${dupInfo.positionInGroup}e envoi`}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-sm mb-3">
+                        <div>
+                          <span className="block text-[11px] font-semibold uppercase tracking-wide" style={{ color: ENT_TEAL }}>Poste</span>
+                          <span className="font-medium" style={{ color: ENT_NAVY }}>{candidature.poste || '—'}</span>
+                        </div>
+                        <div>
+                          <span className="block text-[11px] font-semibold uppercase tracking-wide" style={{ color: ENT_TEAL }}>Candidat</span>
+                          <span className="font-medium" style={{ color: ENT_NAVY }}>{candidatName}</span>
+                        </div>
+                        <div>
+                          <span className="block text-[11px] font-semibold uppercase tracking-wide" style={{ color: ENT_TEAL }}>Email</span>
+                          <span className="font-medium break-all" style={{ color: ENT_NAVY }}>{candidature.email || '—'}</span>
+                        </div>
+                        <div>
+                          <span className="block text-[11px] font-semibold uppercase tracking-wide" style={{ color: ENT_TEAL }}>Type</span>
+                          <span className="font-medium" style={{ color: ENT_NAVY }}>{candidature.type_contrat || 'Non spécifié'}</span>
+                        </div>
+                      </div>
+
                       {candidature.feedback_entreprise && (
-                        <div className="mt-3 p-3 bg-gray-50 rounded-lg">
-                          <div className="flex items-center mb-2">
-                            <MessageSquare className="w-4 h-4 mr-2 text-gray-400" />
-                            <span className="font-medium text-sm">Notes :</span>
+                        <div className="mb-3 rounded-xl px-3 py-2" style={{ backgroundColor: ENT_BANNER }}>
+                          <div className="flex items-center mb-1">
+                            <MessageSquare className="w-4 h-4 mr-2" style={{ color: ENT_TEAL }} />
+                            <span className="font-medium text-sm" style={{ color: ENT_NAVY }}>Notes</span>
                           </div>
-                          <p className="text-sm text-gray-600">{candidature.feedback_entreprise}</p>
+                          <p className="text-sm" style={{ color: ENT_MUTED }}>{candidature.feedback_entreprise}</p>
                         </div>
                       )}
 
-                      {/* Actions CV */}
-                      {candidature.cv_url && (
-                        <div className="mt-3 p-3 bg-blue-50 rounded-lg">
-                          <div className="flex items-center mb-2">
-                            <FileTextIcon className="w-4 h-4 mr-2 text-blue-600" />
-                            <span className="font-medium text-sm text-blue-900">Actions CV :</span>
-                          </div>
-                          <div className="flex space-x-2">
-                              <button
+                      <div className="flex flex-wrap items-center gap-2">
+                        {candidature.cv_url && (
+                          <>
+                            <button
                               onClick={() => handleViewPdf(
                                 candidature.cv_url,
                                 `${candidature.nom} ${candidature.prenom}`,
                                 candidature.entreprise_nom,
                                 candidature
                               )}
-                              className="text-blue-600 hover:text-blue-800 text-sm underline flex items-center"
+                              className="inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold"
+                              style={{ backgroundColor: ENT_BANNER, color: ENT_NAVY }}
                             >
-                              <Eye className="w-4 h-4 mr-1" />
+                              <Eye className="w-3.5 h-3.5 mr-1" style={{ color: ENT_TEAL }} />
                               Voir le CV
-                              </button>
-                              <button
+                            </button>
+                            <button
                               onClick={() => handleViewCv(candidature.cv_url)}
-                              className="text-green-600 hover:text-green-800 text-sm underline flex items-center"
+                              className="inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold"
+                              style={{ backgroundColor: ENT_BANNER, color: ENT_NAVY }}
                             >
-                              <ExternalLink className="w-4 h-4 mr-1" />
+                              <ExternalLink className="w-3.5 h-3.5 mr-1" style={{ color: ENT_TEAL }} />
                               Ouvrir
-                              </button>
-                              <button
+                            </button>
+                            <button
                               onClick={() => handleDownloadCv(
                                 candidature.cv_url,
                                 `${candidature.nom} ${candidature.prenom}`,
                                 candidature.entreprise_nom
                               )}
-                              className="text-purple-600 hover:text-purple-800 text-sm underline flex items-center"
+                              className="inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold"
+                              style={{ backgroundColor: ENT_BANNER, color: ENT_NAVY }}
                             >
-                              <Download className="w-4 h-4 mr-1" />
+                              <Download className="w-3.5 h-3.5 mr-1" style={{ color: ENT_TEAL }} />
                               Télécharger
-                              </button>
-                            </div>
-                          </div>
-                      )}
-                            </div>
-                            
-                    <div className="flex flex-col items-end space-y-2 ml-4">
-                            {/* Actions rapides */}
-                      <div className="flex items-center space-x-1">
-                              <button
-                          onClick={() => handleQuickAction(candidature.id, 'invite_entretien')}
-                          className="p-2 text-purple-600 hover:text-purple-800 hover:bg-purple-50 rounded-md transition-colors"
-                          title="Inviter en entretien"
-                              >
-                          <CalendarDays className="w-4 h-4" />
-                              </button>
-                        
-                                <button
-                          onClick={() => handleQuickAction(candidature.id, 'programmer_entretien')}
-                          className="p-2 text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded-md transition-colors"
-                          title="Programmer entretien"
-                                >
-                          <Clock className="w-4 h-4" />
-                                </button>
-                        
-              <button
-                          onClick={() => handleQuickAction(candidature.id, 'contacter')}
-                          className="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-md transition-colors"
-                          title="Contacter"
-              >
-                          <MailIcon className="w-4 h-4" />
-              </button>
-              </div>
-
-                      <div className="flex items-center space-x-1">
-              <button
-                          onClick={() => handleQuickAction(candidature.id, 'accepter')}
-                          className="p-2 text-green-600 hover:text-green-800 hover:bg-green-50 rounded-md transition-colors"
-                          title="Accepter"
-              >
-                          <CheckSquare className="w-4 h-4" />
-              </button>
-                        
-              <button
-                          onClick={() => handleQuickAction(candidature.id, 'refuser')}
-                          className="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-md transition-colors"
-                          title="Refuser"
-              >
-                          <XSquare className="w-4 h-4" />
-              </button>
-          </div>
-
-                      {/* Actions principales */}
-                      <div className="flex items-center space-x-2">
-               <button
-                          onClick={() => handleCandidatureDetail(candidature)}
-                          className="px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700 transition-colors"
-               >
-                          Détails
-               </button>
-                        
-                        {!isDirecteur ? (
-                          <select
-                            value={candidature.statut_candidature || 'envoye'}
-                            onChange={async (e) => {
-                              const result = await updateStatutCandidature(candidature.id, e.target.value)
-                              if (result.success) {
-                                showMessage('Statut mis à jour avec succès')
-                              } else {
-                                showMessage(result.error || 'Erreur lors de la mise à jour', 'error')
-                              }
-                            }}
-                            className="px-2 py-1 border border-gray-300 rounded text-xs focus:ring-2 focus:ring-blue-500"
-                          >
-                            {Object.entries(statusConfig).map(([status, config]) => (
-                              <option key={status} value={status}>{config.label}</option>
-                            ))}
-                          </select>
-                        ) : (
-                          <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs">
-                            {statusConfig[candidature.statut_candidature || 'envoye']?.label || 'Envoyé'}
-                          </span>
+                            </button>
+                          </>
                         )}
-                        
-               {!isDirecteur && (
-                 <button
-                   onClick={async () => {
-                     if (window.confirm('Êtes-vous sûr de vouloir supprimer cette candidature ?')) {
-                       const result = await deleteCandidature(candidature.id)
-                       if (result.success) {
-                         showMessage('Candidature supprimée avec succès')
-                       } else {
-                         showMessage(result.error || 'Erreur lors de la suppression', 'error')
-                       }
-                     }
-                   }}
-                   className="p-1 text-red-600 hover:text-red-800 hover:bg-red-50 rounded transition-colors"
-                   title="Supprimer"
-                 >
-                   <Trash2 className="w-4 h-4" />
-                 </button>
-               )}
-             </div>
-                       </div>
-                       </div>
-                     </div>
+                        <div className="flex flex-wrap items-center gap-1 ml-auto">
+                          <button
+                            onClick={() => handleQuickAction(candidature.id, 'invite_entretien')}
+                            className="p-2 rounded-full transition-colors"
+                            style={{ color: ENT_TEAL }}
+                            title="Inviter en entretien"
+                          >
+                            <CalendarDays className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => handleQuickAction(candidature.id, 'programmer_entretien')}
+                            className="p-2 rounded-full transition-colors"
+                            style={{ color: ENT_TEAL }}
+                            title="Programmer entretien"
+                          >
+                            <Clock className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => handleQuickAction(candidature.id, 'contacter')}
+                            className="p-2 rounded-full transition-colors"
+                            style={{ color: ENT_TEAL }}
+                            title="Contacter"
+                          >
+                            <MailIcon className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => handleQuickAction(candidature.id, 'accepter')}
+                            className="p-2 text-emerald-700 rounded-full hover:bg-emerald-50"
+                            title="Accepter"
+                          >
+                            <CheckSquare className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => handleQuickAction(candidature.id, 'refuser')}
+                            className="p-2 text-red-600 rounded-full hover:bg-red-50"
+                            title="Refuser"
+                          >
+                            <XSquare className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => handleCandidatureDetail(candidature)}
+                            className="px-4 py-1.5 rounded-full text-sm font-semibold text-white"
+                            style={{ backgroundColor: ENT_TEAL }}
+                          >
+                            Détails
+                          </button>
+                          {!isDirecteur ? (
+                            <select
+                              value={candidature.statut_candidature || 'envoye'}
+                              onChange={async (e) => {
+                                const result = await updateStatutCandidature(candidature.id, e.target.value)
+                                if (result.success) {
+                                  showMessage('Statut mis à jour avec succès')
+                                } else {
+                                  showMessage(result.error || 'Erreur lors de la mise à jour', 'error')
+                                }
+                              }}
+                              className="px-2 py-1.5 border rounded-full text-xs"
+                              style={{ borderColor: '#C5D4DA', color: ENT_NAVY }}
+                            >
+                              {Object.entries(statusConfig).map(([status, config]) => (
+                                <option key={status} value={status}>{config.label}</option>
+                              ))}
+                            </select>
+                          ) : (
+                            <span className="px-2 py-1 rounded-full text-xs" style={{ backgroundColor: ENT_BANNER, color: ENT_NAVY }}>
+                              {statusConfig[candidature.statut_candidature || 'envoye']?.label || 'Envoyé'}
+                            </span>
+                          )}
+                          {!isDirecteur && (
+                            <button
+                              onClick={async () => {
+                                if (window.confirm('Êtes-vous sûr de vouloir supprimer cette candidature ?')) {
+                                  const result = await deleteCandidature(candidature.id)
+                                  if (result.success) {
+                                    showMessage('Candidature supprimée avec succès')
+                                  } else {
+                                    showMessage(result.error || 'Erreur lors de la suppression', 'error')
+                                  }
+                                }
+                              }}
+                              className="p-1.5 text-red-600 hover:bg-red-50 rounded-full"
+                              title="Supprimer"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               )
             })
              )}
@@ -1567,12 +1562,17 @@ export default function StagiairesPage() {
         {activeTab === 'candidatures-par-demande' && (
           <div className="space-y-6">
             {/* Header */}
-            <div className="bg-white rounded-lg shadow p-6">
-              <div className="flex items-center space-x-3 mb-4">
-                <Building2 className="w-8 h-8 text-blue-600" />
-                <div>
-                  <h2 className="text-2xl font-bold text-gray-900">Candidatures par demande</h2>
-                  <p className="text-gray-600">Organisez les candidatures par demande d'entreprise</p>
+            <div className="bg-white rounded-xl border overflow-hidden" style={{ borderColor: '#C5D4DA' }}>
+              <div className="flex items-stretch">
+                <div className="hidden sm:flex w-[88px] shrink-0 items-center justify-center" style={{ backgroundColor: ENT_BANNER }}>
+                  <Building2 className="w-8 h-8" style={{ color: ENT_TEAL }} />
+                </div>
+                <div className="p-6">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: ENT_TEAL }}>
+                    COP Souss-Massa
+                  </p>
+                  <h2 className="text-2xl font-bold mt-1" style={{ color: ENT_NAVY }}>Candidatures par demande</h2>
+                  <p className="mt-1" style={{ color: ENT_MUTED }}>Organisez les candidatures par demande d&apos;entreprise</p>
                 </div>
               </div>
             </div>
