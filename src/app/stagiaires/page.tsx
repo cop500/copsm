@@ -480,7 +480,7 @@ export default function StagiairesPage() {
 
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
+    <div className="p-3 sm:p-6 bg-gray-50 min-h-screen overflow-x-hidden">
 
       {/* Messages */}
       {message && (
@@ -495,10 +495,10 @@ export default function StagiairesPage() {
       )}
 
           {/* Header */}
-          <div className="flex justify-between items-center mb-6">
-            <div>
-          <h1 className="text-2xl font-bold text-gray-900">📥 Candidatures reçues</h1>
-          <p className="text-gray-600">Gestion avancée des candidatures avec workflow automatisé</p>
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4 sm:mb-6">
+            <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Candidatures reçues</h1>
+          <p className="text-sm sm:text-base text-gray-600">Gestion avancée des candidatures avec workflow automatisé</p>
             </div>
             <div className="flex items-center space-x-3">
           <div className="text-right">
@@ -623,11 +623,11 @@ export default function StagiairesPage() {
         {activeTab === 'candidatures' && (
           <div>
             {/* Statistiques des candidatures */}
-            <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-8 gap-4 mb-6">
+            <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2 sm:gap-4 mb-4 sm:mb-6">
         {Object.entries(statusConfig).map(([status, config]) => {
           const Icon = config.icon
           return (
-            <div key={status} className="bg-white p-4 rounded-lg shadow-sm border">
+            <div key={status} className="bg-white p-3 sm:p-4 rounded-lg shadow-sm border min-w-0">
               <div className="flex items-center">
                 <Icon className="w-6 h-6 text-gray-600 mr-2" />
                 <div>
@@ -645,14 +645,14 @@ export default function StagiairesPage() {
       {/* Actions en lot */}
       {selectedCandidatures.length > 0 && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="flex items-center space-x-2">
-              <CheckSquare className="w-5 h-5 text-blue-600" />
+              <CheckSquare className="w-5 h-5 text-blue-600 shrink-0" />
               <span className="font-medium text-blue-900">
                 {selectedCandidatures.length} candidature(s) sélectionnée(s)
               </span>
               </div>
-            <div className="flex items-center space-x-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => handleBulkAction('en_etude')}
                 className="px-3 py-1 bg-yellow-100 text-yellow-800 rounded text-sm hover:bg-yellow-200"
@@ -796,9 +796,9 @@ export default function StagiairesPage() {
 
       {/* Liste des candidatures */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-        <div className="p-4 border-b border-gray-200 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <h2 className="text-lg font-semibold">
+        <div className="p-3 sm:p-4 border-b border-gray-200 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
+            <h2 className="text-base sm:text-lg font-semibold">
               Candidatures reçues ({filteredCandidatures.length})
             </h2>
             <div className="flex items-center gap-2">
@@ -808,7 +808,7 @@ export default function StagiairesPage() {
               </span>
             </div>
           </div>
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setShowAcceptedInMainList((prev) => !prev)}
               className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-sm border transition-colors ${
@@ -893,15 +893,15 @@ export default function StagiairesPage() {
               const dupInfo = duplicateMap.get(candidature.id)
                     
                     return (
-                <div key={candidature.id} className="overflow-hidden" style={{ borderBottom: '1px solid #C5D4DA' }}>
-                  <div className="flex flex-col sm:flex-row sm:items-stretch">
+                <div key={candidature.id} className="overflow-hidden min-w-0" style={{ borderBottom: '1px solid #C5D4DA' }}>
+                  <div className="flex items-stretch min-w-0">
                     <div
-                      className="flex shrink-0 items-center justify-center px-4 py-4 sm:w-[88px]"
+                      className="w-1.5 sm:w-[72px] shrink-0 flex items-center justify-center"
                       style={{ backgroundColor: ENT_BANNER }}
                     >
-                      <User className="h-7 w-7" style={{ color: ENT_TEAL }} />
+                      <User className="hidden sm:block h-7 w-7" style={{ color: ENT_TEAL }} />
                     </div>
-                    <div className="min-w-0 flex-1 px-4 py-4">
+                    <div className="min-w-0 flex-1 px-3 py-3 sm:px-4 sm:py-4">
                       <div className="flex flex-wrap items-start gap-3 mb-3">
                         <input
                           type="checkbox"
@@ -917,11 +917,11 @@ export default function StagiairesPage() {
                           style={{ accentColor: ENT_TEAL }}
                         />
                         <div className="min-w-0 flex-1">
-                          <h3 className="text-lg font-semibold leading-snug" style={{ color: ENT_NAVY }}>
+                          <h3 className="text-base sm:text-lg font-semibold leading-snug break-words" style={{ color: ENT_NAVY }}>
                             {candidatName}
                           </h3>
-                          <p className="mt-0.5 flex items-center text-sm font-medium" style={{ color: ENT_TEAL }}>
-                            <Building2 className="mr-1.5 h-4 w-4 shrink-0" />
+                          <p className="mt-0.5 flex items-start text-sm font-medium break-words" style={{ color: ENT_TEAL }}>
+                            <Building2 className="mr-1.5 h-4 w-4 shrink-0 mt-0.5" />
                             {candidature.entreprise_nom}
                           </p>
                           <p className="text-xs mt-0.5" style={{ color: ENT_MUTED }}>
@@ -950,20 +950,20 @@ export default function StagiairesPage() {
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-sm mb-3">
-                        <div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 text-sm mb-3">
+                        <div className="min-w-0">
                           <span className="block text-[11px] font-semibold uppercase tracking-wide" style={{ color: ENT_TEAL }}>Poste</span>
-                          <span className="font-medium" style={{ color: ENT_NAVY }}>{candidature.poste || '—'}</span>
+                          <span className="font-medium break-words" style={{ color: ENT_NAVY }}>{candidature.poste || '—'}</span>
                         </div>
-                        <div>
+                        <div className="min-w-0 hidden md:block">
                           <span className="block text-[11px] font-semibold uppercase tracking-wide" style={{ color: ENT_TEAL }}>Candidat</span>
-                          <span className="font-medium" style={{ color: ENT_NAVY }}>{candidatName}</span>
+                          <span className="font-medium break-words" style={{ color: ENT_NAVY }}>{candidatName}</span>
                         </div>
-                        <div>
+                        <div className="min-w-0">
                           <span className="block text-[11px] font-semibold uppercase tracking-wide" style={{ color: ENT_TEAL }}>Email</span>
                           <span className="font-medium break-all" style={{ color: ENT_NAVY }}>{candidature.email || '—'}</span>
                         </div>
-                        <div>
+                        <div className="min-w-0">
                           <span className="block text-[11px] font-semibold uppercase tracking-wide" style={{ color: ENT_TEAL }}>Type</span>
                           <span className="font-medium" style={{ color: ENT_NAVY }}>{candidature.type_contrat || 'Non spécifié'}</span>
                         </div>
@@ -979,9 +979,9 @@ export default function StagiairesPage() {
                         </div>
                       )}
 
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex flex-col gap-2">
                         {candidature.cv_url && (
-                          <>
+                          <div className="flex flex-wrap gap-2">
                             <button
                               onClick={() => handleViewPdf(
                                 candidature.cv_url,
@@ -989,7 +989,7 @@ export default function StagiairesPage() {
                                 candidature.entreprise_nom,
                                 candidature
                               )}
-                              className="inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold"
+                              className="inline-flex min-h-10 items-center rounded-full px-3 py-2 text-xs font-semibold"
                               style={{ backgroundColor: ENT_BANNER, color: ENT_NAVY }}
                             >
                               <Eye className="w-3.5 h-3.5 mr-1" style={{ color: ENT_TEAL }} />
@@ -997,7 +997,7 @@ export default function StagiairesPage() {
                             </button>
                             <button
                               onClick={() => handleViewCv(candidature.cv_url)}
-                              className="inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold"
+                              className="inline-flex min-h-10 items-center rounded-full px-3 py-2 text-xs font-semibold"
                               style={{ backgroundColor: ENT_BANNER, color: ENT_NAVY }}
                             >
                               <ExternalLink className="w-3.5 h-3.5 mr-1" style={{ color: ENT_TEAL }} />
@@ -1009,15 +1009,15 @@ export default function StagiairesPage() {
                                 `${candidature.nom} ${candidature.prenom}`,
                                 candidature.entreprise_nom
                               )}
-                              className="inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold"
+                              className="inline-flex min-h-10 items-center rounded-full px-3 py-2 text-xs font-semibold"
                               style={{ backgroundColor: ENT_BANNER, color: ENT_NAVY }}
                             >
                               <Download className="w-3.5 h-3.5 mr-1" style={{ color: ENT_TEAL }} />
                               Télécharger
                             </button>
-                          </>
+                          </div>
                         )}
-                        <div className="flex flex-wrap items-center gap-1 ml-auto">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <button
                             onClick={() => handleQuickAction(candidature.id, 'invite_entretien')}
                             className="p-2 rounded-full transition-colors"
@@ -1058,7 +1058,7 @@ export default function StagiairesPage() {
                           </button>
                           <button
                             onClick={() => handleCandidatureDetail(candidature)}
-                            className="px-4 py-1.5 rounded-full text-sm font-semibold text-white"
+                            className="px-4 py-2 min-h-10 rounded-full text-sm font-semibold text-white"
                             style={{ backgroundColor: ENT_TEAL }}
                           >
                             Détails
@@ -1074,7 +1074,7 @@ export default function StagiairesPage() {
                                   showMessage(result.error || 'Erreur lors de la mise à jour', 'error')
                                 }
                               }}
-                              className="px-2 py-1.5 border rounded-full text-xs"
+                              className="max-w-full min-w-0 px-2 py-2 min-h-10 border rounded-full text-xs"
                               style={{ borderColor: '#C5D4DA', color: ENT_NAVY }}
                             >
                               {Object.entries(statusConfig).map(([status, config]) => (
@@ -1562,12 +1562,12 @@ export default function StagiairesPage() {
         {activeTab === 'candidatures-par-demande' && (
           <div className="space-y-6">
             {/* Header */}
-            <div className="bg-white rounded-xl border overflow-hidden" style={{ borderColor: '#C5D4DA' }}>
-              <div className="flex items-stretch">
-                <div className="hidden sm:flex w-[88px] shrink-0 items-center justify-center" style={{ backgroundColor: ENT_BANNER }}>
-                  <Building2 className="w-8 h-8" style={{ color: ENT_TEAL }} />
+            <div className="bg-white rounded-xl border overflow-hidden min-w-0" style={{ borderColor: '#C5D4DA' }}>
+              <div className="flex items-stretch min-w-0">
+                <div className="w-1.5 sm:w-[88px] shrink-0 flex items-center justify-center" style={{ backgroundColor: ENT_BANNER }}>
+                  <Building2 className="hidden sm:block w-8 h-8" style={{ color: ENT_TEAL }} />
                 </div>
-                <div className="p-6">
+                <div className="p-4 sm:p-6 min-w-0">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: ENT_TEAL }}>
                     COP Souss-Massa
                   </p>

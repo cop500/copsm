@@ -626,13 +626,14 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
     const triParLabel = formatCvTriParLabel(candidature.cv_tri_par_nom, candidature.cv_tri_le)
 
     return (
-    <div className={`overflow-hidden rounded-xl ${getCandidatureTriShellClass(cvTri)}`}>
-      <div className="flex flex-col sm:flex-row sm:items-stretch">
+    <div className={`overflow-hidden rounded-xl min-w-0 ${getCandidatureTriShellClass(cvTri)}`}>
+      <div className="flex items-stretch min-w-0">
         <div
-          className="flex shrink-0 items-center justify-center px-4 py-4 sm:w-[80px]"
+          className="w-1.5 sm:w-[72px] shrink-0 flex items-center justify-center"
           style={{ backgroundColor: ENT_BANNER }}
           title={getCvTriLabel(cvTri)}
         >
+          <span className="hidden sm:flex">
           {cvTri === 'accepte' ? (
             <CheckCircle className="h-7 w-7 text-emerald-600" />
           ) : cvTri === 'refuse' ? (
@@ -640,14 +641,15 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
           ) : (
             <Users className="h-7 w-7" style={{ color: ENT_TEAL }} />
           )}
+          </span>
         </div>
-        <div className="min-w-0 flex-1 px-4 py-3">
+        <div className="min-w-0 flex-1 px-3 py-3 sm:px-4">
           <div className="flex flex-wrap items-start gap-2 mb-2">
             <div className="min-w-0 flex-1">
-              <h5 className="text-base font-semibold leading-snug" style={{ color: ENT_NAVY }}>
+              <h5 className="text-base font-semibold leading-snug break-words" style={{ color: ENT_NAVY }}>
                 {candidature.nom} {candidature.prenom}
               </h5>
-              <p className="text-sm truncate" style={{ color: ENT_MUTED }}>
+              <p className="text-sm break-all" style={{ color: ENT_MUTED }}>
                 {candidature.email}
               </p>
             </div>
@@ -709,11 +711,11 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
               type="button"
               disabled={isUpdatingTri}
               onClick={() => handleCvTriStatut(candidature.id, 'accepte')}
-              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
-                cvTri === 'accepte'
-                  ? 'bg-emerald-600 text-white'
-                  : 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
-              } disabled:opacity-50`}
+            className={`inline-flex min-h-10 items-center gap-1 px-3 py-2 rounded-full text-xs font-semibold transition-colors ${
+              cvTri === 'accepte'
+                ? 'bg-emerald-600 text-white'
+                : 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
+            } disabled:opacity-50`}
             >
               <CheckCircle className="w-3.5 h-3.5" />
               CV accepté
@@ -722,11 +724,11 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
               type="button"
               disabled={isUpdatingTri}
               onClick={() => handleCvTriStatut(candidature.id, 'refuse')}
-              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
-                cvTri === 'refuse'
-                  ? 'bg-red-600 text-white'
-                  : 'bg-red-50 text-red-800 border border-red-200 hover:bg-red-100'
-              } disabled:opacity-50`}
+            className={`inline-flex min-h-10 items-center gap-1 px-3 py-2 rounded-full text-xs font-semibold transition-colors ${
+              cvTri === 'refuse'
+                ? 'bg-red-600 text-white'
+                : 'bg-red-50 text-red-800 border border-red-200 hover:bg-red-100'
+            } disabled:opacity-50`}
             >
               <XCircle className="w-3.5 h-3.5" />
               CV refusé
@@ -742,10 +744,10 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
                 Réinitialiser
               </button>
             )}
-            <div className="ml-auto flex items-center gap-1">
+            <div className="flex items-center gap-1 w-full sm:w-auto sm:ml-auto">
               <button
                 onClick={() => handleViewCandidature(candidature)}
-                className="px-4 py-1.5 rounded-full text-xs font-semibold text-white"
+                className="px-4 py-2 min-h-10 rounded-full text-xs font-semibold text-white"
                 style={{ backgroundColor: ENT_TEAL }}
                 title="Voir détails"
               >
@@ -794,7 +796,7 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 min-w-0 overflow-x-hidden">
       {duplicateMessage && (
         <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
           {duplicateMessage}
@@ -828,14 +830,14 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
                     <Archive className="w-6 h-6" style={{ color: ENT_TEAL }} />
                   )}
                 </div>
-                <div className="flex flex-1 items-center justify-between p-5 min-w-0">
+                <div className="flex flex-1 flex-col gap-3 p-3 sm:flex-row sm:items-start sm:justify-between sm:p-5 min-w-0">
                 <div className="flex items-center space-x-4 min-w-0">
                   <div className="flex-1 min-w-0">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.16em] mb-1" style={{ color: ENT_TEAL }}>
                       Demande entreprise
                     </p>
                     <div className="flex items-center flex-wrap gap-2 mb-2">
-                      <h3 className="text-lg font-semibold" style={{ color: ENT_NAVY }}>
+                      <h3 className="text-base sm:text-lg font-semibold break-words" style={{ color: ENT_NAVY }}>
                         {demande.entreprise_nom}
                       </h3>
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatutColor(demande.statut)}`}>
@@ -890,7 +892,7 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
                       )}
                     </div>
                     
-                    <div className="flex items-center space-x-6 text-sm text-gray-600">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-600">
                       <div className="flex items-center space-x-1">
                         <MapPin className="w-4 h-4" />
                         <span>{demande.entreprise_ville}</span>
@@ -911,7 +913,7 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
                   </div>
                 </div>
                 
-                <div className="flex items-center space-x-2">
+                <div className="flex flex-wrap items-center gap-1 sm:gap-2 shrink-0">
                   {isAdmin && onDuplicateDemande && (
                     <button
                       onClick={(e) => {
@@ -1050,7 +1052,7 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
 
             {/* Contenu du dossier (candidatures organisées par poste) */}
             {isExpanded && (
-              <div className="border-t border-gray-200 p-6">
+              <div className="border-t border-gray-200 p-3 sm:p-6">
                 {isAdmin && onUpdateProfils && Array.isArray(demande.profils) && demande.profils.length > 0 && (
                   <div className="mb-6 rounded-xl border border-indigo-100 bg-indigo-50/60 p-4">
                     <h4 className="text-sm font-semibold text-indigo-900 mb-3">Corriger pôle et filière (admin)</h4>
@@ -1166,7 +1168,7 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
                         return (
                           <div key={posteKey} className="border border-gray-200 rounded-lg overflow-hidden">
                             {/* Header du poste */}
-                            <div className="p-4 transition-colors flex items-center justify-between" style={{ backgroundColor: ENT_BANNER }}>
+                            <div className="p-3 sm:p-4 transition-colors flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between" style={{ backgroundColor: ENT_BANNER }}>
                               <div
                                 className="flex items-center space-x-3 flex-1 cursor-pointer min-w-0"
                                 onClick={() => {
@@ -1186,8 +1188,8 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
                               >
                                 <Briefcase className="w-5 h-5 flex-shrink-0" style={{ color: ENT_TEAL }} />
                                 <div className="min-w-0">
-                                  <h5 className="font-semibold" style={{ color: ENT_NAVY }}>{posteName}</h5>
-                                  <p className="text-sm text-gray-600">
+                                  <h5 className="font-semibold break-words" style={{ color: ENT_NAVY }}>{posteName}</h5>
+                                  <p className="text-sm text-gray-600 break-words">
                                     {nbProfilsDemandes != null && (
                                       <>
                                         {nbProfilsDemandes} profil{nbProfilsDemandes > 1 ? 's' : ''} demandé
@@ -1206,7 +1208,7 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
                                   </p>
                                 </div>
                               </div>
-                              <div className="flex items-center space-x-2 flex-shrink-0 ml-3">
+                              <div className="flex flex-wrap items-center gap-2 shrink-0 sm:ml-3">
                                 {canDownloadAllCVs && !aDejaUnPremierEnvoi && posteHasCvs && (
                                   <button
                                     onClick={(e) => {
