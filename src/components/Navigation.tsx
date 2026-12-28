@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { 
   Home, Users, Calendar, Settings, GraduationCap, Menu, X,
-  LogOut, Send, FileText, ClipboardList
+  LogOut
 } from 'lucide-react'
 import { useState } from 'react'
 import { useUser } from '@/contexts/UserContext'
@@ -31,12 +31,6 @@ const navigation = [
     icon: GraduationCap,
   },
   {
-    name: 'Admission',
-    href: '/admission',
-    icon: ClipboardList,
-    requiresAdmission: true,
-  },
-  {
     name: 'Demandes entreprises',
     href: '/dashboard-admin',
     icon: Users,
@@ -57,17 +51,12 @@ export default function Navigation() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   
   const { currentUser } = useUser()
-  const { isAdmin, isManager } = useRole();
-
-  const canAccessAdmission = isAdmin || isManager;
+  const { isAdmin } = useRole();
 
   // Filtrer la navigation
   const filteredNavigation = navigation.filter(item => {
     if (item.name === 'Paramètres') {
       return isAdmin;
-    }
-    if ('requiresAdmission' in item && item.requiresAdmission) {
-      return canAccessAdmission;
     }
     return true;
   });

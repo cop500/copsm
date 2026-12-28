@@ -6,7 +6,6 @@ import {
   Building2,
   Calendar,
   LogOut,
-  ClipboardList,
   TrendingUp,
   Settings,
   MapPin,
@@ -64,9 +63,8 @@ function maintenantMaroc() {
 
 const DashboardFullPage: React.FC = () => {
   const { profile, signOut } = useAuth()
-  const { isAdmin, isDirecteur, isManager } = useRole()
+  const { isAdmin, isDirecteur } = useRole()
   const router = useRouter()
-  const canAccessAdmission = isAdmin || isManager
   const [horloge, setHorloge] = useState(maintenantMaroc)
   const [ligne, setLigne] = useState(0)
 
@@ -99,16 +97,6 @@ const DashboardFullPage: React.FC = () => {
         icon: Users,
         href: '/stagiaires',
       },
-      ...(canAccessAdmission
-        ? [
-            {
-              name: 'Admission',
-              hint: 'Parcours et dossiers',
-              icon: ClipboardList,
-              href: '/admission',
-            },
-          ]
-        : []),
       {
         name: 'Demandes',
         hint: 'Entreprises qui sollicitent le COP',
@@ -132,7 +120,7 @@ const DashboardFullPage: React.FC = () => {
           ]
         : []),
     ],
-    [canAccessAdmission, isAdmin]
+    [isAdmin]
   )
 
   const handleNavigation = (href: string) => {

@@ -82,10 +82,6 @@ export default function StagiairesPage() {
   React.useEffect(() => {
     if (typeof window === 'undefined') return
     const fromUrl = new URLSearchParams(window.location.search).get('tab')
-    if (fromUrl === 'notes' || fromUrl === 'videos' || fromUrl === 'contacts-email') {
-      window.location.replace(`/admission?tab=${fromUrl}`)
-      return
-    }
     const fromStorage = window.localStorage.getItem(STAGIAIRES_TAB_KEY)
     const candidate = fromUrl || fromStorage || 'candidatures'
     if (STAGIAIRES_VALID_TABS.has(candidate)) {
