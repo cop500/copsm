@@ -11,6 +11,7 @@ import { DupliquerDemandeModal } from '@/components/DupliquerDemandeModal'
 import { DelaiTraitementDemandeBadge } from '@/components/DelaiTraitementDemandeBadge'
 import JSZip from 'jszip'
 import { downloadDossierTraitementExcel } from '@/lib/dossierTraitementExcel'
+import { downloadContactsCandidatsAcceptesExcel } from '@/lib/contactsCandidatsAcceptesExcel'
 import { useSettings } from '@/hooks/useSettings'
 import { FicheSourcingEditor } from '@/components/FicheSourcingEditor'
 import {
@@ -100,6 +101,7 @@ interface DemandesFoldersProps {
   ) => Promise<{ success: boolean; error?: string; demande?: { id: string; reference?: string } }>
   staffProfiles?: { id: string; nom: string; prenom: string; role?: string }[]
   isAdmin?: boolean
+  isCarriere?: boolean
   canDownloadAllCVs?: boolean
   canManageFiche?: boolean
   currentUserId?: string | null
@@ -143,6 +145,7 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
   onDuplicateDemande,
   staffProfiles = [],
   isAdmin = false,
+  isCarriere = false,
   canDownloadAllCVs = false,
   canManageFiche = false,
   currentUserId = null
@@ -154,6 +157,8 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
   const [candidatureNotes, setCandidatureNotes] = useState('')
   const [downloadingCVs, setDownloadingCVs] = useState<string | null>(null)
   const [exportingDossierId, setExportingDossierId] = useState<string | null>(null)
+  const [exportingContactsId, setExportingContactsId] = useState<string | null>(null)
+  const canExportTraitement = isAdmin || isCarriere
   const [updatingCvTriId, setUpdatingCvTriId] = useState<string | null>(null)
   const [assigningDemandeId, setAssigningDemandeId] = useState<string | null>(null)
   const [ficheDemande, setFicheDemande] = useState<DemandeEntreprise | null>(null)
@@ -604,6 +609,24 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
     }
   }
 
+  const handleExportContactsAcceptes = async (demande: DemandeEntreprise) => {
+    setExportingContactsId(demande.id)
+    try {
+      const result = await downloadContactsCandidatsAcceptesExcel(
+        demande,
+        demande.candidatures || []
+      )
+      if (!result.ok) {
+        alert(result.error)
+      }
+    } catch (error) {
+      console.error('Erreur export contacts CV acceptés:', error)
+      alert('Impossible de générer le fichier de contacts. Veuillez réessayer.')
+    } finally {
+      setExportingContactsId(null)
+    }
+  }
+
   const ficheBadgeClass = (statut?: string) => {
     switch (statut) {
       case 'validee':
@@ -926,7 +949,7 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
                       <Copy className="w-5 h-5" />
                     </button>
                   )}
-                  {isAdmin && (
+                  {canExportTraitement && (
                     <button
                       onClick={(e) => {
                         e.stopPropagation()
@@ -942,6 +965,25 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
                         <div className="w-5 h-5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
                       ) : (
                         <FileSpreadsheet className="w-5 h-5" />
+                      )}
+                    </button>
+                  )}
+                  {canExportTraitement && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        void handleExportContactsAcceptes(demande)
+                      }}
+                      disabled={exportingContactsId === demande.id}
+                      className={`p-2 text-gray-400 hover:text-[#1AA7A3] transition-colors ${
+                        exportingContactsId === demande.id ? 'opacity-50 cursor-not-allowed' : ''
+                      }`}
+                      title="Télécharger nom, téléphone et e-mail des CV acceptés"
+                    >
+                      {exportingContactsId === demande.id ? (
+                        <div className="w-5 h-5 border-2 border-[#1AA7A3] border-t-transparent rounded-full animate-spin" />
+                      ) : (
+                        <Phone className="w-5 h-5" />
                       )}
                     </button>
                   )}

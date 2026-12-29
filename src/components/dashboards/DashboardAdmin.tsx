@@ -4,11 +4,12 @@ import { supabase } from "@/lib/supabase";
 import { Profile } from "@/types";
 import { useUser } from '@/contexts/UserContext';
 import { useSettings } from '@/hooks/useSettings';
-import { MessageSquare, Send, User, Calendar, Download, Printer, Trash2, FileSpreadsheet, Copy } from 'lucide-react';
+import { MessageSquare, Send, User, Calendar, Download, Printer, Trash2, FileSpreadsheet, Copy, Phone } from 'lucide-react';
 import { DupliquerDemandeModal } from '@/components/DupliquerDemandeModal';
 import { duplicateDemandeEntreprise } from '@/lib/duplicateDemandeEntreprise';
 import { downloadDemandePDF, printDemande } from '@/components/ui/PDFGenerator';
 import { downloadDossierTraitementExcel } from '@/lib/dossierTraitementExcel';
+import { downloadContactsCandidatsAcceptesExcel } from '@/lib/contactsCandidatsAcceptesExcel';
 import { FicheSourcingEditor } from '@/components/FicheSourcingEditor';
 import { fetchFichesResumes, ficheStatutLabel, type FicheSourcingResume } from '@/lib/fichesSourcing';
 import { DelaiTraitementDemandeBadge } from '@/components/DelaiTraitementDemandeBadge';
@@ -492,6 +493,21 @@ const DashboardAdmin = () => {
     } catch (error) {
       console.error('Erreur téléchargement Excel:', error);
       setMessage('Erreur lors du téléchargement du dossier Excel');
+    }
+    setTimeout(() => setMessage(""), 3000);
+  };
+
+  const handleDownloadContactsAcceptes = async (demande: DemandeEntreprise) => {
+    try {
+      const result = await downloadContactsCandidatsAcceptesExcel(demande);
+      if (!result.ok) {
+        setMessage(result.error);
+      } else {
+        setMessage(`Contacts téléchargés (${result.count} CV accepté${result.count > 1 ? 's' : ''}).`);
+      }
+    } catch (error) {
+      console.error('Erreur téléchargement contacts:', error);
+      setMessage('Erreur lors du téléchargement des contacts');
     }
     setTimeout(() => setMessage(""), 3000);
   };
@@ -1293,6 +1309,16 @@ const DashboardAdmin = () => {
                               >
                                 <FileSpreadsheet className="w-5 h-5" />
                                 Excel
+                              </button>
+                            )}
+                            {(isAdmin || isCarriere) && (
+                              <button
+                                onClick={() => void handleDownloadContactsAcceptes(demande)}
+                                className="px-6 py-3 bg-[#1AA7A3] text-white rounded-xl hover:bg-[#168f8c] transition-all duration-200 font-semibold shadow-lg hover:shadow-xl flex items-center gap-2"
+                                title="Télécharger nom, téléphone et e-mail des CV acceptés"
+                              >
+                                <Phone className="w-5 h-5" />
+                                Contacts
                               </button>
                             )}
                             {(isAdmin || (isCarriere && currentUser?.id === demande.traite_par)) && (

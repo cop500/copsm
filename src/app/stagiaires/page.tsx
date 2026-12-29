@@ -1596,6 +1596,7 @@ export default function StagiairesPage() {
               onDuplicateDemande={duplicateDemande}
               staffProfiles={staffProfiles}
               isAdmin={isAdmin}
+              isCarriere={isCarriere}
               canDownloadAllCVs={canDownloadAllDemandesCV}
               canManageFiche={isAdmin || isCarriere || isConseiller}
               currentUserId={profile?.id}
