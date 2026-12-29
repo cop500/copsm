@@ -160,6 +160,26 @@
   user-select: none;
 }
 
+.candidature-page .kiosk-jobday-badge {
+  max-width: 100%;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+@media (min-width: 1024px) {
+  .candidature-page .kiosk-jobday-badge {
+    font-size: 1rem !important;
+    padding: 0.5rem 0.85rem !important;
+  }
+}
+
+@media (min-width: 1440px) {
+  .candidature-page .kiosk-jobday-badge {
+    font-size: 1.15rem !important;
+    padding: 0.65rem 1rem !important;
+  }
+}
+
 .candidature-page .kiosk-postuler-btn,
 .candidature-page .kiosk-postuler-btn * {
   color: #fff !important;

@@ -424,8 +424,8 @@ export default function CandidaturePage() {
                       </p>
                     )}
                     {offreChoisie.jobDayMention && (
-                      <p className="mt-2 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold text-white" style={{ backgroundColor: ENT_TEAL }}>
-                        <CalendarDays className="h-3.5 w-3.5 shrink-0" />
+                      <p className="kiosk-jobday-badge mt-2 inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold text-white" style={{ backgroundColor: ENT_TEAL }}>
+                        <CalendarDays className="mr-1.5 h-3.5 w-3.5 shrink-0" />
                         {offreChoisie.jobDayMention}
                       </p>
                     )}

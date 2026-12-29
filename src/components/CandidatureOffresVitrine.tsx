@@ -252,10 +252,10 @@ export function CandidatureOffresVitrine({
                   </p>
                   {isJobDayDemande(carte.demande) && (
                     <p
-                      className="mt-2 inline-flex max-w-full items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold text-white"
+                      className="kiosk-jobday-badge mt-2 inline-flex max-w-full items-center rounded-full px-2.5 py-1 text-xs font-semibold text-white"
                       style={{ backgroundColor: ENT_TEAL }}
                     >
-                      <CalendarDays className="h-3.5 w-3.5 shrink-0" />
+                      <CalendarDays className="mr-1.5 h-3.5 w-3.5 shrink-0" />
                       <span className="break-words">{mentionJobDayCarte(carte.demande.evenement_date)}</span>
                     </p>
                   )}

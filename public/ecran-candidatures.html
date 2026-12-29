@@ -110,6 +110,18 @@
     }
     .offre-main h2 { color: #1B3A5F; font-size: 22px; margin: 4px 0 6px; }
     .offre-ent { color: #1AA7A3; font-weight: bold; margin-bottom: 4px; }
+    .jobday-badge {
+      display: inline-block;
+      background: #1AA7A3;
+      color: #fff;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 15px;
+      font-weight: bold;
+      line-height: 1.35;
+      margin: 8px 0 10px;
+      max-width: 100%;
+    }
     .offre-meta { color: #5E8490; font-size: 15px; margin-bottom: 8px; }
     .offre-desc { color: #1B3A5F; font-size: 16px; }
 
@@ -149,6 +161,7 @@
       .header h1 { font-size: 34px; }
       .container { max-width: 1280px; }
       .offre-main h2 { font-size: 26px; }
+      .jobday-badge { font-size: 18px; padding: 10px 16px; }
       .btn-postuler { width: 280px; min-width: 280px; font-size: 24px; min-height: 120px; }
     }
 
@@ -366,6 +379,37 @@
         return d.innerHTML;
       }
 
+      function isJobDay(d) {
+        if (!d) return false;
+        var ev = String(d.evenement_type || '').toLowerCase();
+        var type = String(d.type_demande || '').toLowerCase();
+        return ev === 'jobday' || ev === 'job_day' || ev === 'evenement' || type === 'evenement' || type === 'jobday';
+      }
+
+      function fmtDateJobDayCourte(iso) {
+        if (!iso) return '';
+        var s = String(iso);
+        var d = new Date(s.indexOf('T') >= 0 ? s : s + 'T12:00:00');
+        if (isNaN(d.getTime())) return '';
+        var day = d.getDate();
+        var month = d.getMonth() + 1;
+        var year = d.getFullYear();
+        var dd = day < 10 ? '0' + day : String(day);
+        var mm = month < 10 ? '0' + month : String(month);
+        return dd + '/' + mm + '/' + year;
+      }
+
+      function mentionJobDay(d) {
+        var date = fmtDateJobDayCourte(d && d.evenement_date);
+        if (date) return 'Journée de recrutement — Job Day le ' + date + ' au COP CMC Souss-Massa';
+        return 'Journée de recrutement — Job Day au COP CMC Souss-Massa';
+      }
+
+      function jobDayBadge(d) {
+        if (!isJobDay(d)) return '';
+        return '<p class="jobday-badge">' + esc(mentionJobDay(d)) + '</p>';
+      }
+
       function getPoleName(id) {
         if (!id) return '';
         for (var i = 0; i < poles.length; i++) {
@@ -485,6 +529,7 @@
             (p.type_contrat ? '<span class="contrat-badge">' + esc(p.type_contrat) + '</span>' : '') +
             '<h2>' + esc(p.poste_intitule || 'Poste') + '</h2>' +
             '<p class="offre-ent">' + esc(nom) + '</p>' +
+            jobDayBadge(d) +
             buildPoleFiliereLine(p) +
             (p.poste_description ? '<p class="offre-desc">' + esc(p.poste_description) + '</p>' : '') +
           '</div>' +
@@ -498,6 +543,7 @@
             refBadge(d) +
             '<h2>' + esc(d.poste_recherche || 'Poste à définir') + '</h2>' +
             '<p class="offre-ent">' + esc(nom) + '</p>' +
+            jobDayBadge(d) +
           '</div>' +
           '<button type="button" class="btn-postuler" data-postuler="' + esc(d.id) + '" data-index="0" data-source="' + esc(d.source) + '">Postuler</button>' +
         '</div>';
@@ -532,6 +578,7 @@
         }
         chip += '<p class="poste">' + esc(poste) + '</p>';
         if (ent) chip += '<p class="ent">' + esc(ent) + '</p>';
+        if (isJobDay(selectedOffre)) chip += jobDayBadge(selectedOffre);
         chip += '<p style="color:#5E8490;font-size:14px;margin-top:6px;">Le COP traite votre candidature.</p>';
         document.getElementById('offreLabel').innerHTML = chip;
 
