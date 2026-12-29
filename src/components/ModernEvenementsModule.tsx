@@ -5,6 +5,13 @@ import dynamic from 'next/dynamic'
 import { useSettings } from '@/hooks/useSettings'
 import { useEvenements } from '@/hooks/useEvenements'
 import { supabase } from '@/lib/supabase'
+import {
+  currentYearMaroc,
+  downloadEtatAteliersAuditExcel,
+  labelPeriodeAudit,
+  yearsFromAteliers,
+  type PeriodeAudit,
+} from '@/lib/etatAteliersAuditExcel'
 import { 
   Calendar, Plus, Search, Filter,   Grid, List, 
   Clock, CheckCircle, AlertTriangle, XCircle, User,
@@ -45,7 +52,7 @@ const PartenariatsConventionsModule = dynamic(() => import('./PartenariatsConven
 })
 
 export const ModernEvenementsModule = () => {
-  const { eventTypes } = useSettings()
+  const { eventTypes, poles, filieres } = useSettings()
   const { evenements: allEvenements, loading: hookLoading, saveEvenement, ensureDataFresh, fetchEvenements } = useEvenements()
   const { currentUser, isLoading: userLoading } = useUser()
   const { isAdmin, isDirecteur, isManager, isCarriere } = useRole()
@@ -137,6 +144,8 @@ export const ModernEvenementsModule = () => {
   const [showInscriptionsModal, setShowInscriptionsModal] = useState(false)
   const [selectedAtelierForInscriptions, setSelectedAtelierForInscriptions] = useState<any>(null)
   const [atelierIndicateurs, setAtelierIndicateurs] = useState<Record<string, AtelierIndicateurs>>({})
+  const [auditPeriode, setAuditPeriode] = useState<PeriodeAudit>('annee')
+  const [exportingAudit, setExportingAudit] = useState(false)
   
   // États pour l'import Excel
   const [showImportModal, setShowImportModal] = useState(false)
@@ -377,6 +386,34 @@ export const ModernEvenementsModule = () => {
       console.error('❌ Erreur sauvegarde atelier:', error)
       showMessage(`Erreur lors de la sauvegarde: ${error.message}`, 'error')
       throw error // Re-throw pour que AtelierForm puisse gérer l'erreur
+    }
+  }
+
+  const anneesAteliers = useMemo(() => yearsFromAteliers(ateliersData), [ateliersData])
+  const yearNowMaroc = currentYearMaroc()
+
+  const handleExportEtatAudit = async () => {
+    setExportingAudit(true)
+    try {
+      const result = await downloadEtatAteliersAuditExcel({
+        ateliers: ateliersData,
+        periode: auditPeriode,
+        poles,
+        filieres,
+        indicateurs: atelierIndicateurs,
+      })
+      if (!result.ok) {
+        setMessage({ text: result.error, type: 'error' })
+        return
+      }
+      setMessage({
+        text: `État audit exporté (${result.count} atelier${result.count > 1 ? 's' : ''} — ${labelPeriodeAudit(auditPeriode, yearNowMaroc)}).`,
+        type: 'success',
+      })
+    } catch (err: any) {
+      setMessage({ text: err?.message || 'Export audit impossible.', type: 'error' })
+    } finally {
+      setExportingAudit(false)
     }
   }
 
@@ -1195,6 +1232,43 @@ export const ModernEvenementsModule = () => {
                   </button>
                 )}
               </>
+            )}
+            {stableIsAdmin && activeTab === 'ateliers' && (
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={String(auditPeriode)}
+                  onChange={(e) => {
+                    const v = e.target.value
+                    if (v === 'annee' || v === 'annee_prec' || v === 'tout') {
+                      setAuditPeriode(v)
+                    } else {
+                      setAuditPeriode(Number(v))
+                    }
+                  }}
+                  className="px-3 py-3 border border-gray-300 rounded-lg text-sm bg-white"
+                  title="Période de l’état audit"
+                >
+                  <option value="annee">Cette année ({yearNowMaroc})</option>
+                  <option value="annee_prec">Année précédente ({yearNowMaroc - 1})</option>
+                  {anneesAteliers
+                    .filter((y) => y !== yearNowMaroc && y !== yearNowMaroc - 1)
+                    .map((y) => (
+                      <option key={y} value={y}>
+                        Année {y}
+                      </option>
+                    ))}
+                  <option value="tout">Tout le temps</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={handleExportEtatAudit}
+                  disabled={exportingAudit || ateliersData.length === 0}
+                  className="bg-[#1AA7A3] hover:bg-[#168f8c] disabled:opacity-60 text-white px-4 py-3 rounded-lg transition-colors flex items-center gap-2 shadow-lg"
+                >
+                  <Download className="w-5 h-5" />
+                  {exportingAudit ? 'Export…' : 'État audit Excel'}
+                </button>
+              </div>
             )}
             {!stableIsDirecteur && activeTab !== 'enquete' && activeTab !== 'ambassadeurs' && activeTab !== 'planning' && activeTab !== 'registre-visiteurs' && activeTab !== 'partenariats-conventions' && (
             <button
