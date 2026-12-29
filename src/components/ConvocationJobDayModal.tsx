@@ -3,7 +3,11 @@
 import React, { useMemo, useState } from 'react'
 import { Mail, X } from 'lucide-react'
 import { isCvAcceptedForDownload } from '@/lib/cvTriStatut'
-import { corpsMailTropLong, ouvrirBrouillonMail } from '@/lib/atelierCertificatMail'
+import {
+  corpsMailTropLong,
+  ouvrirBrouillonMail,
+  type CompteMailAtelier,
+} from '@/lib/atelierCertificatMail'
 import {
   corpsConvocationJobDay,
   fmtDateJobDay,
@@ -54,22 +58,23 @@ export function ConvocationJobDayModal({
     lieu,
   })
 
-  const ouvrirOutlook = () => {
+  const ouvrirBrouillon = (compte: CompteMailAtelier) => {
     if (avecEmail.length === 0) {
       setResult('Aucun CV accepté avec e-mail.')
       return
     }
     const emails = [...new Set(avecEmail.map((c) => String(c.email).trim().toLowerCase()))]
+    const nomCompte = compte === 'gmail' ? 'Gmail' : 'Outlook'
     if (corpsMailTropLong(apercu)) {
       setResult(
-        'Le texte est un peu long pour le lien Outlook. Raccourcissez-le si la fenêtre s’ouvre vide, puis collez le message.'
+        `Le texte est un peu long pour le lien ${nomCompte}. Raccourcissez-le si la fenêtre s’ouvre vide, puis collez le message.`
       )
     } else {
       setResult(
-        'Outlook s’ouvre avec votre compte. Relisez la convocation, puis cliquez sur Envoyer dans Outlook.'
+        `${nomCompte} s’ouvre avec votre compte. Relisez la convocation, puis cliquez sur Envoyer.`
       )
     }
-    ouvrirBrouillonMail('professionnel', {
+    ouvrirBrouillonMail(compte, {
       to: emails[0],
       bcc: emails.slice(1),
       subject: objetConvocationJobDay(demande.entreprise_nom),
@@ -97,7 +102,7 @@ export function ConvocationJobDayModal({
 
         <div className="space-y-4 px-5 py-4">
           <p className="text-sm text-gray-700">
-            Le brouillon s’ouvre dans <strong>Outlook</strong> (compte professionnel connecté dans le navigateur).
+            Choisissez <strong>Gmail</strong> ou <strong>Outlook</strong> (compte déjà connecté dans le navigateur).
             {avecEmail.length > 1
               ? ` Un destinataire en « À », les ${avecEmail.length - 1} autres en copie cachée.`
               : ''}
@@ -153,13 +158,24 @@ export function ConvocationJobDayModal({
           </button>
           <button
             type="button"
-            onClick={ouvrirOutlook}
+            onClick={() => ouvrirBrouillon('gmail')}
+            disabled={avecEmail.length === 0}
+            className="inline-flex items-center gap-2 rounded-lg bg-red-500 px-4 py-2 font-semibold text-white hover:bg-red-600 disabled:opacity-50"
+            title="Ouvre Gmail avec le compte connecté dans le navigateur"
+          >
+            <Mail className="w-4 h-4" />
+            Gmail ({avecEmail.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => ouvrirBrouillon('professionnel')}
             disabled={avecEmail.length === 0}
             className="inline-flex items-center gap-2 rounded-lg px-4 py-2 font-semibold text-white disabled:opacity-50"
             style={{ backgroundColor: ENT_TEAL }}
+            title="Ouvre Outlook 365 avec le compte professionnel connecté"
           >
             <Mail className="w-4 h-4" />
-            Ouvrir dans Outlook ({avecEmail.length})
+            Outlook ({avecEmail.length})
           </button>
         </div>
       </div>
