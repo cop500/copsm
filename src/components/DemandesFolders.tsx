@@ -13,7 +13,7 @@ import JSZip from 'jszip'
 import { downloadDossierTraitementExcel } from '@/lib/dossierTraitementExcel'
 import { downloadContactsCandidatsAcceptesExcel } from '@/lib/contactsCandidatsAcceptesExcel'
 import { ConvocationJobDayModal } from '@/components/ConvocationJobDayModal'
-import { isJobDayDemande } from '@/lib/jobDayDemande'
+import { isJobDayDemande, mentionJobDayCarte } from '@/lib/jobDayDemande'
 import { useSettings } from '@/hooks/useSettings'
 import { FicheSourcingEditor } from '@/components/FicheSourcingEditor'
 import {
@@ -628,11 +628,9 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
       return
     }
     const current = (demande.evenement_date || '').slice(0, 10)
-    const date = window.prompt('Date du Job Day (AAAA-MM-JJ)', current)
-    if (date === null) return
     const result = await onUpdateJobDay(demande.id, {
       jobDay: true,
-      evenement_date: date.trim() || null,
+      evenement_date: current || new Date().toISOString().slice(0, 10),
     })
     if (!result.success) alert(result.error || 'Impossible de désigner cette demande comme Job Day.')
   }
@@ -917,17 +915,34 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
                       </span>
                       {isJobDayDemande(demande) && (
                         <span
-                          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold text-white"
+                          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold text-white max-w-full"
                           style={{ backgroundColor: ENT_TEAL }}
-                          title={
-                            demande.evenement_date
-                              ? `Job Day le ${new Date(demande.evenement_date).toLocaleDateString('fr-FR')}`
-                              : 'Demande traitée comme Job Day'
-                          }
+                          title={mentionJobDayCarte(demande.evenement_date)}
                         >
-                          <CalendarDays className="w-3.5 h-3.5" />
-                          Job Day
+                          <CalendarDays className="w-3.5 h-3.5 shrink-0" />
+                          <span className="break-words">{mentionJobDayCarte(demande.evenement_date)}</span>
                         </span>
+                      )}
+                      {isAdmin && isJobDayDemande(demande) && onUpdateJobDay && (
+                        <label
+                          className="inline-flex items-center gap-1.5 text-xs"
+                          style={{ color: ENT_NAVY }}
+                          title="Date exacte du Job Day"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <span className="font-medium whitespace-nowrap">Date</span>
+                          <input
+                            type="date"
+                            value={(demande.evenement_date || '').slice(0, 10)}
+                            onChange={(e) => {
+                              void onUpdateJobDay(demande.id, {
+                                jobDay: true,
+                                evenement_date: e.target.value || null,
+                              })
+                            }}
+                            className="rounded-lg border border-gray-300 px-2 py-1 text-xs bg-white"
+                          />
+                        </label>
                       )}
                       <DelaiTraitementDemandeBadge demande={demande} />
                       {canAccessFiche(demande) && (

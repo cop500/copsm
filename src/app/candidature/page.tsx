@@ -6,9 +6,10 @@ import { useSettings } from '@/hooks/useSettings'
 import { 
   User, Mail, Phone, FileText, 
   Building2, Send, CheckCircle, X,
-  AlertCircle, AlertTriangle, Loader2, Target, GraduationCap
+  AlertCircle, AlertTriangle, Loader2, Target, GraduationCap, CalendarDays
 } from 'lucide-react'
 import type { OffrePublique } from '@/lib/candidatureOffres'
+import { isJobDayDemande, mentionJobDayCarte } from '@/lib/jobDayDemande'
 import { CopSpacePublicMark } from '@/components/CopSpacePublicMark'
 import { CandidatureOffresVitrine } from '@/components/CandidatureOffresVitrine'
 import { ENT_BANNER, ENT_BODY, ENT_MUTED, ENT_NAVY, ENT_ORANGE, ENT_TEAL } from '@/lib/espaceEntreprisesTheme'
@@ -97,6 +98,7 @@ export default function CandidaturePage() {
       poste: profil?.poste_intitule || demande.poste_recherche || 'Poste à définir',
       entreprise: demande.entreprise_nom || demande.nom_entreprise || '',
       reference: demande.reference || '',
+      jobDayMention: isJobDayDemande(demande) ? mentionJobDayCarte(demande.evenement_date) : null,
     }
   }, [formData.profil_selectionne, demandes])
 
@@ -419,6 +421,12 @@ export default function CandidaturePage() {
                       <p className="mt-0.5 flex items-center text-sm" style={{ color: ENT_TEAL }}>
                         <Building2 className="mr-1.5 h-4 w-4" />
                         {offreChoisie.entreprise}
+                      </p>
+                    )}
+                    {offreChoisie.jobDayMention && (
+                      <p className="mt-2 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold text-white" style={{ backgroundColor: ENT_TEAL }}>
+                        <CalendarDays className="h-3.5 w-3.5 shrink-0" />
+                        {offreChoisie.jobDayMention}
                       </p>
                     )}
                     <p className="mt-1 text-xs" style={{ color: ENT_MUTED }}>

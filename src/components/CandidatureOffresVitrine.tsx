@@ -1,7 +1,8 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { Briefcase, Building2, ChevronDown, ChevronUp, Loader2, RefreshCw, Send, Sparkles } from 'lucide-react'
+import { Briefcase, Building2, CalendarDays, ChevronDown, ChevronUp, Loader2, RefreshCw, Send, Sparkles } from 'lucide-react'
+import { isJobDayDemande, mentionJobDayCarte } from '@/lib/jobDayDemande'
 import type { OffrePublique, ProfilOffrePublic } from '@/lib/candidatureOffres'
 import { photoPourPole } from '@/lib/demandeEntrepriseCatalogueData'
 import {
@@ -249,6 +250,15 @@ export function CandidatureOffresVitrine({
                     <Building2 className="mr-1.5 h-4 w-4 shrink-0" />
                     {carte.demande.entreprise_nom || carte.demande.nom_entreprise}
                   </p>
+                  {isJobDayDemande(carte.demande) && (
+                    <p
+                      className="mt-2 inline-flex max-w-full items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold text-white"
+                      style={{ backgroundColor: ENT_TEAL }}
+                    >
+                      <CalendarDays className="h-3.5 w-3.5 shrink-0" />
+                      <span className="break-words">{mentionJobDayCarte(carte.demande.evenement_date)}</span>
+                    </p>
+                  )}
                   {meta && (
                     <p className="mt-0.5 text-xs" style={{ color: ENT_MUTED }}>
                       {meta}

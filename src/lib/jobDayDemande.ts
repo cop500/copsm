@@ -25,6 +25,24 @@ export function fmtDateJobDay(iso?: string | null) {
   })
 }
 
+export function fmtDateJobDayCourte(iso?: string | null) {
+  if (!iso) return ''
+  const d = new Date(iso.includes('T') ? iso : `${iso}T12:00:00`)
+  if (Number.isNaN(d.getTime())) return ''
+  return d.toLocaleDateString('fr-FR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  })
+}
+
+/** Mention affichée sur les cartes demande et candidature. */
+export function mentionJobDayCarte(dateIso?: string | null) {
+  const date = fmtDateJobDayCourte(dateIso)
+  if (date) return `Journée de recrutement — Job Day le ${date} au COP CMC Souss-Massa`
+  return 'Journée de recrutement — Job Day au COP CMC Souss-Massa'
+}
+
 export const LIEU_JOB_DAY_DEFAUT = 'COP Space — CMC Souss-Massa, Agadir'
 
 export function objetConvocationJobDay(entreprise: string) {

@@ -9,6 +9,7 @@ import { useRole } from '@/hooks/useRole'
 import { useAuth } from '@/hooks/useAuth'
 import { buildDuplicateMap, countHiddenDuplicates } from '@/lib/candidaturesDuplicates'
 import { downloadCandidaturesRecuesExcel } from '@/lib/dossierTraitementExcel'
+import { isJobDayDemande, mentionJobDayCarte } from '@/lib/jobDayDemande'
 import { 
   X, Save, Trash2, Eye, Clock, CheckCircle, AlertTriangle,
   Search, Filter, User, Mail, Phone, MapPin, Calendar, Target, Award,
@@ -467,6 +468,39 @@ export default function StagiairesPage() {
     (candidature) => candidature.statut_candidature === 'acceptee'
   )
 
+  const jobDayParDemandeId = useMemo(() => {
+    const map = new Map<string, string | null>()
+    for (const d of demandes) {
+      if (isJobDayDemande(d)) map.set(d.id, d.evenement_date || null)
+    }
+    return map
+  }, [demandes])
+
+  const jobDayParEntreprise = useMemo(() => {
+    const map = new Map<string, Array<string | null>>()
+    for (const d of demandes) {
+      if (!isJobDayDemande(d)) continue
+      const key = (d.entreprise_nom || '').trim().toLowerCase()
+      if (!key) continue
+      const list = map.get(key) || []
+      list.push(d.evenement_date || null)
+      map.set(key, list)
+    }
+    return map
+  }, [demandes])
+
+  const mentionJobDayCandidature = (candidature: {
+    demande_entreprise_id?: string | null
+    entreprise_nom?: string
+  }) => {
+    if (candidature.demande_entreprise_id && jobDayParDemandeId.has(candidature.demande_entreprise_id)) {
+      return mentionJobDayCarte(jobDayParDemandeId.get(candidature.demande_entreprise_id))
+    }
+    const list = jobDayParEntreprise.get((candidature.entreprise_nom || '').trim().toLowerCase())
+    if (list?.length === 1) return mentionJobDayCarte(list[0])
+    return null
+  }
+
   // Filtres pour les filières selon le pôle sélectionné
   const filteredFilieres = filieres.filter(f => f.pole_id === poleFilter)
 
@@ -920,6 +954,15 @@ export default function StagiairesPage() {
                             <Building2 className="mr-1.5 h-4 w-4 shrink-0 mt-0.5" />
                             {candidature.entreprise_nom}
                           </p>
+                          {mentionJobDayCandidature(candidature) && (
+                            <p
+                              className="mt-1 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold text-white"
+                              style={{ backgroundColor: ENT_TEAL }}
+                            >
+                              <CalendarDays className="h-3.5 w-3.5 shrink-0" />
+                              {mentionJobDayCandidature(candidature)}
+                            </p>
+                          )}
                           <p className="text-xs mt-0.5" style={{ color: ENT_MUTED }}>
                             Reçue le {new Date(candidature.created_at).toLocaleDateString('fr-FR')}
                           </p>
@@ -1137,6 +1180,11 @@ export default function StagiairesPage() {
                       <p className="font-medium text-gray-900">
                         {candidature.nom} {candidature.prenom} - {candidature.entreprise_nom}
                       </p>
+                      {mentionJobDayCandidature(candidature) && (
+                        <p className="text-xs font-semibold mt-1" style={{ color: ENT_TEAL }}>
+                          {mentionJobDayCandidature(candidature)}
+                        </p>
+                      )}
                       <p className="text-sm text-gray-600">
                         Poste: {candidature.poste} | Reçue le {new Date(candidature.created_at).toLocaleDateString('fr-FR')}
                       </p>

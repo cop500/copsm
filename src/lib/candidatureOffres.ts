@@ -25,6 +25,9 @@ export interface OffrePublique {
   contact_nom?: string
   contact_email?: string
   created_at?: string
+  evenement_type?: string
+  evenement_date?: string
+  type_demande?: string
 }
 
 function pickString(obj: Record<string, unknown>, ...keys: string[]): string {
@@ -107,6 +110,9 @@ export function normalizeOffreEntreprise(row: Record<string, unknown>): OffrePub
     contact_nom: pickString(row, 'contact_nom') || undefined,
     contact_email: pickString(row, 'contact_email') || undefined,
     created_at: row.created_at ? String(row.created_at) : undefined,
+    evenement_type: pickString(row, 'evenement_type') || undefined,
+    evenement_date: pickString(row, 'evenement_date') || undefined,
+    type_demande: pickString(row, 'type_demande') || undefined,
   }
 }
 
