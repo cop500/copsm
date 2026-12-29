@@ -5,13 +5,15 @@ import {
   Archive, ArchiveRestore, Building2, Users, Calendar, 
   ChevronRight, ChevronDown, FileText, Eye, Edit3, 
   Trash2, CheckCircle, AlertTriangle, Clock, XCircle,
-  MapPin, Phone, Mail, Briefcase, TrendingUp, Download, FileSpreadsheet, UserCheck,   FilePlus, Printer, Copy
+  MapPin, Phone, Mail, Briefcase, TrendingUp, Download, FileSpreadsheet, UserCheck,   FilePlus, Printer, Copy, CalendarDays
 } from 'lucide-react'
 import { DupliquerDemandeModal } from '@/components/DupliquerDemandeModal'
 import { DelaiTraitementDemandeBadge } from '@/components/DelaiTraitementDemandeBadge'
 import JSZip from 'jszip'
 import { downloadDossierTraitementExcel } from '@/lib/dossierTraitementExcel'
 import { downloadContactsCandidatsAcceptesExcel } from '@/lib/contactsCandidatsAcceptesExcel'
+import { ConvocationJobDayModal } from '@/components/ConvocationJobDayModal'
+import { isJobDayDemande } from '@/lib/jobDayDemande'
 import { useSettings } from '@/hooks/useSettings'
 import { FicheSourcingEditor } from '@/components/FicheSourcingEditor'
 import {
@@ -95,6 +97,10 @@ interface DemandesFoldersProps {
   onDeleteCandidature: (candidatureId: string) => Promise<{success: boolean}>
   onUpdateTraitePar?: (demandeId: string, userId: string | null) => Promise<{ success: boolean; error?: string }>
   onUpdateProfils?: (demandeId: string, profils: any[]) => Promise<{ success: boolean; error?: string }>
+  onUpdateJobDay?: (
+    demandeId: string,
+    payload: { jobDay: boolean; evenement_date?: string | null }
+  ) => Promise<{ success: boolean; error?: string }>
   onDuplicateDemande?: (
     demandeId: string,
     nombreParProfil: number[]
@@ -142,6 +148,7 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
   onDeleteCandidature,
   onUpdateTraitePar,
   onUpdateProfils,
+  onUpdateJobDay,
   onDuplicateDemande,
   staffProfiles = [],
   isAdmin = false,
@@ -159,12 +166,15 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
   const [exportingDossierId, setExportingDossierId] = useState<string | null>(null)
   const [exportingContactsId, setExportingContactsId] = useState<string | null>(null)
   const canExportTraitement = isAdmin || isCarriere
+  const canConvoquerDemande = (demande: DemandeEntreprise) =>
+    isAdmin || Boolean(currentUserId && demande.traite_par === currentUserId)
   const [updatingCvTriId, setUpdatingCvTriId] = useState<string | null>(null)
   const [assigningDemandeId, setAssigningDemandeId] = useState<string | null>(null)
   const [ficheDemande, setFicheDemande] = useState<DemandeEntreprise | null>(null)
   const [fichesResumes, setFichesResumes] = useState<Record<string, FicheSourcingResume>>({})
   const [savingProfilKey, setSavingProfilKey] = useState<string | null>(null)
   const [duplicateDemande, setDuplicateDemande] = useState<DemandeEntreprise | null>(null)
+  const [convocationDemande, setConvocationDemande] = useState<DemandeEntreprise | null>(null)
   const [duplicateMessage, setDuplicateMessage] = useState<string | null>(null)
   const { poles, filieres } = useSettings()
   const showFicheList = canManageFiche || isAdmin || canDownloadAllCVs
@@ -609,6 +619,24 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
     }
   }
 
+  const handleToggleJobDay = async (demande: DemandeEntreprise) => {
+    if (!onUpdateJobDay) return
+    if (isJobDayDemande(demande)) {
+      if (!confirm('Retirer le statut Job Day de cette demande ?')) return
+      const result = await onUpdateJobDay(demande.id, { jobDay: false })
+      if (!result.success) alert(result.error || 'Impossible de modifier le statut Job Day.')
+      return
+    }
+    const current = (demande.evenement_date || '').slice(0, 10)
+    const date = window.prompt('Date du Job Day (AAAA-MM-JJ)', current)
+    if (date === null) return
+    const result = await onUpdateJobDay(demande.id, {
+      jobDay: true,
+      evenement_date: date.trim() || null,
+    })
+    if (!result.success) alert(result.error || 'Impossible de désigner cette demande comme Job Day.')
+  }
+
   const handleExportContactsAcceptes = async (demande: DemandeEntreprise) => {
     setExportingContactsId(demande.id)
     try {
@@ -866,6 +894,20 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatutColor(demande.statut)}`}>
                         {getStatutLabel(demande.statut)}
                       </span>
+                      {isJobDayDemande(demande) && (
+                        <span
+                          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold text-white"
+                          style={{ backgroundColor: ENT_TEAL }}
+                          title={
+                            demande.evenement_date
+                              ? `Job Day le ${new Date(demande.evenement_date).toLocaleDateString('fr-FR')}`
+                              : 'Demande traitée comme Job Day'
+                          }
+                        >
+                          <CalendarDays className="w-3.5 h-3.5" />
+                          Job Day
+                        </span>
+                      )}
                       <DelaiTraitementDemandeBadge demande={demande} />
                       {canAccessFiche(demande) && (
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${ficheBadgeClass(fichesResumes[demande.id]?.statut)}`}>
@@ -966,6 +1008,38 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
                       ) : (
                         <FileSpreadsheet className="w-5 h-5" />
                       )}
+                    </button>
+                  )}
+                  {isAdmin && onUpdateJobDay && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        void handleToggleJobDay(demande)
+                      }}
+                      className={`p-2 transition-colors ${
+                        isJobDayDemande(demande)
+                          ? 'text-[#1AA7A3] hover:text-[#168f8c]'
+                          : 'text-gray-400 hover:text-[#1AA7A3]'
+                      }`}
+                      title={
+                        isJobDayDemande(demande)
+                          ? 'Retirer le statut Job Day'
+                          : 'Désigner cette demande comme Job Day'
+                      }
+                    >
+                      <CalendarDays className="w-5 h-5" />
+                    </button>
+                  )}
+                  {canConvoquerDemande(demande) && isJobDayDemande(demande) && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setConvocationDemande(demande)
+                      }}
+                      className="p-2 text-gray-400 hover:text-[#1AA7A3] transition-colors"
+                      title="Convoquer par e-mail les candidats dont le CV est accepté"
+                    >
+                      <Mail className="w-5 h-5" />
                     </button>
                   )}
                   {canExportTraitement && (
@@ -1543,6 +1617,13 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
           isAdmin={isAdmin}
           onClose={() => setFicheDemande(null)}
           onChanged={() => void reloadFiches()}
+        />
+      )}
+      {convocationDemande && (
+        <ConvocationJobDayModal
+          demande={convocationDemande}
+          candidatures={convocationDemande.candidatures || []}
+          onClose={() => setConvocationDemande(null)}
         />
       )}
       {duplicateDemande && onDuplicateDemande && (

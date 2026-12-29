@@ -415,6 +415,35 @@ export const useDemandesEntreprises = () => {
     }
   }
 
+  const updateJobDay = async (
+    demandeId: string,
+    payload: { jobDay: boolean; evenement_date?: string | null }
+  ) => {
+    const previousDemandes = demandes
+    const patch = payload.jobDay
+      ? {
+          evenement_type: 'jobday',
+          type_demande: 'evenement',
+          evenement_date: payload.evenement_date || null,
+        }
+      : {
+          evenement_type: 'cv',
+          type_demande: 'cv',
+        }
+
+    setDemandes((prev) => prev.map((d) => (d.id === demandeId ? { ...d, ...patch } : d)))
+
+    try {
+      const { error } = await supabase.from('demandes_entreprises').update(patch).eq('id', demandeId)
+      if (error) throw error
+      return { success: true }
+    } catch (err: unknown) {
+      setDemandes(previousDemandes)
+      const message = err instanceof Error ? err.message : 'Erreur inconnue'
+      return { success: false, error: message }
+    }
+  }
+
   const duplicateDemande = async (demandeId: string, nombreParProfil: number[]) => {
     const source = demandes.find((d) => d.id === demandeId)
     if (!source) {
@@ -670,6 +699,7 @@ export const useDemandesEntreprises = () => {
     deleteCandidature,
     updateTraitePar,
     updateProfils,
+    updateJobDay,
     duplicateDemande,
     staffProfiles,
     refreshDemandes,
