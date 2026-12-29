@@ -796,6 +796,27 @@ export const DemandesFolders: React.FC<DemandesFoldersProps> = ({
               </button>
             )}
             <div className="flex items-center gap-1 w-full sm:w-auto sm:ml-auto">
+              {candidature.cv_url ? (
+                <a
+                  href={candidature.cv_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 px-4 py-2 min-h-10 rounded-full text-xs font-semibold"
+                  style={{ backgroundColor: ENT_BANNER, color: ENT_NAVY }}
+                  title="Visualiser le CV"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <Eye className="w-3.5 h-3.5" style={{ color: ENT_TEAL }} />
+                  Voir le CV
+                </a>
+              ) : (
+                <span
+                  className="inline-flex items-center px-3 py-2 min-h-10 rounded-full text-xs text-gray-400"
+                  title="Aucun CV joint"
+                >
+                  Pas de CV
+                </span>
+              )}
               <button
                 onClick={() => handleViewCandidature(candidature)}
                 className="px-4 py-2 min-h-10 rounded-full text-xs font-semibold text-white"
