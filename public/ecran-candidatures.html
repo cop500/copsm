@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <link rel="stylesheet" href="/ecran-kiosk-theme.css" />
+  <link rel="stylesheet" href="/ecran-kiosk-theme.css?v=20261229j" />
   <meta name="color-scheme" content="light" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
   <title>Candidatures — COP CMC Souss-Massa</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -141,9 +142,19 @@
     }
     .btn-postuler:active { background: #158f8b !important; }
 
+    body.kiosk-wide .offre-row,
+    .offre-row.kiosk-row {
+      -webkit-box-orient: horizontal;
+      -webkit-box-direction: normal;
+      -webkit-flex-direction: row;
+      flex-direction: row;
+      -webkit-box-align: stretch;
+      align-items: stretch;
+    }
     @media (min-width: 700px) {
       .offre-row {
         -webkit-box-orient: horizontal;
+        -webkit-box-direction: normal;
         -webkit-flex-direction: row;
         flex-direction: row;
         -webkit-box-align: stretch;
@@ -152,17 +163,27 @@
       .btn-postuler {
         width: 230px;
         min-width: 230px;
-        min-height: 100%;
-        font-size: 20px;
+        min-height: 140px;
+        font-size: 22px;
       }
     }
-    @media (min-width: 1400px) {
-      body.theme-cop { font-size: 20px; }
-      .header h1 { font-size: 34px; }
-      .container { max-width: 1280px; }
-      .offre-main h2 { font-size: 26px; }
-      .jobday-badge { font-size: 18px; padding: 10px 16px; }
-      .btn-postuler { width: 280px; min-width: 280px; font-size: 24px; min-height: 120px; }
+    body.kiosk-wide .btn-postuler {
+      width: 280px;
+      min-width: 280px;
+      min-height: 160px;
+      font-size: 24px;
+    }
+    @media (min-width: 1280px) and (min-height: 700px), (min-width: 1400px) {
+      body.theme-cop { font-size: 22px; }
+      .header { padding: 28px 24px 22px; }
+      .header h1 { font-size: 36px; }
+      .header p { font-size: 18px; }
+      .container { max-width: 1520px; padding: 24px 32px; }
+      .offre-main { padding: 22px 26px; }
+      .offre-main h2 { font-size: 28px; }
+      .offre-ent { font-size: 20px; }
+      .jobday-badge { font-size: 20px; padding: 12px 18px; }
+      .btn-postuler { width: 300px; min-width: 300px; font-size: 26px; min-height: 180px; }
     }
 
     .loading, .empty, .error-box {
@@ -359,6 +380,22 @@
 
   <script>
     (function () {
+      var BUILD = '20261229j';
+      if (location.search.indexOf('v=') < 0) {
+        location.replace('/ecran-candidatures.html?v=' + BUILD);
+        return;
+      }
+
+      function markKiosk() {
+        var w = window.innerWidth || document.documentElement.clientWidth || 0;
+        var h = window.innerHeight || document.documentElement.clientHeight || 0;
+        var wide = w >= 900 || (h > 0 && w >= h && w >= 800);
+        var cls = (document.body.className || '').replace(/\s*kiosk-wide/g, '');
+        document.body.className = wide ? (cls + ' kiosk-wide') : cls;
+      }
+      markKiosk();
+      if (window.addEventListener) window.addEventListener('resize', markKiosk);
+
       var offres = [];
       var poles = [];
       var filieres = [];

@@ -19,12 +19,12 @@ const nextConfig = {
       },
       {
         source: '/candidature/ecran',
-        destination: '/ecran-candidatures.html',
+        destination: '/ecran-candidatures.html?v=20261229j',
         permanent: false,
       },
       {
         source: '/candidature/ecran/',
-        destination: '/ecran-candidatures.html',
+        destination: '/ecran-candidatures.html?v=20261229j',
         permanent: false,
       },
       {
