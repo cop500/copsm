@@ -272,11 +272,11 @@ export function useEvenements() {
       }
 
       if (evenement.id) {
-        // Mise à jour
+        const { id, event_types, ...payload } = evenement
         const { error } = await supabase
           .from('evenements')
-          .update(evenement)
-          .eq('id', evenement.id);
+          .update(payload)
+          .eq('id', id);
         if (error) throw error;
       } else {
         // Création

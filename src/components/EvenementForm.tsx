@@ -126,18 +126,47 @@ const EvenementForm: React.FC<EvenementFormProps> = ({
   // États pour l'upload de photos
   const [photos, setPhotos] = useState<File[]>([])
   const [photosUrls, setPhotosUrls] = useState<string[]>([])
+  const photosRef = useRef<File[]>([])
+  const photosUrlsRef = useRef<string[]>([])
+  const photoInputRef = useRef<HTMLInputElement>(null)
+  const photoInputId = `photo-upload-${evenement?.id || 'nouveau'}`
+
+  const normalizePhotoUrls = (raw: unknown): string[] => {
+    if (!raw) return []
+    if (Array.isArray(raw)) return raw.map((u) => String(u || '').trim()).filter(Boolean)
+    if (typeof raw === 'string') {
+      const s = raw.trim()
+      if (!s) return []
+      try {
+        const parsed = JSON.parse(s)
+        if (Array.isArray(parsed)) return normalizePhotoUrls(parsed)
+      } catch {
+        /* pas du JSON */
+      }
+      if (s.startsWith('http') || s.startsWith('/')) return [s]
+    }
+    return []
+  }
 
   // Initialiser les photos existantes si on édite un événement
   useEffect(() => {
-    if (evenement) {
-      // Charger les photos existantes
-      if (evenement.photos_urls && Array.isArray(evenement.photos_urls)) {
-        setPhotosUrls(evenement.photos_urls)
-      } else if (evenement.image_url) {
-        setPhotosUrls([evenement.image_url])
-      }
+    if (!evenement) {
+      setPhotosUrls([])
+      return
     }
+    const existing = normalizePhotoUrls(evenement.photos_urls)
+    if (existing.length > 0) setPhotosUrls(existing)
+    else if (evenement.image_url) setPhotosUrls(normalizePhotoUrls([evenement.image_url]))
+    else setPhotosUrls([])
   }, [evenement])
+
+  useEffect(() => {
+    photosRef.current = photos
+  }, [photos])
+
+  useEffect(() => {
+    photosUrlsRef.current = photosUrls
+  }, [photosUrls])
 
   // États pour l'autosave et la validation
   const [errors, setErrors] = useState<ValidationErrors>({})
@@ -327,18 +356,20 @@ const EvenementForm: React.FC<EvenementFormProps> = ({
     if (!files) return
 
     const newPhotos: File[] = []
-    const maxPhotos = 5 - photos.length
+    const maxPhotos = Math.max(0, 5 - photos.length - photosUrls.length)
+
+    if (maxPhotos === 0) {
+      setErrors(prev => ({ ...prev, photos: 'Maximum 5 photos autorisées' }))
+      return
+    }
 
     for (let i = 0; i < Math.min(files.length, maxPhotos); i++) {
       const file = files[i]
-      
-      // Validation du type de fichier
-      if (!file.type.startsWith('image/')) {
+      const isImage = file.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|heic)$/i.test(file.name)
+      if (!isImage) {
         setErrors(prev => ({ ...prev, photos: 'Seules les images sont acceptées' }))
         continue
       }
-      
-      // Validation de la taille (max 5MB par image)
       if (file.size > 5 * 1024 * 1024) {
         setErrors(prev => ({ ...prev, photos: 'Chaque image doit faire moins de 5MB' }))
         continue
@@ -351,7 +382,8 @@ const EvenementForm: React.FC<EvenementFormProps> = ({
       setPhotos(prev => [...prev, ...newPhotos])
       setErrors(prev => ({ ...prev, photos: '' }))
     }
-  }, [photos.length])
+    if (photoInputRef.current) photoInputRef.current.value = ''
+  }, [photos.length, photosUrls.length])
 
   // Supprimer une photo (nouvelles photos)
   const removePhoto = useCallback((index: number) => {
@@ -372,54 +404,42 @@ const EvenementForm: React.FC<EvenementFormProps> = ({
     ).slice(0, 5)
   }, [animateurs, animateurSearch])
 
+  const safePhotoFileName = (name: string, index: number) => {
+    const cleaned = (name || 'photo.jpg').replace(/[^a-zA-Z0-9._-]+/g, '_').slice(0, 80)
+    return `evenements/${Date.now()}_${index}_${cleaned || 'photo.jpg'}`
+  }
+
   // Upload des photos vers Supabase Storage (comme l'ancien formulaire)
-  const uploadPhotos = useCallback(async (): Promise<string[]> => {
-    if (photos.length === 0) return []
+  const uploadPhotos = useCallback(async (files: File[]): Promise<string[]> => {
+    if (files.length === 0) return []
 
     const uploadedUrls: string[] = []
-    
-    for (let i = 0; i < photos.length; i++) {
-      const photo = photos[i]
-      const fileName = `evenements/${Date.now()}_${i}_${photo.name}`
-      
-      try {
-        console.log('📸 Upload photo:', fileName, 'Taille:', photo.size, 'Type:', photo.type)
-        
-        const { data, error } = await supabase.storage
-          .from('photos')
-          .upload(fileName, photo, {
-            cacheControl: '3600',
-            upsert: false
-          })
-        
-        if (error) {
-          console.error('❌ Erreur upload:', error)
-          console.error('❌ Détails erreur:', {
-            message: error.message,
-            details: error.details,
-            hint: error.hint,
-            code: error.code,
-            statusCode: error.statusCode
-          })
-          throw error
-        }
-        
-        console.log('✅ Upload réussi:', fileName)
-        
-        // Récupérer l'URL publique
-        const { data: urlData } = supabase.storage
-          .from('photos')
-          .getPublicUrl(fileName)
-        
-        uploadedUrls.push(urlData.publicUrl)
-      } catch (err) {
-        console.error('❌ Erreur upload photo:', fileName, err)
-        throw err
+
+    for (let i = 0; i < files.length; i++) {
+      const photo = files[i]
+      const fileName = safePhotoFileName(photo.name, i)
+
+      const { error } = await supabase.storage
+        .from('photos')
+        .upload(fileName, photo, {
+          cacheControl: '3600',
+          upsert: true,
+          contentType: photo.type || 'image/jpeg',
+        })
+
+      if (error) {
+        throw new Error(error.message || "Impossible d'envoyer la photo")
       }
+
+      const { data: urlData } = supabase.storage
+        .from('photos')
+        .getPublicUrl(fileName)
+
+      uploadedUrls.push(urlData.publicUrl)
     }
-    
+
     return uploadedUrls
-  }, [photos])
+  }, [])
 
   // Sauvegarde finale
   const handleFinalSave = useCallback(async () => {
@@ -461,32 +481,30 @@ const EvenementForm: React.FC<EvenementFormProps> = ({
         actif: true
       }
 
-      // Upload des nouvelles photos d'abord (comme l'ancien formulaire)
+      const pendingPhotos = photosRef.current
+      const existingUrls = photosUrlsRef.current
       let newPhotosUrls: string[] = []
-      
-      if (photos.length > 0) {
+
+      if (pendingPhotos.length > 0) {
         try {
-          console.log('📸 Début upload photos, nombre:', photos.length)
-          newPhotosUrls = await uploadPhotos()
-          console.log('✅ Tous les uploads terminés, URLs:', newPhotosUrls)
+          newPhotosUrls = await uploadPhotos(pendingPhotos)
         } catch (uploadError) {
-          console.error('❌ Erreur upload photos, on continue sans photos:', uploadError)
-          // Continuer sans les photos plutôt que d'échouer complètement
-          newPhotosUrls = []
+          const message = uploadError instanceof Error
+            ? uploadError.message
+            : "Impossible d'envoyer les photos. Réessayez."
+          setSubmitError(message)
+          setErrors(prev => ({ ...prev, photos: message }))
+          setAutosaveStatus('error')
+          return
         }
       }
 
-      // Combiner les photos existantes avec les nouvelles
-      const allPhotosUrls = [...photosUrls, ...newPhotosUrls]
+      const allPhotosUrls = [...existingUrls, ...newPhotosUrls]
 
-      // Préparer les données à sauvegarder (comme l'ancien formulaire)
       const eventData = {
         ...cleanData,
-        // Ajouter toutes les photos (existantes + nouvelles) seulement si disponibles
-        ...(allPhotosUrls.length > 0 && {
-          photos_urls: allPhotosUrls,
-          image_url: allPhotosUrls[0] // Première photo comme image principale
-        })
+        photos_urls: allPhotosUrls,
+        image_url: allPhotosUrls[0] || null,
       }
 
       // Sauvegarder l'événement avec les photos
@@ -514,7 +532,7 @@ const EvenementForm: React.FC<EvenementFormProps> = ({
     } finally {
       setLoading(false)
     }
-  }, [formData, validateForm, onSave, onCancel, evenement])
+  }, [formData, validateForm, onSave, onCancel, evenement, uploadPhotos])
 
   // Nettoyage du brouillon
   const handleCancel = useCallback(() => {
@@ -603,8 +621,8 @@ const EvenementForm: React.FC<EvenementFormProps> = ({
           </div>
         </div>
 
-        {/* Contenu du formulaire */}
-        <div className="p-6 space-y-6">
+        {/* Contenu du formulaire — marge sous les photos pour le pied sticky */}
+        <div className="p-6 pb-28 space-y-6">
           {/* Titre */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -975,34 +993,36 @@ const EvenementForm: React.FC<EvenementFormProps> = ({
               <span className="text-sm text-gray-500">(max 5 photos)</span>
             </div>
 
-            {/* Zone d'upload */}
-            <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-400 transition-colors">
+            {/* Zone d'upload — toute la zone est cliquable, au-dessus du pied de page sticky */}
+            <label
+              htmlFor={photoInputId}
+              className={`relative z-10 block border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-400 transition-colors ${
+                photos.length + photosUrls.length >= 5 ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+              }`}
+            >
               <input
+                ref={photoInputRef}
                 type="file"
                 multiple
                 accept="image/*"
                 onChange={(e) => handlePhotoUpload(e.target.files)}
-                className="hidden"
-                id="photo-upload"
-                disabled={photos.length >= 5}
+                className="sr-only"
+                id={photoInputId}
+                disabled={photos.length + photosUrls.length >= 5}
               />
-              <label
-                htmlFor="photo-upload"
-                className={`cursor-pointer flex flex-col items-center gap-2 ${
-                  photos.length >= 5 ? 'opacity-50 cursor-not-allowed' : ''
-                }`}
-              >
+              <span className="flex flex-col items-center gap-2">
                 <Upload className="w-8 h-8 text-gray-400" />
-                <div>
-                  <p className="text-sm font-medium text-gray-700">
-                    Cliquez pour ajouter des photos
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    PNG, JPG jusqu'à 5MB par image
-                  </p>
-                </div>
-              </label>
-            </div>
+                <span className="text-sm font-medium text-gray-700">
+                  Cliquez pour ajouter des photos
+                </span>
+                <span className="text-xs text-gray-500">
+                  PNG, JPG jusqu'à 5MB par image · {photos.length + photosUrls.length}/5
+                </span>
+              </span>
+            </label>
+            {errors.photos && (
+              <p className="mt-2 text-sm text-red-600">{errors.photos}</p>
+            )}
 
             {/* Preview des photos */}
             {(photos.length > 0 || photosUrls.length > 0) && (
