@@ -1,11 +1,19 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
-import { Calendar, Plus, Edit2, Trash2, Clock, User, ChevronLeft, ChevronRight, Users, Grid, CalendarDays, Search, X, MapPin } from 'lucide-react'
+import { Plus, Trash2, Clock, User, ChevronLeft, ChevronRight, Grid, CalendarDays, X, MapPin } from 'lucide-react'
 import { useCalendrierCollaboratif, CalendrierEvent } from '@/hooks/useCalendrierCollaboratif'
 import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/lib/supabase'
 import { PlanningVisitesJpo } from '@/components/PlanningVisitesJpo'
+import {
+  ENT_BANNER,
+  ENT_BODY,
+  ENT_MUTED,
+  ENT_NAVY,
+  ENT_ORANGE,
+  ENT_TEAL,
+} from '@/lib/espaceEntreprisesTheme'
 
 type ViewMode = 'month' | 'week'
 
@@ -35,7 +43,7 @@ const CalendrierCollaboratif: React.FC = () => {
     date_fin: '',
     heure_debut: '',
     heure_fin: '',
-    couleur: '#3B82F6',
+    couleur: ENT_TEAL,
     animateur_id: '',
     salle: ''
   })
@@ -219,7 +227,7 @@ const CalendrierCollaboratif: React.FC = () => {
         date_fin: dateStr,
         heure_debut: '09:00',
         heure_fin: '10:00',
-        couleur: '#3B82F6',
+        couleur: ENT_TEAL,
         animateur_id: '',
         salle: ''
       })
@@ -240,7 +248,7 @@ const CalendrierCollaboratif: React.FC = () => {
       date_fin: '',
       heure_debut: '09:00',
       heure_fin: '10:00',
-      couleur: '#3B82F6',
+      couleur: ENT_TEAL,
       animateur_id: '',
       salle: ''
     })
@@ -468,65 +476,134 @@ const CalendrierCollaboratif: React.FC = () => {
     return roleLabels[role] || role
   }
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-gray-500">Chargement du calendrier...</div>
-      </div>
-    )
-  }
-
   const days = viewMode === 'month' ? getDaysInMonth() : getDaysInWeek()
   const selectedAnimateur = getSelectedAnimateur()
+  const todayEvents = events
+    .filter((event) => isToday(new Date(event.date_debut)))
+    .sort((a, b) => new Date(a.date_debut).getTime() - new Date(b.date_debut).getTime())
+  const todayLabel = new Date().toLocaleDateString('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  })
 
   return (
-    <div className="space-y-4">
-      <PlanningVisitesJpo />
-      {/* En-tête avec navigation et sélecteur de vue */}
-      <div className="flex items-center justify-between flex-wrap gap-4">
-        <div className="flex items-center gap-4">
+    <div>
+      <div className="cop-banner mb-5 flex flex-wrap items-end justify-between gap-4 px-5 py-4">
+        <div className="flex items-start gap-3">
+          <span
+            className="mt-0.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white"
+            style={{ border: `2px solid ${ENT_TEAL}`, color: ENT_TEAL }}
+          >
+            <Clock className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: ENT_TEAL }}>
+              Planning COP · CMC Souss-Massa
+            </p>
+            <h2 className="mt-1 text-xl font-semibold sm:text-2xl" style={{ color: ENT_NAVY }}>
+              Organisation des créneaux, des salles et des visites JPO
+            </h2>
+            <p className="mt-1 text-sm" style={{ color: ENT_MUTED }}>
+              {events.length} créneau{events.length > 1 ? 'x' : ''} sur la période · {todayEvents.length} aujourd&apos;hui
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2 text-sm font-semibold">
+          <span className="rounded-full px-3 py-1 text-white" style={{ backgroundColor: ENT_TEAL }}>
+            {todayEvents.length} aujourd&apos;hui
+          </span>
+          <span className="rounded-full px-3 py-1 text-white" style={{ backgroundColor: ENT_NAVY }}>
+            Lun — Ven
+          </span>
+        </div>
+      </div>
+
+      <div className="cop-card mb-5 overflow-hidden">
+        <div className="px-5 py-4" style={{ backgroundColor: ENT_BANNER }}>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: ENT_TEAL }}>
+            Programme du jour · {todayLabel}
+          </p>
+          {todayEvents.length === 0 ? (
+            <p className="mt-2 text-sm" style={{ color: ENT_MUTED }}>
+              Aucun créneau aujourd&apos;hui — cliquez un jour de la grille pour en poser un.
+            </p>
+          ) : (
+            <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
+              {todayEvents.map((event, i) => (
+                <button
+                  key={event.id}
+                  type="button"
+                  onClick={() => openModal(undefined, event)}
+                  className="relative min-w-[180px] shrink-0 rounded-2xl bg-white px-4 py-3 text-left"
+                  style={{ boxShadow: '0 8px 24px rgba(27, 58, 95, 0.08)' }}
+                >
+                  <span
+                    className="absolute left-0 top-3 bottom-3 w-1 rounded-full"
+                    style={{ backgroundColor: isMyEvent(event) ? event.couleur : ENT_MUTED }}
+                  />
+                  <p className="pl-2 text-[11px] font-semibold uppercase tracking-wide" style={{ color: ENT_TEAL }}>
+                    {formatTime(event.date_debut)} — {formatTime(event.date_fin)}
+                    {i === 0 ? ' · prochain' : ''}
+                  </p>
+                  <p className="mt-1 pl-2 font-semibold" style={{ color: ENT_NAVY }}>
+                    {event.titre}
+                  </p>
+                  <p className="mt-1 pl-2 text-xs" style={{ color: ENT_MUTED }}>
+                    {event.salle || 'Salle à préciser'}
+                    {event.animateur ? ` · ${event.animateur.prenom} ${event.animateur.nom}` : ''}
+                  </p>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="cop-card mb-5 flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+        <div className="flex items-center gap-2">
           <button
             onClick={goToPrevious}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            className="rounded-full p-2"
+            style={{ color: ENT_NAVY, backgroundColor: ENT_BANNER }}
             title={viewMode === 'month' ? 'Mois précédent' : 'Semaine précédente'}
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
-          <h2 className="text-xl font-bold text-gray-900 min-w-[200px]">
-            {viewMode === 'month' 
+          <h2 className="min-w-[200px] text-center text-lg font-semibold" style={{ color: ENT_NAVY }}>
+            {viewMode === 'month'
               ? `${monthNames[currentDate.getMonth()]} ${currentDate.getFullYear()}`
-              : `Semaine du ${getStartOfWeek(currentDate).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`
-            }
+              : `Semaine du ${getStartOfWeek(currentDate).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`}
           </h2>
           <button
             onClick={goToNext}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            className="rounded-full p-2"
+            style={{ color: ENT_NAVY, backgroundColor: ENT_BANNER }}
             title={viewMode === 'month' ? 'Mois suivant' : 'Semaine suivante'}
           >
             <ChevronRight className="w-5 h-5" />
           </button>
         </div>
-        <div className="flex items-center gap-3">
-          {/* Sélecteur de vue */}
-          <div className="flex items-center gap-2 bg-gray-100 rounded-lg p-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center rounded-full p-1" style={{ backgroundColor: ENT_BANNER }}>
             <button
               onClick={() => setViewMode('month')}
-              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors flex items-center gap-2 ${
-                viewMode === 'month'
-                  ? 'bg-white text-blue-600 shadow-sm'
-                  : 'text-gray-600 hover:text-gray-900'
-              }`}
+              className="flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium"
+              style={{
+                backgroundColor: viewMode === 'month' ? ENT_TEAL : 'transparent',
+                color: viewMode === 'month' ? '#fff' : ENT_NAVY,
+              }}
             >
               <CalendarDays className="w-4 h-4" />
               Mois
             </button>
             <button
               onClick={() => setViewMode('week')}
-              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors flex items-center gap-2 ${
-                viewMode === 'week'
-                  ? 'bg-white text-blue-600 shadow-sm'
-                  : 'text-gray-600 hover:text-gray-900'
-              }`}
+              className="flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium"
+              style={{
+                backgroundColor: viewMode === 'week' ? ENT_TEAL : 'transparent',
+                color: viewMode === 'week' ? '#fff' : ENT_NAVY,
+              }}
             >
               <Grid className="w-4 h-4" />
               Semaine
@@ -534,13 +611,15 @@ const CalendrierCollaboratif: React.FC = () => {
           </div>
           <button
             onClick={goToToday}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
+            className="rounded-full px-4 py-2 text-sm font-semibold text-white"
+            style={{ backgroundColor: ENT_NAVY }}
           >
-            Aujourd'hui
+            Aujourd&apos;hui
           </button>
           <button
             onClick={() => openModal()}
-            className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-medium transition-colors flex items-center gap-2"
+            className="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white"
+            style={{ backgroundColor: ENT_TEAL }}
           >
             <Plus className="w-4 h-4" />
             Nouvel événement
@@ -548,121 +627,152 @@ const CalendrierCollaboratif: React.FC = () => {
         </div>
       </div>
 
-      {/* Calendrier */}
-      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm">
-        {/* En-tête des jours de la semaine */}
-        <div className={`grid ${viewMode === 'month' ? 'grid-cols-5' : 'grid-cols-5'} bg-gradient-to-r from-blue-50 to-indigo-50 border-b-2 border-blue-200`}>
-          {weekDays.map((day) => (
-            <div key={day} className="p-4 text-center text-sm font-bold text-gray-700">
-              {day}
-            </div>
-          ))}
+      {loading && events.length === 0 ? (
+        <div className="cop-card mb-5 px-8 py-16 text-center">
+          <p style={{ color: ENT_MUTED }}>Chargement du calendrier…</p>
         </div>
-
-        {/* Grille du calendrier */}
-        <div className={`grid ${viewMode === 'month' ? 'grid-cols-5' : 'grid-cols-5'}`}>
-          {days.map((day, index) => {
-            const dayEvents = getEventsForDay(day.date)
-            const today = isToday(day.date)
-            const dayOfWeek = day.date.getDay()
-
-            return (
-              <div
-                key={index}
-                className={`min-h-[140px] border-r border-b border-gray-200 p-3 ${
-                  !day.isCurrentMonth ? 'bg-gray-50' : 'bg-white'
-                } ${today ? 'bg-blue-50 ring-2 ring-blue-400' : ''} hover:bg-gray-50 transition-colors cursor-pointer`}
-                onClick={() => openModal(day.date)}
-              >
+      ) : (
+        <div className="cop-card mb-5 overflow-hidden">
+          <div className="grid grid-cols-5" style={{ backgroundColor: ENT_NAVY }}>
+            {weekDays.map((wd, i) => {
+              const label = viewMode === 'week' && days[i] ? `${wd} ${days[i].date.getDate()}` : wd
+              const headToday = viewMode === 'week' && days[i] && isToday(days[i].date)
+              return (
                 <div
-                  className={`text-base font-semibold mb-2 ${
-                    today
-                      ? 'text-blue-600'
-                      : day.isCurrentMonth
-                      ? 'text-gray-900'
-                      : 'text-gray-400'
-                  }`}
+                  key={wd}
+                  className="px-2 py-3 text-center text-xs font-semibold uppercase tracking-[0.12em] text-white"
+                  style={{ backgroundColor: headToday ? ENT_TEAL : undefined }}
                 >
-                  {day.date.getDate()}
+                  {label}
                 </div>
-                <div className="space-y-1.5">
-                  {dayEvents.slice(0, viewMode === 'week' ? 10 : 4).map((event) => {
-                    const animateur = event.animateur
-                    return (
-                      <div
-                        key={event.id}
-                        className="text-xs p-2 rounded-md cursor-pointer hover:opacity-90 transition-all shadow-sm"
-                        style={{
-                          backgroundColor: isMyEvent(event) ? `${event.couleur}25` : '#f3f4f625',
-                          border: `2px solid ${isMyEvent(event) ? event.couleur : '#d1d5db'}`,
-                          color: isMyEvent(event) ? event.couleur : '#6b7280'
-                        }}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          openModal(undefined, event)
-                        }}
-                      >
-                        <div className="flex items-center gap-1.5 mb-1">
-                          <Clock className="w-3 h-3 flex-shrink-0" />
-                          <span className="font-semibold">{formatTime(event.date_debut)}</span>
+              )
+            })}
+          </div>
+
+          <div className="grid grid-cols-5">
+            {days.map((day, index) => {
+              const dayEvents = getEventsForDay(day.date)
+              const today = isToday(day.date)
+              const maxShow = viewMode === 'week' ? 10 : 4
+
+              return (
+                <div
+                  key={index}
+                  className="cursor-pointer border-b p-2.5 transition-colors"
+                  style={{
+                    minHeight: viewMode === 'week' ? 220 : 132,
+                    borderColor: `${ENT_NAVY}14`,
+                    borderRight: index % 5 !== 4 ? `1px solid ${ENT_NAVY}14` : undefined,
+                    backgroundColor: today ? ENT_BANNER : day.isCurrentMonth ? '#fff' : '#F7FBFC',
+                  }}
+                  onClick={() => openModal(day.date)}
+                >
+                  <div className="mb-2 flex items-center justify-between">
+                    <span
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-full text-sm font-semibold"
+                      style={{
+                        backgroundColor: today ? ENT_TEAL : 'transparent',
+                        color: today ? '#fff' : day.isCurrentMonth ? ENT_NAVY : ENT_MUTED,
+                      }}
+                    >
+                      {day.date.getDate()}
+                    </span>
+                    {dayEvents.length > 0 && (
+                      <span className="text-[10px] font-semibold" style={{ color: ENT_TEAL }}>
+                        {dayEvents.length}
+                      </span>
+                    )}
+                  </div>
+                  <div className="space-y-1.5">
+                    {dayEvents.slice(0, maxShow).map((event) => {
+                      const animateur = event.animateur
+                      const mine = isMyEvent(event)
+                      return (
+                        <div
+                          key={event.id}
+                          className="cursor-pointer rounded-lg px-2 py-1.5 text-xs"
+                          style={{
+                            backgroundColor: mine ? `${event.couleur}18` : `${ENT_NAVY}08`,
+                            borderLeft: `3px solid ${mine ? event.couleur : ENT_MUTED}`,
+                            color: ENT_NAVY,
+                          }}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            openModal(undefined, event)
+                          }}
+                        >
+                          <div className="flex items-center gap-1 font-semibold" style={{ color: ENT_TEAL }}>
+                            <Clock className="h-3 w-3 shrink-0" />
+                            {formatTime(event.date_debut)}
+                          </div>
+                          <div className="truncate font-medium">{event.titre}</div>
+                          {animateur && (
+                            <div className="flex items-center gap-1 truncate text-[10px]" style={{ color: ENT_MUTED }}>
+                              <User className="h-2.5 w-2.5" />
+                              {animateur.prenom} {animateur.nom}
+                            </div>
+                          )}
+                          {event.salle && (
+                            <div className="flex items-center gap-1 truncate text-[10px]" style={{ color: ENT_MUTED }}>
+                              <MapPin className="h-2.5 w-2.5" />
+                              {event.salle}
+                            </div>
+                          )}
                         </div>
-                        <div className="font-medium truncate mb-1">{event.titre}</div>
-                        {animateur && (
-                          <div className="flex items-center gap-1 text-[10px] opacity-75 mb-0.5">
-                            <User className="w-2.5 h-2.5" />
-                            <span className="truncate">{animateur.prenom} {animateur.nom}</span>
-                          </div>
-                        )}
-                        {event.salle && (
-                          <div className="flex items-center gap-1 text-[10px] opacity-75">
-                            <MapPin className="w-2.5 h-2.5" />
-                            <span className="truncate">{event.salle}</span>
-                          </div>
-                        )}
+                      )
+                    })}
+                    {dayEvents.length > maxShow && (
+                      <div className="text-center text-[11px] font-medium" style={{ color: ENT_MUTED }}>
+                        +{dayEvents.length - maxShow} autre{dayEvents.length - maxShow > 1 ? 's' : ''}
                       </div>
-                    )
-                  })}
-                  {dayEvents.length > (viewMode === 'week' ? 10 : 4) && (
-                    <div className="text-xs text-gray-500 text-center font-medium py-1">
-                      +{dayEvents.length - (viewMode === 'week' ? 10 : 4)} autre(s)
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
-              </div>
-            )
-          })}
+              )
+            })}
+          </div>
         </div>
+      )}
+
+      <div className="mb-5 flex flex-wrap items-center gap-5 px-1 text-sm" style={{ color: ENT_BODY }}>
+        <span className="flex items-center gap-2">
+          <span className="h-4 w-4 rounded" style={{ borderLeft: `4px solid ${ENT_TEAL}`, backgroundColor: `${ENT_TEAL}22` }} />
+          Mes créneaux
+        </span>
+        <span className="flex items-center gap-2">
+          <span className="h-4 w-4 rounded" style={{ borderLeft: `4px solid ${ENT_MUTED}`, backgroundColor: `${ENT_NAVY}10` }} />
+          Créneaux des autres
+        </span>
+        <span className="flex items-center gap-2" style={{ color: ENT_MUTED }}>
+          <User className="h-4 w-4" />
+          Animateur
+        </span>
+        <span className="flex items-center gap-2" style={{ color: ENT_ORANGE }}>
+          Week-end hors grille
+        </span>
       </div>
 
-      {/* Légende */}
-      <div className="flex items-center gap-6 text-sm bg-gray-50 p-4 rounded-lg">
-        <div className="flex items-center gap-2">
-          <div className="w-5 h-5 rounded border-2 border-blue-500 bg-blue-100"></div>
-          <span className="font-medium">Mes événements</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="w-5 h-5 rounded border-2 border-gray-300 bg-gray-100"></div>
-          <span className="font-medium">Événements des autres</span>
-        </div>
-        <div className="flex items-center gap-2 text-gray-500">
-          <User className="w-4 h-4" />
-          <span>Animateur</span>
-        </div>
-      </div>
+      <PlanningVisitesJpo />
 
       {/* Modal pour créer/modifier un événement */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-bold text-gray-900">
-                {editingEvent ? 'Modifier l\'événement' : 'Nouvel événement'}
-              </h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+          <div className="cop-card w-full max-w-md max-h-[90vh] overflow-y-auto p-6">
+            <div className="mb-4 flex items-center justify-between">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: ENT_TEAL }}>
+                  Planning COP
+                </p>
+                <h3 className="text-lg font-semibold" style={{ color: ENT_NAVY }}>
+                  {editingEvent ? 'Modifier le créneau' : 'Nouveau créneau'}
+                </h3>
+              </div>
               <button
                 onClick={closeModal}
-                className="p-1 hover:bg-gray-100 rounded-lg transition-colors"
+                className="rounded-full p-1"
+                style={{ backgroundColor: ENT_BANNER, color: ENT_NAVY }}
               >
-                <X className="w-5 h-5 text-gray-500" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
@@ -873,7 +983,8 @@ const CalendrierCollaboratif: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
+                  className="rounded-lg px-4 py-2 font-medium text-white"
+                  style={{ backgroundColor: ENT_TEAL }}
                 >
                   {editingEvent ? 'Modifier' : 'Créer'}
                 </button>

@@ -1167,7 +1167,7 @@ export const ModernEvenementsModule = () => {
   }, [generatedContent])
 
   return (
-    <div className="p-6 min-h-screen" style={{ backgroundColor: activeTab === 'evenements' || activeTab === 'ateliers' ? ENT_BG : undefined }} >
+    <div className="p-6 min-h-screen" style={{ backgroundColor: activeTab === 'evenements' || activeTab === 'ateliers' || activeTab === 'planning' ? ENT_BG : undefined }} >
       {/* Messages */}
       {message && (
         <div className={`fixed top-4 right-4 px-4 py-2 rounded-md flex items-center z-50 ${
@@ -1184,21 +1184,25 @@ export const ModernEvenementsModule = () => {
       <div className="mb-8">
         <div className="flex justify-between items-center mb-6">
           <div>
-            <h1 className={`text-3xl font-bold flex items-center gap-3 ${activeTab === 'evenements' || activeTab === 'ateliers' ? '' : 'text-gray-900'}`} style={{ color: activeTab === 'evenements' || activeTab === 'ateliers' ? ENT_TEAL : undefined }}>
+            <h1 className={`text-3xl font-bold flex items-center gap-3 ${activeTab === 'evenements' || activeTab === 'ateliers' || activeTab === 'planning' ? '' : 'text-gray-900'}`} style={{ color: activeTab === 'evenements' || activeTab === 'ateliers' || activeTab === 'planning' ? ENT_TEAL : undefined }}>
               {activeTab === 'evenements' ? (
                 <Sparkles className="w-8 h-8" style={{ color: ENT_TEAL }} />
               ) : activeTab === 'ateliers' ? (
                 <GraduationCap className="w-8 h-8" style={{ color: ENT_TEAL }} />
+              ) : activeTab === 'planning' ? (
+                <Clock className="w-8 h-8" style={{ color: ENT_TEAL }} />
               ) : (
                 <Calendar className="w-8 h-8 text-blue-600" />
               )}
-              {activeTab === 'evenements' ? 'Temps forts COP' : activeTab === 'ateliers' ? 'Ateliers COP' : 'Gestion des Événements'}
+              {activeTab === 'evenements' ? 'Temps forts COP' : activeTab === 'ateliers' ? 'Ateliers COP' : activeTab === 'planning' ? 'Planning COP' : 'Gestion des Événements'}
             </h1>
-            <p className="mt-2" style={{ color: activeTab === 'evenements' || activeTab === 'ateliers' ? ENT_MUTED : undefined }}>
+            <p className="mt-2" style={{ color: activeTab === 'evenements' || activeTab === 'ateliers' || activeTab === 'planning' ? ENT_MUTED : undefined }}>
               {activeTab === 'evenements'
                 ? 'CMC Souss-Massa · Centre d’Orientation Professionnelle — tous les événements, le détail à côté.'
                 : activeTab === 'ateliers'
                 ? 'CMC Souss-Massa · Centre d’Orientation Professionnelle — inscriptions, présence et impact, le détail à côté.'
+                : activeTab === 'planning'
+                ? 'CMC Souss-Massa · Centre d’Orientation Professionnelle — créneaux, salles et visites JPO.'
                 : 'Organisez et gérez vos événements et ateliers d\'insertion professionnelle'}
             </p>
             {stableIsAdmin && activeTab === 'evenements' && selectedEvents.length > 0 && (
@@ -1348,11 +1352,11 @@ export const ModernEvenementsModule = () => {
               onClick={() => setActiveTab('planning')}
               className={`py-2 px-1 border-b-2 font-medium text-sm flex items-center gap-2 ${
                 activeTab === 'planning'
-                  ? 'border-indigo-500 text-indigo-600'
+                  ? 'border-[#1AA7A3] text-[#1AA7A3]'
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
               }`}
             >
-              <Calendar className="w-4 h-4" />
+              <Clock className="w-4 h-4" />
               Planning
             </button>
             )}
@@ -2519,9 +2523,7 @@ export const ModernEvenementsModule = () => {
 
       {/* Onglet Planning Collaboratif */}
       {activeTab === 'planning' && (
-        <div className="p-6">
-          <CalendrierCollaboratif />
-        </div>
+        <CalendrierCollaboratif />
       )}
 
       {activeTab === 'partenariats-conventions' && (

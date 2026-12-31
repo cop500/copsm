@@ -22,6 +22,7 @@ import {
   peutValiderVisiteJpo,
   type VisiteJpoReservation,
 } from '@/lib/visitesJpo'
+import { ENT_BANNER, ENT_MUTED, ENT_NAVY, ENT_ORANGE, ENT_TEAL } from '@/lib/espaceEntreprisesTheme'
 
 function formatConfirmeLe(iso?: string | null) {
   if (!iso) return ''
@@ -155,12 +156,15 @@ export function PlanningVisitesJpo() {
   const participantsConfirmes = confirmed.reduce((sum, r) => sum + (r.nombre_participants || 0), 0)
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div className="bg-gradient-to-r from-[#0f3d6c] to-teal-700 px-5 py-4 text-white">
+    <div className="cop-card mt-5 overflow-hidden">
+      <div className="cop-banner mx-0 rounded-none border-0 px-5 py-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-lg font-semibold">Visites journées portes ouvertes</h3>
-            <p className="text-sm text-white/80">Suivi des demandes lycées — validation COP</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: ENT_TEAL }}>
+              Portes ouvertes
+            </p>
+            <h3 className="text-lg font-semibold" style={{ color: ENT_NAVY }}>Visites journées portes ouvertes</h3>
+            <p className="text-sm" style={{ color: ENT_MUTED }}>Suivi des demandes lycées — validation COP</p>
           </div>
           <button
             type="button"
@@ -169,7 +173,8 @@ export function PlanningVisitesJpo() {
               setCopied(true)
               setTimeout(() => setCopied(false), 2000)
             }}
-            className="inline-flex items-center gap-2 rounded-lg bg-white/15 px-3 py-2 text-sm font-medium hover:bg-white/25"
+            className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-white"
+            style={{ backgroundColor: ENT_TEAL }}
           >
             <Copy className="w-4 h-4" />
             {copied ? 'Lien copié' : 'Lien du portail'}
