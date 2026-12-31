@@ -17,11 +17,12 @@ import {
   Clock, CheckCircle, AlertTriangle, XCircle, User,
   TrendingUp, Users, MapPin, FileText, Zap, Edit3,
   BookOpen, Eye, Trash2, Upload, FileSpreadsheet, Download, X,
-  EyeOff, Copy, MessageSquare, Handshake, Sparkles
+  EyeOff, Copy, MessageSquare, Handshake, Sparkles, GraduationCap
 } from 'lucide-react'
 import { EvenementForm } from './EvenementForm'
 import { EventCard } from './EventCard'
 import { EvenementsTribune } from './EvenementsTribune'
+import { AteliersTribune } from './AteliersTribune'
 import { ENT_BG, ENT_MUTED, ENT_TEAL } from '@/lib/espaceEntreprisesTheme'
 import { AtelierForm } from './AtelierForm'
 import { AtelierIndicateursBlock } from './AtelierIndicateursBlock'
@@ -299,7 +300,7 @@ export const ModernEvenementsModule = () => {
   // Voir les détails d'un atelier
   const handleViewAtelier = (atelier: any) => {
     setSelectedAtelier(atelier)
-    setShowAtelierDetail(true)
+    setShowAtelierDetail(false)
   }
 
   // Supprimer un atelier
@@ -1166,7 +1167,7 @@ export const ModernEvenementsModule = () => {
   }, [generatedContent])
 
   return (
-    <div className="p-6 min-h-screen" style={{ backgroundColor: activeTab === 'evenements' ? ENT_BG : undefined }} >
+    <div className="p-6 min-h-screen" style={{ backgroundColor: activeTab === 'evenements' || activeTab === 'ateliers' ? ENT_BG : undefined }} >
       {/* Messages */}
       {message && (
         <div className={`fixed top-4 right-4 px-4 py-2 rounded-md flex items-center z-50 ${
@@ -1183,17 +1184,21 @@ export const ModernEvenementsModule = () => {
       <div className="mb-8">
         <div className="flex justify-between items-center mb-6">
           <div>
-            <h1 className={`text-3xl font-bold flex items-center gap-3 ${activeTab === 'evenements' ? '' : 'text-gray-900'}`} style={{ color: activeTab === 'evenements' ? ENT_TEAL : undefined }}>
+            <h1 className={`text-3xl font-bold flex items-center gap-3 ${activeTab === 'evenements' || activeTab === 'ateliers' ? '' : 'text-gray-900'}`} style={{ color: activeTab === 'evenements' || activeTab === 'ateliers' ? ENT_TEAL : undefined }}>
               {activeTab === 'evenements' ? (
                 <Sparkles className="w-8 h-8" style={{ color: ENT_TEAL }} />
+              ) : activeTab === 'ateliers' ? (
+                <GraduationCap className="w-8 h-8" style={{ color: ENT_TEAL }} />
               ) : (
                 <Calendar className="w-8 h-8 text-blue-600" />
               )}
-              {activeTab === 'evenements' ? 'Temps forts COP' : 'Gestion des Événements'}
+              {activeTab === 'evenements' ? 'Temps forts COP' : activeTab === 'ateliers' ? 'Ateliers COP' : 'Gestion des Événements'}
             </h1>
-            <p className="mt-2" style={{ color: activeTab === 'evenements' ? ENT_MUTED : undefined }}>
+            <p className="mt-2" style={{ color: activeTab === 'evenements' || activeTab === 'ateliers' ? ENT_MUTED : undefined }}>
               {activeTab === 'evenements'
                 ? 'CMC Souss-Massa · Centre d’Orientation Professionnelle — tous les événements, le détail à côté.'
+                : activeTab === 'ateliers'
+                ? 'CMC Souss-Massa · Centre d’Orientation Professionnelle — inscriptions, présence et impact, le détail à côté.'
                 : 'Organisez et gérez vos événements et ateliers d\'insertion professionnelle'}
             </p>
             {stableIsAdmin && activeTab === 'evenements' && selectedEvents.length > 0 && (
@@ -1289,7 +1294,7 @@ export const ModernEvenementsModule = () => {
                 }
               }}
               className={`${
-                activeTab === 'evenements' 
+                activeTab === 'evenements' || activeTab === 'ateliers'
                   ? 'bg-[#1AA7A3] hover:bg-[#168f8c]' 
                   : 'bg-purple-600 hover:bg-purple-700'
               } text-white px-6 py-3 rounded-lg transition-colors flex items-center gap-2 shadow-lg`}
@@ -1330,11 +1335,11 @@ export const ModernEvenementsModule = () => {
               onClick={() => setActiveTab('ateliers')}
               className={`py-2 px-1 border-b-2 font-medium text-sm flex items-center gap-2 ${
                 activeTab === 'ateliers'
-                  ? 'border-purple-500 text-purple-600'
+                  ? 'border-[#1AA7A3] text-[#1AA7A3]'
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
               }`}
             >
-              <BookOpen className="w-4 h-4" />
+              <GraduationCap className="w-4 h-4" />
               Ateliers
             </button>
             )}
@@ -1407,6 +1412,31 @@ export const ModernEvenementsModule = () => {
         </div>
       </div>
 
+      {activeTab === 'ateliers' && (
+        <AteliersTribune
+          ateliers={[...filteredAteliers].sort(
+            (a, b) => new Date(b.date_debut).getTime() - new Date(a.date_debut).getTime()
+          )}
+          allCount={ateliersData.length}
+          loading={hookLoading}
+          searchTerm={searchTerm}
+          onSearch={setSearchTerm}
+          statusFilter={statusFilter}
+          onStatus={setStatusFilter}
+          indicateurs={atelierIndicateurs}
+          isAdmin={stableIsAdmin}
+          isDirecteur={stableIsDirecteur}
+          canDuplicate={stableIsAdmin || stableIsCarriere}
+          selectedAtelier={selectedAtelier}
+          onSelect={handleViewAtelier}
+          onEdit={!stableIsDirecteur ? handleEditAtelier : undefined}
+          onDelete={!stableIsDirecteur ? handleDeleteAtelier : undefined}
+          onDuplicate={!stableIsDirecteur && (stableIsAdmin || stableIsCarriere) ? handleDuplicateAtelier : undefined}
+          onInscriptions={handleManageInscriptions}
+          onToggleVisibility={stableIsAdmin && !stableIsDirecteur ? handleToggleVisibility : undefined}
+        />
+      )}
+
       {activeTab === 'evenements' && (
         <EvenementsTribune
           events={[...filteredEvenements].sort(
@@ -1437,7 +1467,7 @@ export const ModernEvenementsModule = () => {
       )}
 
       {/* Statistiques */}
-      {activeTab !== 'evenements' && activeTab !== 'enquete' && activeTab !== 'ambassadeurs' && activeTab !== 'planning' && activeTab !== 'registre-visiteurs' && activeTab !== 'partenariats-conventions' && (
+      {activeTab !== 'evenements' && activeTab !== 'ateliers' && activeTab !== 'enquete' && activeTab !== 'ambassadeurs' && activeTab !== 'planning' && activeTab !== 'registre-visiteurs' && activeTab !== 'partenariats-conventions' && (
         <>
           {false && activeTab === 'evenements' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
@@ -1545,7 +1575,7 @@ export const ModernEvenementsModule = () => {
       )}
 
       {/* Filtres et recherche */}
-      {activeTab !== 'evenements' && activeTab !== 'enquete' && activeTab !== 'ambassadeurs' && activeTab !== 'planning' && activeTab !== 'registre-visiteurs' && activeTab !== 'partenariats-conventions' && (
+      {activeTab !== 'evenements' && activeTab !== 'ateliers' && activeTab !== 'enquete' && activeTab !== 'ambassadeurs' && activeTab !== 'planning' && activeTab !== 'registre-visiteurs' && activeTab !== 'partenariats-conventions' && (
       <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 mb-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
           {/* Recherche */}
@@ -1652,7 +1682,7 @@ export const ModernEvenementsModule = () => {
       )}
 
       {/* Liste des éléments selon l'onglet actif */}
-      {activeTab !== 'evenements' && activeTab !== 'enquete' && activeTab !== 'ambassadeurs' && activeTab !== 'planning' && activeTab !== 'registre-visiteurs' && activeTab !== 'partenariats-conventions' ? (
+      {activeTab !== 'evenements' && activeTab !== 'ateliers' && activeTab !== 'enquete' && activeTab !== 'ambassadeurs' && activeTab !== 'planning' && activeTab !== 'registre-visiteurs' && activeTab !== 'partenariats-conventions' ? (
         hookLoading && evenementsData.length === 0 && ateliersData.length === 0 ? (
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-12">
           <div className="text-center">
@@ -2181,8 +2211,8 @@ export const ModernEvenementsModule = () => {
         </div>
       )}
 
-      {/* Modal de détails d'atelier */}
-      {showAtelierDetail && selectedAtelier && (
+      {/* Modal de détails d'atelier — remplacée par la fiche Tribune */}
+      {false && showAtelierDetail && selectedAtelier && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6 border-b border-gray-200">
