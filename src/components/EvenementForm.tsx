@@ -422,7 +422,7 @@ const EvenementForm: React.FC<EvenementFormProps> = ({
       const { error } = await supabase.storage
         .from('photos')
         .upload(fileName, photo, {
-          cacheControl: '3600',
+          cacheControl: '604800',
           upsert: true,
           contentType: photo.type || 'image/jpeg',
         })

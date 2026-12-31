@@ -1167,7 +1167,7 @@ export const ModernEvenementsModule = () => {
   }, [generatedContent])
 
   return (
-    <div className="p-6 min-h-screen" style={{ backgroundColor: activeTab === 'evenements' || activeTab === 'ateliers' || activeTab === 'planning' ? ENT_BG : undefined }} >
+    <div className="min-h-screen p-3 sm:p-6" style={{ backgroundColor: activeTab === 'evenements' || activeTab === 'ateliers' || activeTab === 'planning' ? ENT_BG : undefined }} >
       {/* Messages */}
       {message && (
         <div className={`fixed top-4 right-4 px-4 py-2 rounded-md flex items-center z-50 ${
@@ -1182,21 +1182,21 @@ export const ModernEvenementsModule = () => {
 
       {/* Header */}
       <div className="mb-8">
-        <div className="flex justify-between items-center mb-6">
-          <div>
-            <h1 className={`text-3xl font-bold flex items-center gap-3 ${activeTab === 'evenements' || activeTab === 'ateliers' || activeTab === 'planning' ? '' : 'text-gray-900'}`} style={{ color: activeTab === 'evenements' || activeTab === 'ateliers' || activeTab === 'planning' ? ENT_TEAL : undefined }}>
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <h1 className={`flex items-center gap-2 text-xl font-bold sm:gap-3 sm:text-3xl ${activeTab === 'evenements' || activeTab === 'ateliers' || activeTab === 'planning' ? '' : 'text-gray-900'}`} style={{ color: activeTab === 'evenements' || activeTab === 'ateliers' || activeTab === 'planning' ? ENT_TEAL : undefined }}>
               {activeTab === 'evenements' ? (
-                <Sparkles className="w-8 h-8" style={{ color: ENT_TEAL }} />
+                <Sparkles className="h-6 w-6 shrink-0 sm:h-8 sm:w-8" style={{ color: ENT_TEAL }} />
               ) : activeTab === 'ateliers' ? (
-                <GraduationCap className="w-8 h-8" style={{ color: ENT_TEAL }} />
+                <GraduationCap className="h-6 w-6 shrink-0 sm:h-8 sm:w-8" style={{ color: ENT_TEAL }} />
               ) : activeTab === 'planning' ? (
-                <Clock className="w-8 h-8" style={{ color: ENT_TEAL }} />
+                <Clock className="h-6 w-6 shrink-0 sm:h-8 sm:w-8" style={{ color: ENT_TEAL }} />
               ) : (
                 <Calendar className="w-8 h-8 text-blue-600" />
               )}
               {activeTab === 'evenements' ? 'Temps forts COP' : activeTab === 'ateliers' ? 'Ateliers COP' : activeTab === 'planning' ? 'Planning COP' : 'Gestion des Événements'}
             </h1>
-            <p className="mt-2" style={{ color: activeTab === 'evenements' || activeTab === 'ateliers' || activeTab === 'planning' ? ENT_MUTED : undefined }}>
+            <p className="mt-2 hidden text-sm sm:block" style={{ color: activeTab === 'evenements' || activeTab === 'ateliers' || activeTab === 'planning' ? ENT_MUTED : undefined }}>
               {activeTab === 'evenements'
                 ? 'CMC Souss-Massa · Centre d’Orientation Professionnelle — tous les événements, le détail à côté.'
                 : activeTab === 'ateliers'
@@ -1211,7 +1211,7 @@ export const ModernEvenementsModule = () => {
               </div>
             )}
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             {stableIsAdmin && activeTab === 'evenements' && (
               <>
                 <button
@@ -1301,10 +1301,10 @@ export const ModernEvenementsModule = () => {
                 activeTab === 'evenements' || activeTab === 'ateliers'
                   ? 'bg-[#1AA7A3] hover:bg-[#168f8c]' 
                   : 'bg-purple-600 hover:bg-purple-700'
-              } text-white px-6 py-3 rounded-lg transition-colors flex items-center gap-2 shadow-lg`}
+              } text-white px-4 py-2.5 sm:px-6 sm:py-3 rounded-lg transition-colors flex items-center gap-2 shadow-lg text-sm sm:text-base`}
             >
               <Plus className="w-5 h-5" />
-              {activeTab === 'evenements' ? 'Nouvel Événement' : 'Nouvel Atelier'}
+              {activeTab === 'evenements' ? 'Nouvel événement' : 'Nouvel atelier'}
               </button>
             )}
             {(showAIGenerator || generatedContent || showEventDetail || showAtelierDetail || showInscriptionsModal) && (
@@ -1321,8 +1321,8 @@ export const ModernEvenementsModule = () => {
         </div>
 
         {/* Onglets */}
-        <div className="border-b border-gray-200">
-          <nav className="-mb-px flex space-x-8">
+        <div className="overflow-x-auto border-b border-gray-200">
+          <nav className="-mb-px flex min-w-max gap-5 sm:gap-8">
             <button
               onClick={() => setActiveTab('evenements')}
               className={`py-2 px-1 border-b-2 font-medium text-sm flex items-center gap-2 ${

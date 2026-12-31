@@ -15,8 +15,11 @@ import {
   Trash2,
   User,
   Users,
+  X,
 } from 'lucide-react'
+import { CopPhoto } from './CopPhoto'
 import { AtelierIndicateursBlock } from './AtelierIndicateursBlock'
+import { sizedPhoto } from '@/lib/photoUrl'
 import type { AtelierIndicateurs } from '@/lib/atelierEvaluation'
 import {
   ENT_BANNER,
@@ -154,6 +157,7 @@ export function AteliersTribune({
   onToggleVisibility?: (a: Atelier) => void
 }) {
   const [photoIndex, setPhotoIndex] = useState(0)
+  const [sheetOpen, setSheetOpen] = useState(false)
   const ficheScrollRef = useRef<HTMLDivElement>(null)
 
   const counts = useMemo(() => {
@@ -178,6 +182,29 @@ export function AteliersTribune({
   useEffect(() => {
     setPhotoIndex(0)
   }, [actif?.id])
+
+  useEffect(() => {
+    ateliers.slice(0, 20).forEach((a) => {
+      const src = photoDe(a)
+      if (!src) return
+      const img = new Image()
+      img.src = sizedPhoto(src, 120, 120)
+    })
+  }, [ateliers])
+
+  const openFiche = (a: Atelier) => {
+    onSelect(a)
+    setSheetOpen(true)
+  }
+
+  useEffect(() => {
+    if (!sheetOpen || window.matchMedia('(min-width: 1280px)').matches) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prev
+    }
+  }, [sheetOpen])
 
   if (loading && ateliers.length === 0 && allCount === 0) {
     return (
@@ -225,7 +252,7 @@ export function AteliersTribune({
       {aLaUne && (
         <button
           type="button"
-          onClick={() => onSelect(aLaUne)}
+          onClick={() => openFiche(aLaUne)}
           className="cop-card mb-5 flex w-full flex-col overflow-hidden text-left sm:flex-row"
           style={{ outline: actif?.id === aLaUne.id ? `2px solid ${ENT_TEAL}` : undefined }}
         >
@@ -234,7 +261,7 @@ export function AteliersTribune({
             style={{ backgroundColor: ENT_BANNER }}
           >
             {photoDe(aLaUne) ? (
-              <img src={photoDe(aLaUne)} alt="" className="h-full w-full object-cover" />
+              <CopPhoto src={photoDe(aLaUne)} width={680} height={280} eager className="h-full w-full object-cover" />
             ) : (
               <MotifAtelier size={72} />
             )}
@@ -326,6 +353,15 @@ export function AteliersTribune({
           </p>
         </div>
       ) : (
+        <>
+        {sheetOpen && (
+          <button
+            type="button"
+            className="fixed inset-0 z-40 bg-black/40 xl:hidden"
+            aria-label="Fermer la fiche"
+            onClick={() => setSheetOpen(false)}
+          />
+        )}
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)]">
           <div className="space-y-3">
             {ateliers.map((a) => {
@@ -338,17 +374,21 @@ export function AteliersTribune({
                   className="cop-card overflow-hidden"
                   style={{ outline: current ? `2px solid ${ENT_TEAL}` : undefined }}
                 >
-                  <div className="flex flex-col sm:flex-row">
-                    <button type="button" onClick={() => onSelect(a)} className="flex w-full min-w-0 flex-1 text-left sm:flex-row">
+                  <div className="flex flex-row">
+                    <button type="button" onClick={() => openFiche(a)} className="flex w-full min-w-0 flex-1 flex-row text-left">
                       <div
-                        className="flex w-full shrink-0 flex-col items-center justify-center px-3 py-3 sm:w-[92px]"
+                        className="flex w-[72px] shrink-0 flex-col items-center justify-center px-1.5 py-3 sm:w-[92px] sm:px-3"
                         style={{ backgroundColor: ENT_BANNER, color: ENT_NAVY }}
                       >
-                        <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: ENT_TEAL }}>
+                        <span className="text-[10px] font-semibold uppercase tracking-wide sm:text-xs" style={{ color: ENT_TEAL }}>
                           {fmtJour(a.date_debut) || 'Date'}
                         </span>
-                        <span className="mt-2 hidden sm:block">
-                          <MotifAtelier size={36} />
+                        <span className="mt-2">
+                          {photoDe(a) ? (
+                            <CopPhoto src={photoDe(a)} width={56} height={56} className="h-11 w-11 rounded-lg object-cover sm:h-14 sm:w-14" />
+                          ) : (
+                            <MotifAtelier size={36} />
+                          )}
                         </span>
                       </div>
                       <div className="min-w-0 flex-1 px-4 py-3">
@@ -400,10 +440,10 @@ export function AteliersTribune({
                       </div>
                     </button>
                     <div
-                      className="flex shrink-0 items-center justify-end gap-1 border-t px-3 py-2 sm:flex-col sm:border-l sm:border-t-0 sm:py-3"
+                      className="flex shrink-0 flex-col items-center justify-start gap-0.5 border-l px-1 py-2 sm:px-3 sm:py-3"
                       style={{ borderColor: ENT_BANNER }}
                     >
-                      <button type="button" className="rounded-lg p-2" style={{ color: ENT_TEAL }} title="Voir" onClick={() => onSelect(a)}>
+                      <button type="button" className="rounded-lg p-2" style={{ color: ENT_TEAL }} title="Voir" onClick={() => openFiche(a)}>
                         <Eye className="h-4 w-4" />
                       </button>
                       {onInscriptions && (
@@ -444,7 +484,13 @@ export function AteliersTribune({
             })}
           </div>
 
-          <aside className="cop-card flex h-fit max-h-[min(88vh,880px)] flex-col overflow-hidden xl:sticky xl:top-4">
+          <aside
+            className={
+              sheetOpen
+                ? 'cop-card fixed inset-x-0 bottom-0 z-50 flex max-h-[90vh] flex-col overflow-hidden xl:static xl:sticky xl:top-4 xl:z-auto xl:max-h-[min(88vh,880px)]'
+                : 'cop-card hidden h-fit max-h-[min(88vh,880px)] flex-col overflow-hidden xl:sticky xl:top-4 xl:flex'
+            }
+          >
             {!actif ? (
               <div className="px-5 py-10 text-center text-sm" style={{ color: ENT_MUTED }}>
                 Sélectionnez un atelier pour voir la fiche.
@@ -452,8 +498,17 @@ export function AteliersTribune({
             ) : (
               <>
                 <div className="relative shrink-0" style={{ backgroundColor: ENT_BANNER }}>
+                  <button
+                    type="button"
+                    className="absolute right-2 top-2 z-10 rounded-full bg-white/90 p-1.5 xl:hidden"
+                    style={{ color: ENT_NAVY }}
+                    aria-label="Fermer"
+                    onClick={() => setSheetOpen(false)}
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
                   {photos[photoIndex] ? (
-                    <img src={photos[photoIndex]} alt="" className="h-44 w-full object-cover" />
+                    <CopPhoto src={photos[photoIndex]} width={800} height={280} eager className="h-44 w-full object-cover" />
                   ) : (
                     <div className="flex h-36 items-center justify-center">
                       <MotifAtelier size={80} />
@@ -479,7 +534,7 @@ export function AteliersTribune({
                   <div className="flex shrink-0 gap-1 overflow-x-auto px-3 py-2" style={{ backgroundColor: ENT_BANNER }}>
                     {photos.map((url, i) => (
                       <button key={url + i} type="button" onClick={() => setPhotoIndex(i)} className="h-12 w-16 shrink-0 overflow-hidden rounded-md" style={{ outline: i === photoIndex ? `2px solid ${ENT_TEAL}` : undefined }}>
-                        <img src={url} alt="" className="h-full w-full object-cover" />
+                        <CopPhoto src={url} width={80} height={56} className="h-full w-full object-cover" />
                       </button>
                     ))}
                   </div>
@@ -597,6 +652,7 @@ export function AteliersTribune({
             )}
           </aside>
         </div>
+        </>
       )}
     </div>
   )

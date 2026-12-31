@@ -16,9 +16,12 @@ import {
   TrendingUp,
   User,
   Users,
+  X,
   Zap,
 } from 'lucide-react'
+import { CopPhoto } from './CopPhoto'
 import { RapportsList } from './RapportsList'
+import { sizedPhoto } from '@/lib/photoUrl'
 import {
   ENT_BANNER,
   ENT_BODY,
@@ -83,10 +86,14 @@ function fmtJour(iso?: string) {
   return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })
 }
 
-function photoDe(ev: Evenement) {
+function photoDediee(ev: Evenement) {
   if (ev.photos_urls?.length) return ev.photos_urls[0]
   if (ev.image_url) return ev.image_url
-  return '/photo_evenement_effet.jpg'
+  return ''
+}
+
+function photoDe(ev: Evenement) {
+  return photoDediee(ev) || '/photo_evenement_effet.jpg'
 }
 
 export function EvenementsTribune({
@@ -138,6 +145,7 @@ export function EvenementsTribune({
 }) {
   const [ficheTab, setFicheTab] = useState<'details' | 'rapports'>('details')
   const [photoIndex, setPhotoIndex] = useState(0)
+  const [sheetOpen, setSheetOpen] = useState(false)
   const ficheScrollRef = useRef<HTMLDivElement>(null)
 
   const counts = useMemo(() => {
@@ -162,6 +170,29 @@ export function EvenementsTribune({
     setPhotoIndex(0)
     setFicheTab('details')
   }, [actif?.id])
+
+  useEffect(() => {
+    events.slice(0, 20).forEach((ev) => {
+      const src = photoDediee(ev)
+      if (!src) return
+      const img = new Image()
+      img.src = sizedPhoto(src, 120, 120)
+    })
+  }, [events])
+
+  const openFiche = (ev: Evenement) => {
+    onSelectEvent(ev)
+    setSheetOpen(true)
+  }
+
+  useEffect(() => {
+    if (!sheetOpen || window.matchMedia('(min-width: 1280px)').matches) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prev
+    }
+  }, [sheetOpen])
 
   if (loading && events.length === 0 && allCount === 0) {
     return (
@@ -202,12 +233,12 @@ export function EvenementsTribune({
       {aLaUne && (
         <button
           type="button"
-          onClick={() => onSelectEvent(aLaUne)}
+          onClick={() => openFiche(aLaUne)}
           className="cop-card mb-5 flex w-full flex-col overflow-hidden text-left sm:flex-row"
           style={{ outline: actif?.id === aLaUne.id ? `2px solid ${ENT_TEAL}` : undefined }}
         >
-          <div className="relative h-44 shrink-0 sm:h-auto sm:w-[280px] md:w-[340px]">
-            <img src={photoDe(aLaUne)} alt="" className="h-full w-full object-cover" />
+          <div className="relative h-40 shrink-0 sm:h-auto sm:w-[240px] md:w-[340px]">
+            <CopPhoto src={photoDe(aLaUne)} width={680} height={280} eager className="h-full w-full object-cover" />
             <span
               className="absolute left-3 top-3 rounded-full px-2.5 py-1 text-xs font-semibold text-white"
               style={{ backgroundColor: ENT_TEAL }}
@@ -331,6 +362,15 @@ export function EvenementsTribune({
           </p>
         </div>
       ) : (
+        <>
+        {sheetOpen && (
+          <button
+            type="button"
+            className="fixed inset-0 z-40 bg-black/40 xl:hidden"
+            aria-label="Fermer la fiche"
+            onClick={() => setSheetOpen(false)}
+          />
+        )}
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)]">
           <div className="space-y-3">
             {events.map((ev) => {
@@ -344,20 +384,29 @@ export function EvenementsTribune({
                     outline: current ? `2px solid ${ENT_TEAL}` : selected ? `2px solid ${ENT_NAVY}` : undefined,
                   }}
                 >
-                  <div className="flex flex-col sm:flex-row">
+                  <div className="flex flex-row">
                     <button
                       type="button"
-                      onClick={() => onSelectEvent(ev)}
-                      className="flex w-full min-w-0 flex-1 text-left sm:flex-row"
+                      onClick={() => openFiche(ev)}
+                      className="flex w-full min-w-0 flex-1 flex-row text-left"
                     >
                       <div
-                        className="flex w-full shrink-0 flex-col items-center justify-center px-3 py-3 sm:w-[92px]"
+                        className="flex w-[72px] shrink-0 flex-col items-center justify-center px-1.5 py-3 sm:w-[92px] sm:px-3"
                         style={{ backgroundColor: ENT_BANNER, color: ENT_NAVY }}
                       >
-                        <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: ENT_TEAL }}>
+                        <span className="text-[10px] font-semibold uppercase tracking-wide sm:text-xs" style={{ color: ENT_TEAL }}>
                           {fmtJour(ev.date_debut) || 'Date'}
                         </span>
-                        <img src={photoDe(ev)} alt="" className="mt-2 hidden h-14 w-14 rounded-lg object-cover sm:block" />
+                        {photoDediee(ev) ? (
+                          <CopPhoto
+                            src={photoDediee(ev) as string}
+                            width={56}
+                            height={56}
+                            className="mt-2 h-11 w-11 rounded-lg object-cover sm:h-14 sm:w-14"
+                          />
+                        ) : (
+                          <CalendarDays className="mt-2 h-6 w-6" style={{ color: ENT_TEAL }} />
+                        )}
                       </div>
                       <div className="min-w-0 flex-1 px-4 py-3">
                         <div className="mb-1 flex flex-wrap items-center gap-1.5">
@@ -408,7 +457,7 @@ export function EvenementsTribune({
                         </p>
                       </div>
                     </button>
-                    <div className="flex shrink-0 items-center justify-end gap-1 border-t px-3 py-2 sm:flex-col sm:border-l sm:border-t-0 sm:py-3" style={{ borderColor: ENT_BANNER }}>
+                    <div className="flex shrink-0 flex-col items-center justify-start gap-0.5 border-l px-1 py-2 sm:px-3 sm:py-3" style={{ borderColor: ENT_BANNER }}>
                       {isAdmin && !isDirecteur && (
                         <label className="flex items-center">
                           <input
@@ -420,7 +469,7 @@ export function EvenementsTribune({
                           />
                         </label>
                       )}
-                      <button type="button" className="rounded-lg p-2" style={{ color: ENT_TEAL }} title="Voir" onClick={() => onSelectEvent(ev)}>
+                      <button type="button" className="rounded-lg p-2" style={{ color: ENT_TEAL }} title="Voir" onClick={() => openFiche(ev)}>
                         <Eye className="h-4 w-4" />
                       </button>
                       {onGenerateContent && !isDirecteur && (
@@ -445,7 +494,13 @@ export function EvenementsTribune({
             })}
           </div>
 
-          <aside className="cop-card flex h-fit max-h-[min(88vh,880px)] flex-col overflow-hidden xl:sticky xl:top-4">
+          <aside
+            className={
+              sheetOpen
+                ? 'cop-card fixed inset-x-0 bottom-0 z-50 flex max-h-[90vh] flex-col overflow-hidden xl:static xl:sticky xl:top-4 xl:z-auto xl:max-h-[min(88vh,880px)]'
+                : 'cop-card hidden h-fit max-h-[min(88vh,880px)] flex-col overflow-hidden xl:sticky xl:top-4 xl:flex'
+            }
+          >
             {!actif ? (
               <div className="px-5 py-10 text-center text-sm" style={{ color: ENT_MUTED }}>
                 Sélectionnez un événement pour voir la fiche.
@@ -453,7 +508,16 @@ export function EvenementsTribune({
             ) : (
               <>
                 <div className="relative shrink-0">
-                  <img src={photos[photoIndex] || photoDe(actif)} alt="" className="h-44 w-full object-cover" />
+                  <button
+                    type="button"
+                    className="absolute right-2 top-2 z-10 rounded-full bg-white/90 p-1.5 xl:hidden"
+                    style={{ color: ENT_NAVY }}
+                    aria-label="Fermer"
+                    onClick={() => setSheetOpen(false)}
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                  <CopPhoto src={photos[photoIndex] || photoDe(actif)} width={800} height={280} eager className="h-44 w-full object-cover" />
                   <button
                     type="button"
                     onClick={() => {
@@ -474,7 +538,7 @@ export function EvenementsTribune({
                   <div className="flex shrink-0 gap-1 overflow-x-auto px-3 py-2" style={{ backgroundColor: ENT_BANNER }}>
                     {photos.map((url, i) => (
                       <button key={url + i} type="button" onClick={() => setPhotoIndex(i)} className="h-12 w-16 shrink-0 overflow-hidden rounded-md" style={{ outline: i === photoIndex ? `2px solid ${ENT_TEAL}` : undefined }}>
-                        <img src={url} alt="" className="h-full w-full object-cover" />
+                        <CopPhoto src={url} width={80} height={56} className="h-full w-full object-cover" />
                       </button>
                     ))}
                   </div>
@@ -621,6 +685,7 @@ export function EvenementsTribune({
             )}
           </aside>
         </div>
+        </>
       )}
     </div>
   )
